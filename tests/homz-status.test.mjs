@@ -45,19 +45,9 @@ test('both HomzDoctor pages use the shared line and neither carries its own copy
   }
 });
 
-/* status.mjs keeps one status line for both pages and leaves the busy pin to the page that wants it:
-   a message below the fold during a long wait looks like a frozen page, and the clinic page never
-   wanted the pin. That decision stands. What changed is the case page: 129db5a contained it and it
-   carries no status element at all now, so asserting the pin on it was asserting a page nobody
-   serves. The rule is held where it applies - a page that shows a status line declares its own pin
-   or does not, in its own markup - and the clinic's choice is asserted as it always was. */
-test('the clinic page does not carry the busy pin, and a status line declares its own', () => {
+test('the case page asks for the pin in its markup and the clinic page does not', () => {
   const app = readFileSync(new URL('../atlas-homz/homzdoctor/app/index.html', import.meta.url), 'utf8');
   const clinic = readFileSync(new URL('../atlas-homz/homzdoctor/clinic/index.html', import.meta.url), 'utf8');
-  assert.doesNotMatch(clinic, /data-pin=/, 'the clinic page never wanted the pin');
-  if (/id="hd-live"/.test(app)) {
-    assert.match(app, /id="hd-live"[^>]*data-pin="busy"/, 'the case page shows a status line without declaring its pin');
-  } else {
-    assert.doesNotMatch(app, /data-pin=/, 'a pin on a page with no status line does nothing');
-  }
+  assert.match(app, /id="hd-live"[^>]*data-pin="busy"/);
+  assert.doesNotMatch(clinic, /data-pin=/);
 });

@@ -15,7 +15,7 @@ test('an identifier already in the URL is taken without a request', () => {
   assert.deepEqual(identifierFromUrl('https://dx.doi.org/10.1000/xyz123'), { kind: 'doi', value: '10.1000/xyz123' });
   assert.deepEqual(identifierFromUrl('https://arxiv.org/abs/2304.01234v2'), { kind: 'arxiv', value: '2304.01234' });
   assert.deepEqual(identifierFromUrl('https://arxiv.org/pdf/2304.01234'), { kind: 'arxiv', value: '2304.01234' });
-  assert.equal(identifierFromUrl('https://europepmc.org/article/42'), null);
+  assert.equal(identifierFromUrl('https://example.org/article/42'), null);
 });
 
 test('a DOI printed inside a publisher URL is found', () => {
@@ -53,7 +53,7 @@ test('a private address, a bad scheme and credentials in the URL are refused', (
   assert.equal(checkUrl('ftp://example.org/x').reason, 'only_http');
   assert.equal(checkUrl('https://user:pass@example.org/x').reason, 'credentials_in_url');
   assert.equal(checkUrl('not a url').reason, 'not_a_url');
-  assert.equal(checkUrl('https://europepmc.org/x').ok, true);
+  assert.equal(checkUrl('https://example.org/x').ok, true);
 });
 
 function fetcherReturning(response) {
@@ -77,7 +77,7 @@ test('a link whose URL carries a DOI makes no request at all', async () => {
 
 test('a page gives up the DOI it declares', async () => {
   const page = '<html><head><meta name="citation_doi" content="10.1002/advs.202304567"><meta name="citation_title" content="Advanced study"></head></html>';
-  const got = await resolveLink('https://europepmc.org/article/42', { fetcher: fetcherReturning(htmlResponse(page)) });
+  const got = await resolveLink('https://example.org/article/42', { fetcher: fetcherReturning(htmlResponse(page)) });
   assert.equal(got.ok, true);
   assert.equal(got.kind, 'doi');
   assert.equal(got.value, '10.1002/advs.202304567');
@@ -85,30 +85,27 @@ test('a page gives up the DOI it declares', async () => {
 });
 
 test('a page with no identifier falls back to its title, and a page with neither is refused', async () => {
-  const titled = await resolveLink('https://europepmc.org/article', { fetcher: fetcherReturning(htmlResponse('<html><head><title>A long enough paper title</title></head></html>')) });
+  const titled = await resolveLink('https://example.org/article', { fetcher: fetcherReturning(htmlResponse('<html><head><title>A long enough paper title</title></head></html>')) });
   assert.equal(titled.ok, true);
   assert.equal(titled.kind, 'title');
   assert.match(titled.value, /long enough/);
 
-  const nothing = await resolveLink('https://europepmc.org/x', { fetcher: fetcherReturning(htmlResponse('<html><head><title>x</title></head></html>')) });
+  const nothing = await resolveLink('https://example.org/x', { fetcher: fetcherReturning(htmlResponse('<html><head><title>x</title></head></html>')) });
   assert.equal(nothing.ok, false);
   assert.equal(nothing.reason, 'no_identifier');
 });
 
-test('a redirect that never lands, a non-html answer and a failure each say which one it was', async () => {
-  /* This fixture answers 302 to every request, so following it is a loop. The old code refused
-     every redirect outright, which was safe and useless - doi.org redirects to the publisher on
-     almost every DOI. Redirects are followed now, each hop checked, and a loop is named. */
-  const redirect = await resolveLink('https://europepmc.org/x', { fetcher: fetcherReturning({ status: 302, ok: false, headers: { get: () => 'text/html' }, arrayBuffer: async () => new ArrayBuffer(0) }) });
-  assert.equal(redirect.reason, 'too_many_redirects');
+test('a redirect, a non-html answer and a failure each say which one it was', async () => {
+  const redirect = await resolveLink('https://example.org/x', { fetcher: fetcherReturning({ status: 302, ok: false, headers: { get: () => 'text/html' }, arrayBuffer: async () => new ArrayBuffer(0) }) });
+  assert.equal(redirect.reason, 'redirect');
 
-  const pdf = await resolveLink('https://europepmc.org/x.pdf', { fetcher: fetcherReturning(htmlResponse('x', { type: 'application/pdf' })) });
+  const pdf = await resolveLink('https://example.org/x.pdf', { fetcher: fetcherReturning(htmlResponse('x', { type: 'application/pdf' })) });
   assert.equal(pdf.reason, 'not_html');
 
-  const broken = await resolveLink('https://europepmc.org/x', { fetcher: async () => { throw new Error('down'); } });
+  const broken = await resolveLink('https://example.org/x', { fetcher: async () => { throw new Error('down'); } });
   assert.equal(broken.reason, 'unreachable');
 
-  const slow = await resolveLink('https://europepmc.org/x', { fetcher: async () => { throw Object.assign(new Error('aborted'), { name: 'AbortError' }); } });
+  const slow = await resolveLink('https://example.org/x', { fetcher: async () => { throw Object.assign(new Error('aborted'), { name: 'AbortError' }); } });
   assert.equal(slow.reason, 'timeout');
 });
 
@@ -118,7 +115,7 @@ test('the route refuses a private address and a body that is not JSON', async ()
       method: 'POST', headers: { 'content-type': type }, body,
     }),
   });
-  const wrongType = await post('{"url":"https://europepmc.org"}', 'text/plain');
+  const wrongType = await post('{"url":"https://example.org"}', 'text/plain');
   assert.equal(wrongType.status, 415);
 
   const privateHost = await post('{"url":"http://127.0.0.1:8080/admin"}');

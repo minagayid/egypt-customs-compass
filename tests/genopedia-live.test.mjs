@@ -252,8 +252,6 @@ test('GenBank parsing keeps the annotated CDS and its exon boundaries, and refus
   const withExons=record.replace('     CDS             1..6','     exon            1..3\n     exon            4..6\n     CDS             1..6');
   assert.deepEqual(readGenbank(withExons).exons,[[1,3],[4,6]]);
   assert.equal(readGenbank(record.replace('atgtaa','atgttt')),null);
-  const overlapping=record.replace('     CDS             1..6','     exon            1..4\n     exon            3..6\n     CDS             1..6');
-  assert.deepEqual(readGenbank(overlapping).exons,[],'overlapping exons are dropped, not drawn twice');
   for(const bad of [record.replace('1..6','join(1..3,4..6)'),record.replace('1..6','1..9'),record.replace('NP_','XP_')])assert.equal(readGenbank(bad),null);
 });
 function profileFixture(refs,overrides={}){

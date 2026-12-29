@@ -27,7 +27,7 @@ test('a demonstration case is not told a clinician will review it', () => {
   const line = otcLine(assessmentCard(withNarrowed('demo')));
   assert.ok(line, 'the withheld line is missing altogether');
   assert.match(line, /nobody will review it/);
-  assert.match(line, /does not save the case in this site/);
+  assert.match(line, /does not store the case/);
   assert.doesNotMatch(line, /clinician will review this case/, 'the demonstration still promises a review');
   assert.doesNotMatch(line, /may not be reviewed|might not be reviewed/, 'the refusal softened into a maybe');
   // The advice that is true in both modes is still there.

@@ -10,15 +10,13 @@ import path from 'node:path';
 import { handleEstimate } from '../lib/customs/handler.mjs';
 import { createClassifier } from '../lib/customs/classify.mjs';
 import { createLocalStore } from '../lib/customs/store-local.mjs';
-import { chaptersDir } from './helpers/tariff-archive.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 
 function deps(jurisdiction) {
   const dir = jurisdiction.toLowerCase();
   const headings = JSON.parse(fs.readFileSync(path.join(root, 'data', 'customs', `headings-${dir}.json`), 'utf8')).headings;
-  /* GB and CA ship as archives, so on a fresh checkout there is no chapters directory to read. */
-  const store = createLocalStore({ egDir: chaptersDir(dir), headings });
+  const store = createLocalStore({ egDir: path.join(root, 'data', 'tariffs', dir, 'chapters'), headings });
   const classifier = createClassifier({ headings, aliases: {}, bilingual: {}, getChapter: store });
   return { classifier, getChapterFor: () => store, env: {} };
 }

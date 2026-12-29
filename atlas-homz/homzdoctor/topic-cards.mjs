@@ -12,7 +12,6 @@
 import { attribution, findLabels, findTopics, findTradeNames, label, loadLabels, loadTopics, loadTradeNames, topic } from './data-lookup.mjs';
 import { arabicTopicCard, loadArabicTopics, matchArabicTopics } from './arabic-topics.mjs';
 import { screen } from './redflags.mjs';
-import { coverageLine } from '../../lib/homz/trade-coverage.mjs';
 
 export function esc(value) {
   return String(value == null ? '' : value)
@@ -110,14 +109,9 @@ export async function tradeNamesHtml(text, options = {}) {
   const note = lang === 'ar'
     ? 'دي أسماء المنتجات اللي هيلث كندا مسجّلة للمادة الفعّالة دي. مش توصية، ومش دليل إن المنتج موجود في صيدلية قريبة منك، وما فيش جرعة هنا.'
     : 'These are the product names Health Canada lists for that active ingredient. Not a recommendation, and not evidence that a product is on a shelf near you, and no dose is shown here.';
-  /* Which countries this card can answer for, said on the card rather than only in a report. One
-     country has a sourced list and four do not, and blank space reads as "no product is registered
-     here" when it means nobody has read that register. */
-  const coverage = coverageLine(lang);
   return {
     html: shell(heading, items, attribution(loaded.payload).line)
-      + `<p class="sub">${esc(note)}</p>`
-      + (coverage ? `<p class="sub coverage">${esc(coverage)}</p>` : ''),
+      + `<p class="sub">${esc(note)}</p>`,
   };
 }
 

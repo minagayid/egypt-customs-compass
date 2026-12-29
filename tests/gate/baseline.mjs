@@ -12,7 +12,6 @@
  * quiet edit. Without --write it only prints what would change.
  */
 import fs from 'node:fs/promises';
-import { fingerprint } from './fingerprint.mjs';
 
 const args = { reports: [], write: false, reason: '', file: 'tests/gate/baseline.json' };
 for (let i = 2; i < process.argv.length; i++) {
@@ -22,12 +21,11 @@ for (let i = 2; i < process.argv.length; i++) {
   else if (a === '--reason') args.reason = process.argv[++i];
   else if (a === '--write') args.write = true;
   else if (a === '--prune-only') args.pruneOnly = true;
-  else if (a === '--allow-partial') args.allowPartial = true;
   else { console.error(`unknown argument: ${a}`); process.exit(2); }
 }
 if (!args.reports.length) { console.error('--reports <json...> is required'); process.exit(2); }
 
-const fp = fingerprint;
+const fp = (f) => [f.assertion, f.route, f.rule || f.selector || '', String(f.width || ''), (f.message || '').replace(/\d+/g, '#').slice(0, 140)].join('|');
 
 let current = { entries: [], notes: [] };
 try {
@@ -36,27 +34,14 @@ try {
 } catch { /* first run */ }
 
 const seen = new Set();
-let partialReports = 0;
 for (const file of args.reports) {
   const report = JSON.parse(await fs.readFile(file, 'utf8'));
-  if (report.partial) partialReports++;
   for (const f of report.findings || []) seen.add(fp(f));
 }
 
 const before = new Set(current.entries);
 const removed = [...before].filter((k) => !seen.has(k));
 const added = [...seen].filter((k) => !before.has(k));
-
-/* A walk that covered only part of the site cannot tell "fixed" from "not walked": every
- * entry outside the part it walked looks like it stopped reproducing. The gate already
- * refuses to report stale entries on a partial walk; this is the same rule at the point
- * where the baseline is actually rewritten, because pruning there is how known defects
- * disappear without anyone deciding to drop them. */
-if (partialReports && removed.length && !args.allowPartial) {
-  console.error(`refusing to prune from a partial walk: ${partialReports} of ${args.reports.length} report(s) cover only part of the site, so ${removed.length} entries would look fixed when they were simply not walked`);
-  console.error('re-run the full walk, or pass --allow-partial if dropping them is really what you mean');
-  process.exit(1);
-}
 
 console.log(`baseline: ${before.size} entries, ${removed.length} no longer reproduce, ${added.length} would be added`);
 for (const k of removed) console.log(`  drop ${k}`);

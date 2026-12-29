@@ -18,7 +18,6 @@
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 import fs from 'node:fs/promises';
-import { fingerprint } from './fingerprint.mjs';
 
 const LANGS = ['en', 'ar'];
 const pref = (lang) => (lang === 'en' ? '' : `/${lang}`);
@@ -188,7 +187,7 @@ async function runScenario(browser, scenario, lang) {
   }
 }
 
-const fp = fingerprint;
+const fp = (f) => [f.assertion, f.route, f.rule || f.selector || '', String(f.width || ''), (f.message || '').replace(/\d+/g, '#').slice(0, 140)].join('|');
 
 async function main() {
   const list = ARGS.only ? SCENARIOS.filter((s) => s.id.includes(ARGS.only)) : SCENARIOS;
@@ -210,9 +209,7 @@ async function main() {
   const fresh = [...unique.entries()].filter(([k]) => !known.has(k));
   for (const f of unique.values()) console.log(`${f.assertion}  ${f.route}  ${f.message}`);
   if (ARGS.baseline) console.log(`baseline: ${known.size} known, ${fresh.length} new`);
-  // partial: this pass covers three states in two languages, not the whole site, and
-// baseline.mjs must not prune the page walk's entries from a report like this one.
-if (ARGS.json) await fs.writeFile(ARGS.json, JSON.stringify({ site: ORIGIN, ran_at: new Date().toISOString(), partial: true, findings, new_count: fresh.length }, null, 2));
+  if (ARGS.json) await fs.writeFile(ARGS.json, JSON.stringify({ site: ORIGIN, ran_at: new Date().toISOString(), findings, new_count: fresh.length }, null, 2));
   if (ARGS.strict && fresh.length) process.exit(1);
   process.exit(0);
 }

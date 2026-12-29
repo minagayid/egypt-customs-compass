@@ -126,7 +126,7 @@ export function clinicalRelease(env) {
 // threw away.
 export class DemoReadOnly extends Error {}
 export function demoRefusal() {
-  return fail(403, 'demo_read_only', 'This deployment is a demonstration and does not save cases. Run it with HOMZ_MODE=clinic to keep a case.');
+  return fail(403, 'demo_read_only', 'This deployment is a demonstration: it does not store cases, so nothing was saved. Run it with HOMZ_MODE=clinic to keep a case.');
 }
 
 /* A refusal a person may read, so it carries a code as well as a sentence. The code is what the

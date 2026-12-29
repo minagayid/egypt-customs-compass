@@ -1015,9 +1015,3 @@ I18N['innovator'].update(dict(cc_capacity_out='El paso de componer se ha quedado
 I18N['innovator'].update(dict(cc_img_capacity_out='La capacidad gratuita de imagenes de hoy esta agotada. Vuelve a las {at} (hora de El Cairo). Los esquemas etiquetados siguen en la pagina.'))
 I18N['customs'].update(dict(desc_lang_en='la descripción publicada está en inglés', desc_missing='no hay descripción publicada para esta línea'))
 I18N['customs'].update(dict(desc_lang_ar='publicada en árabe'))
-
-I18N['innovator'].update(dict(iv_sources_note='Antes de buscar: sus palabras, o un enlace que pegue, salen de este sitio hacia los registros que consulta: Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar, Europe PMC, los Datos Enlazados Abiertos de la Oficina Europea de Patentes, la Oficina Eurasiática de Patentes y la Oficina de Patentes y Marcas de los Estados Unidos. Un enlace solo lo abre el servidor de este sitio, y no su navegador, cuando pertenece a una de esas fuentes; un enlace de cualquier otro sitio no se abre, y la página le pide su DOI o su título en su lugar. Cuando se abre un enlace, el sitio al que pertenece ve el servidor de este sitio y no su navegador, y recibe la dirección tal como la pegó, incluido todo lo que vaya después de un signo de interrogación. Lo que sale de esta página es el término de búsqueda o el enlace.'))
-
-I18N['innovator'].update(dict(press_search='Pulse Buscar para ejecutar la búsqueda del campo.'))
-
-I18N['innovator'].update(dict(link_unsupported='Ese enlace no es una de las fuentes que busca esta página, así que no se abrió. Pegue su DOI o su título y pulse Buscar, o abra el enlace usted mismo en una pestaña nueva.'))

@@ -88,7 +88,7 @@ test('a stale page that posts an update is refused, not served', async () => {
   const data = await response.json();
   assert.equal(response.status, 403);
   assert.equal(data.error, 'demo_read_only');
-  assert.match(String(data.message), /does not save cases/i);
+  assert.match(String(data.message), /does not store cases/i);
   assert.deepEqual(writes(), []);
 });
 

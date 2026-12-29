@@ -215,8 +215,6 @@
      country for a row it did not record. */
   var SHEET_PREFIX = 'atlas.customs.sheet.v2.';
   var SHEET_LEGACY = 'atlas.customs.sheet.v1';
-  /* The worksheet opt-in. One key, one answer: yes or nothing. */
-  var SHEET_CONSENT = 'atlas.customs.sheet.consent.v1';
   /* Every market the page can price, and it has to be every one: this list is what the
      worksheet is read and saved under, so a market missing here loses its saved rows on the
      next load. It was four markets while six were live, and a Canadian or British line was
@@ -248,53 +246,9 @@
     return rows;
   }
   var sheet = readSheet();
-  /* Whether the reader arrived with rows already stored. It decides which sentence the
-     refusal uses: a stored row on screen is not the same state as a row just refused. */
-  var sheetLoadedRows = sheet.length > 0;
   /* A refused write is a failure the page must report, so the save says whether
      it worked instead of swallowing the error. */
-  /* The answer is a record, not a flag: granted with a date, or withdrawn with a date.
-     A consent that never expires is not consent to a reader who ticked a box once, and a
-     withdrawal has to survive the next save or the reader is silently re-opted. */
-  var CONSENT_DAYS = 30;
-  function consentRecord() {
-    try {
-      var raw = localStorage.getItem(SHEET_CONSENT);
-      if (!raw) return null;
-      /* An undated 'yes' predates the dated record. It is keep-prior, not an expiry
-         stamp: a rule written after it must not be able to read it as expired. */
-      if (raw === 'yes') return { state: 'granted', keepPrior: true };
-      var rec = JSON.parse(raw);
-      return rec && typeof rec === 'object' ? rec : null;
-    } catch (e) { return null; }
-  }
-  /* A save can fail after some keys were written: the browser throws part way through
-     the market loop. Before the page says a change was not saved, it reads the row's own
-     market back and says what actually happened. */
-  function rowPersisted(row) {
-    if (!row) return false;
-    var stored = readKey(marketKey(row.jurisdiction || 'unknown'));
-    return stored.some(function (r) { return r && r.code === row.code && Number(r.cif) === Number(row.cif); });
-  }
-  function sheetConsent() {
-    var rec = consentRecord();
-    if (!rec || rec.state !== 'granted') return false;
-    if (rec.keepPrior || !rec.at) return true;
-    return (Date.now() - rec.at) < CONSENT_DAYS * 86400000;
-  }
-  function writeConsentRecord(state) {
-    try { localStorage.setItem(SHEET_CONSENT, JSON.stringify({ state: state, at: Date.now() })); return true; }
-    catch (e) { return false; }
-  }
-  function grantSheetConsent() { return writeConsentRecord('granted'); }
-  function withdrawSheetConsent() { return writeConsentRecord('withdrawn'); }
-  /* Nothing is written before the person has agreed to keep it here. The gate is in
-     the save, not in the button: a control that only appears after the first write is
-     not an opt-in, and a row that is already on screen is still only on screen. */
-  var sheetNeedsConsent = false;
   function saveSheet() {
-    if (!sheetConsent()) { sheetSaved = false; sheetNeedsConsent = true; return false; }
-    sheetNeedsConsent = false;
     var byMarket = {};
     sheet.forEach(function (r) {
       var j = r.jurisdiction || 'unknown';
@@ -939,9 +893,7 @@
   }
   function sheetRows() {
     sheetList.innerHTML = '';
-    /* Kept open while the opt-in is unanswered, so the ask is on screen before
-       the first save rather than after it. */
-    sheetBox.hidden = !sheet.length && sheetConsent();
+    sheetBox.hidden = !sheet.length;
     /* The export follows the rows, not the card, and pauses when a row's
        amount or receipt becomes unresolved. */
     syncActions();
@@ -976,7 +928,7 @@
         var okRemove = saveSheet();
         sheetRows();
         if (!okRemove) {
-          status.textContent = L('save_failed', 'This browser refused to save the worksheet, so this change is not saved.');
+          status.textContent = L('save_failed', 'This browser refused to save the worksheet, so the line is only on this screen. Download the CSV to keep it.');
           status.setAttribute('data-state', 'error');
           return;
         }
@@ -998,14 +950,7 @@
         syncActions();
         if (issue) setStatus(sheetIssueCopy(issue), 'warn');
         if (!okEdit) {
-          /* The change is already in memory and on screen. No consent yet is not the
-             same failure as a browser that will not store: the edit stays, unsaved,
-             and the sentence names what is unsaved rather than undoing it. */
-          setStatus(sheetNeedsConsent
-            ? L('sheet_edit_unsaved', 'Your change is on screen but not saved yet: tick the box to allow saving this worksheet in this browser on this device. Rows saved earlier are not affected and stay until you clear the worksheet.')
-            : rowPersisted(row)
-              ? L('save_partial', 'This browser saved part of the worksheet and refused part of it: this row was saved, other rows may not be. Reload to see what was kept.')
-              : L('save_failed', 'This browser refused to save the worksheet, so this change is not saved.'), 'error');
+          setStatus(L('save_failed', 'This browser refused to save the worksheet, so the line is only on this screen. Download the CSV to keep it.'), 'error');
         }
       });
     });
@@ -1290,50 +1235,6 @@
     }, 0);
   }, true);
   window.addEventListener('pointercancel', function () { addPressedAt = 0; });
-  var consentBox = document.getElementById('cc-sheet-consent'), priorNote = document.getElementById('cc-consent-note');
-  function paintConsent() {
-    if (!consentBox) return;
-    consentBox.checked = sheetConsent();
-    /* An undated 'yes' behaves differently from a dated grant and the reader is told so
-       as a fact, in the same panel as the other states. */
-    var rec = consentRecord();
-    var prior = !!(rec && rec.state === 'granted' && rec.keepPrior);
-    if (priorNote) {
-      priorNote.hidden = !prior;
-      priorNote.textContent = prior ? L('sheet_keep_prior', 'Your permission to save came from before the thirty-day rule, so it does not expire. Rows stay until you clear the worksheet.') : '';
-    }
-  }
-  if (consentBox) consentBox.addEventListener('change', function () {
-    if (consentBox.checked) {
-      if (grantSheetConsent()) {
-        sheetNeedsConsent = false;
-        /* A row refused a moment ago is on screen and in memory, and the duplicate
-           check would not write it again: the answer is given now, so the rows the
-           reader can already see are written now rather than lost on reload. */
-        var wrote = !sheet.length || saveSheet();
-        if (!wrote) {
-          setStatus(L('save_failed', 'This browser refused to save the worksheet, so this change is not saved.'), 'error');
-        } else {
-          setStatus(L('sheet_consent_ok', 'Saving is allowed for thirty days. Unticking stops future saves. Rows already saved stay until you clear the worksheet.'), 'ok');
-        }
-        sheetRows();
-      } else {
-        consentBox.checked = false;
-        setStatus(L('save_failed', 'This browser refused to save the worksheet, so this change is not saved.'), 'error');
-      }
-    } else {
-      /* Unticking is an answer too: consent is withdrawn, with the date it was withdrawn.
-         The rows stay, because withdrawing consent to keep something is not an instruction
-         to destroy it, and the next save asks again rather than quietly proceeding. */
-      if (withdrawSheetConsent()) {
-        sheetNeedsConsent = true;
-        setStatus(L('sheet_withdrawn', 'Saving is off for this worksheet now. Rows saved earlier are still here and stay until you clear the worksheet. This change is not saved yet.'), 'warn');
-      }
-    }
-    sheetBox.hidden = !sheet.length && sheetConsent();
-    syncActions();
-  });
-  paintConsent();
   if (addBtn) addBtn.addEventListener('click', function () {
     if (sheetBox) sheetBox.open = true;
     if (!selected) { status.textContent = L('pick', 'Choose a code to read its published rate.'); status.setAttribute('data-state', 'error'); return; }
@@ -1437,13 +1338,8 @@
     sheetRows();
     if (!saved) {
       /* A refused write is a failure, and the page says so instead of claiming
-         the line was added. Two refusals, two sentences: no consent yet is not the
-         same as a browser that will not store anything. */
-      status.textContent = sheetNeedsConsent
-        ? (sheetLoadedRows
-          ? L('sheet_consent_needed_kept', 'Rows saved earlier are still here and stay until you clear the worksheet. This change is not saved yet: tick the box to allow saving it in this browser on this device.')
-          : L('sheet_consent_needed', 'The worksheet is not saved yet: tick the box to allow saving it in this browser on this device. Saving the worksheet does not send it to a server.'))
-        : L('save_failed', 'This browser refused to save the worksheet, so this change is not saved.');
+         the line was added. */
+      status.textContent = L('save_failed', 'This browser refused to save the worksheet, so the line is only on this screen. Download the CSV to keep it.');
       status.setAttribute('data-state', 'error');
       return;
     }
@@ -1477,14 +1373,12 @@
     try {
       MARKETS.forEach(function (j) { localStorage.removeItem(marketKey(j)); });
       localStorage.removeItem(SHEET_LEGACY);
-      /* Clearing the whole worksheet clears the answer with it; removing one row does not. */
-      localStorage.removeItem(SHEET_CONSENT);
       sheetSaved = true;
     } catch (e) { sheetSaved = false; }
     sheetRows();
     status.textContent = sheetSaved
       ? L('cleared_all', 'Worksheet cleared on this device.')
-      : L('clear_failed', 'This browser would not remove the worksheet from this device: some saved rows may reappear on reload.');
+      : L('save_failed', 'This browser refused to save the worksheet, so the line is only on this screen. Download the CSV to keep it.');
     status.setAttribute('data-state', sheetSaved ? '' : 'error');
   });
   if (curEl) {
@@ -3812,7 +3706,6 @@
     if (code === 'invalid_code') return L('ask_invalid_code', 'That tariff code is not valid. Check its digits and try again.');
     if (code === 'chapter_missing') return L('ask_chapter_unavailable', 'The chapter for that code could not be loaded. No rate was substituted.');
     if (code === 'code_not_found') return L('not_found', 'That code is not in the loaded chapter. No rate is substituted for it.');
-    if (code === 'reader_unavailable') return L('ask_reader_unavailable', 'The product reader did not load, so this sentence was not read. Try again.');
     if (code === 'image_not_read') {
       var cause = String((err && err.cause) || '');
       if (cause === 'invalid_image') return L('ask_photo_bad', 'That file is not an image this page can read. Use a JPEG, PNG or WebP photograph of 2 MiB or less, or describe the product in words.');
@@ -4065,17 +3958,15 @@
      instead of a tariff line. The page does the same work with the same modules and has no such
      budget. If anything about it fails - no module support, a shard that will not load, a market
      with no shards built - it falls back to the route, which still answers. */
-  var localEngine = null, localEngineMarket = '';
-  /* A failed load is retried on the next question. It used to be remembered for the rest of
-     the session, so one bad moment turned every later sentence into a different answer from a
-     different source. */
+  var localEngine = null, localEngineMarket = '', localEngineDead = {};
   function loadLocalEngine(market) {
+    if (localEngineDead[market]) return Promise.resolve(null);
     if (localEngine && localEngineMarket === market) return Promise.resolve(localEngine);
     return import('/lib/customs/browser-engine.mjs').then(function (mod) {
       return mod.createBrowserEngine({ origin: '', market: market }).then(function (engine) {
         localEngine = engine; localEngineMarket = market; return engine;
       });
-    }).catch(function () { localEngine = null; localEngineMarket = ''; return null; });
+    }).catch(function () { localEngineDead[market] = true; return null; });
   }
   function askViaRoute(payload) {
     return fetch('/api/customs/estimate', {
@@ -4095,14 +3986,11 @@
   }
   function askEstimate(payload) {
     if (!askIsDescription(payload)) return askViaRoute(payload);
-    /* A description is answered here or not at all. The route cannot classify text - it answers
-       no_match for every sentence - so falling through to it turned "the reader did not load"
-       into "that could not be read as a product", a different claim about the same words. */
     var mode = String(payload.jurisdiction || 'EG').toUpperCase();
     return loadLocalEngine(mode).then(function (engine) {
-      if (!engine) return { ok: false, error: { code: 'reader_unavailable' } };
-      return engine.estimate(payload).catch(function () { return { ok: false, error: { code: 'reader_unavailable' } }; });
-    });
+      if (!engine) throw new Error('Local engine unavailable');
+      return engine.estimate(payload);
+    }).catch(function () { return askViaRoute(payload); });
   }
   function askPost(payload, seq, stamp, startedMarket) {
     if (chosenTreatment) payload = Object.assign({}, payload, { treatment: chosenTreatment });

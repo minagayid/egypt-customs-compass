@@ -16,7 +16,6 @@ import { createClassifier } from '../lib/customs/classify.mjs';
 import { createTrained } from '../lib/customs/trained.mjs';
 import { handleEstimate } from '../lib/customs/handler.mjs';
 import { createLocalStore, createLocalShardStore } from '../lib/customs/store-local.mjs';
-import { marketRoot } from './helpers/tariff-archive.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const MARKETS = { EG: 'eg', AU: 'au', GB: 'gb', CA: 'ca' };
@@ -38,25 +37,20 @@ const shape = (a) => JSON.stringify({
   confidence: a.classification && a.classification.confidence,
 });
 
-/* The market's shards, built from its archive into a temporary directory, because a fresh
-   checkout has no extracted chapters and no build products. */
 function buildShards(dir) {
-  const market = marketRoot(dir);
-  const shardDir = path.join(market, 'headings');
+  const shardDir = path.join(root, 'data', 'tariffs', dir, 'headings');
   if (!fs.existsSync(shardDir) || !fs.readdirSync(shardDir).length) {
-    execFileSync(process.execPath, [path.join(root, 'scripts', 'customs-shards.mjs'), dir,
-      '--chapters-dir', path.join(market, 'chapters'), '--out-dir', market], { stdio: 'ignore' });
+    execFileSync(process.execPath, [path.join(root, 'scripts', 'customs-shards.mjs'), dir], { stdio: 'ignore' });
   }
-  return market;
 }
 
 for (const [market, dir] of Object.entries(MARKETS)) {
   test(`${market}: the page's engine answers exactly as the route does`, async () => {
-    const market = buildShards(dir);
+    buildShards(dir);
     const headingsPath = path.join(root, 'data', 'customs', dir === 'eg' ? 'headings.json' : `headings-${dir}.json`);
     const headings = JSON.parse(fs.readFileSync(headingsPath, 'utf8')).headings;
-    const store = createLocalStore({ egDir: path.join(market, 'chapters'), headings });
-    const shards = createLocalShardStore({ dir: path.join(market, 'chapters'), headings });
+    const store = createLocalStore({ egDir: path.join(root, 'data', 'tariffs', dir, 'chapters'), headings });
+    const shards = createLocalShardStore({ dir: path.join(root, 'data', 'tariffs', dir, 'chapters'), headings });
     const bilingual = market === 'EG' ? JSON.parse(fs.readFileSync(path.join(root, 'data', 'customs', 'bilingual.json'))) : {};
     /* The route hands the English markets their product-word dictionary, so the comparison has to
        hand the same one to the server side or it compares two different engines. */

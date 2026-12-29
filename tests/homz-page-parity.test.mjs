@@ -73,12 +73,6 @@ test('every element the script reaches for exists in every language page', async
       const path = locale === 'homzdoctor' ? join(ROOT, area, 'index.html') : join(ROOT, locale, area, 'index.html');
       let html = '';
       try { html = await readFile(path, 'utf8'); } catch { continue; }
-      /* A page that does not load the module cannot be missing its elements. 129db5a contained the
-         public case page: it now loads no HomzDoctor module at all, so the pairing between app.js
-         and that page is gone by design, and the check below applies only where the page still
-         loads the script it is being paired with. */
-      const scriptName = scripts[area].replace(/^.*\//, '');
-      if (!html.includes(scriptName)) continue;
       const present = ids(html);
       // Ids the script creates itself, or that only exist after a render, plus two
       // that are wired but exist in neither page (dead wiring, listed here rather

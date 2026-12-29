@@ -31,16 +31,18 @@ print(json.dumps({k: pages[k] for k in pages if k.endswith('homzdoctor/index.htm
 
 const PAGES = landings();
 
-/* The two-label door was removed with the public assessment it led to: 129db5a replaced the
-   HomzDoctor landing with the standing-help page, and that page has no clinician link. Asserting the
-   two labels there was asserting a surface nobody serves. The script's behaviour is still held
-   below, because the door exists wherever a clinic page offers one. */
-test('no language serves the landing with a clinician door to relabel', () => {
+test('every language carries both doors, and the two labels are not the same label', () => {
   for (const lang of LANGS) {
     const path = lang + 'homzdoctor/index.html';
     const html = PAGES[path];
     assert.ok(html, 'the landing is missing: ' + path);
-    assert.ok(!/id="homz-clinic-link"/.test(html), path + ' still carries a clinician door');
+    const link = html.match(/<a[^>]*id="homz-clinic-link"[^>]*>/);
+    assert.ok(link, path + ' has no clinician link to relabel');
+    const gated = (link[0].match(/data-gated="([^"]*)"/) || [])[1];
+    const open = (link[0].match(/data-open="([^"]*)"/) || [])[1];
+    assert.ok(gated && gated.trim(), path + ' carries no sign-in label');
+    assert.ok(open && open.trim(), path + ' carries no queue label');
+    assert.notEqual(gated, open, path + ' gives the two doors one label, so the label cannot follow the surface');
   }
 });
 

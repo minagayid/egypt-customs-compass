@@ -68,13 +68,20 @@
   };
   window.atlasCopy = function (text, done, fail) {
     function fallback() {
+      var ta = null, previous = document.activeElement, ok = false;
       try {
-        var ta = document.createElement('textarea');
+        ta = document.createElement('textarea');
         ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '-1000px';
         document.body.appendChild(ta); ta.select();
-        var ok = document.execCommand('copy'); document.body.removeChild(ta);
-        ok ? done() : fail();
-      } catch (e) { fail(); }
+        ok = document.execCommand('copy');
+      } catch (e) {}
+      finally {
+        if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+        if (previous && previous !== document.activeElement && previous.isConnected !== false && typeof previous.focus === 'function') {
+          try { previous.focus({ preventScroll: true }); } catch (e) { try { previous.focus(); } catch (ignored) {} }
+        }
+      }
+      ok ? done() : fail();
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, fallback);

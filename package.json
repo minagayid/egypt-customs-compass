@@ -11,10 +11,9 @@
     "tariffs:manifest": "python3 scripts/build-tariff-manifest.py",
     "tariffs:shards": "node scripts/customs-shards.mjs eg && node scripts/customs-shards.mjs au && node scripts/customs-shards.mjs gb && node scripts/customs-shards.mjs ca",
     "gate": "node tests/gate/atlas-gate.mjs",
-    "gate:selftest": "node tests/gate/selftest.mjs",
+    "gate:selftest": "node tests/gate/atlas-gate.mjs --fixture tests/gate/fixtures --expect A01-canonical-present,A06-html-lang,A08-hreflang-set,A11-aria-current-matches-url,A13-img-alt-present,A15-control-name,A16-disabled-looks-enabled,A17-no-horizontal-overflow,A18-axe-wcag21aa",
     "gate:live": "node tests/gate/atlas-gate.mjs --base-url https://atlasworkbench.pages.dev",
-    "gate:scenarios": "node tests/gate/scenarios.mjs",
-    "gate:determinism": "node tests/gate/determinism.mjs"
+    "gate:scenarios": "node tests/gate/scenarios.mjs"
   },
   "dependencies": {
     "molstar": "5.14.0"

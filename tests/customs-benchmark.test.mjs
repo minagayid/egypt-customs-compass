@@ -11,12 +11,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { run, loadItems } from '../scripts/customs-benchmark.mjs';
-import { marketsRoot } from './helpers/tariff-archive.mjs';
-import { chaptersFor } from '../scripts/customs-benchmark.mjs';
-
-/* The ruler measures the markets, so it gets the markets: GB, CA and AU all ship as archives and a
-   fresh checkout has none of them extracted. */
-process.env.CUSTOMS_CHAPTERS_ROOT = marketsRoot(['eg', 'gb', 'ca', 'au']);
 
 const root = path.resolve(import.meta.dirname, '..');
 
@@ -100,7 +94,7 @@ test('the head noun is a noun the schedule prints a heading for', async () => {
   // And the material must not become the product: a glass bottle is not a duty on olive oil.
   const { createLocalStore } = await import('../lib/customs/store-local.mjs');
   const { handleEstimate } = await import('../lib/customs/handler.mjs');
-  const store = createLocalStore({ egDir: chaptersFor('gb'), headings });
+  const store = createLocalStore({ egDir: path.join(root, 'data', 'tariffs', 'gb', 'chapters'), headings });
   const d = {
     classifier: createClassifier({ headings, aliases: {}, bilingual: {}, getChapter: store, strict: true }),
     getChapterFor: () => store,

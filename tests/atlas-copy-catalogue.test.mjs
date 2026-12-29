@@ -80,8 +80,8 @@ for (const surface of SURFACES) {
 const PROCAD_TRANSLATION_PENDING = {
   /* badfile left this list on 26 December, when the refusal sentence was translated into all eight
    * languages: the list is the record of what is outstanding, so it shortens as translations land. */
-  example: [],
-  loaded: [],
+  example: ['es', 'de', 'fr', 'ru', 'hi', 'zh-hans'],
+  loaded: ['es', 'de', 'fr', 'ru', 'hi', 'zh-hans'],
 };
 
 test('procad: a catalogue for every language the site builds', () => {
@@ -121,10 +121,7 @@ test('procad: every key the page asks its table for resolves in every language, 
       if (pending.includes(lang)) {
         assert.equal(value, english, key + ' in ' + lang + ' is not the English placeholder any more - translate it, or shorten the list if the translation landed');
       } else if (lang !== 'ar' && lang !== 'en') {
-        // Not listed means translated: the value has to differ from the English placeholder.
-        // This branch used to fail unconditionally, so the moment one language of a listed key
-        // was translated the test could only pass by keeping a stale entry or by weakening it.
-        assert.notEqual(value, english, key + ' in ' + lang + ' is still the English placeholder but is not listed as pending');
+        assert.fail(key + ' is not listed as pending for ' + lang + ' but the list is the record of what is outstanding');
       }
     }
   }

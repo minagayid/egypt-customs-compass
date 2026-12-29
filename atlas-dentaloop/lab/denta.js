@@ -389,7 +389,7 @@ function loReadSentence(){
  var text=String(box.value||'').trim();
  st.sentenceText=text;
  st.sentenceFilled=[];st.sentenceMissing=[];st.sentenceLeft=[];st.sentenceWarn=[];st.sentenceNothing=false;st.sentenceChart='';
- if(!text){render();dentaWatch();return}
+ if(!text){render();return}
  var read=LP().readOrder(text,{numbering:st.sys,today:LO().today()});
  var hand=st.orderHand||{};
  function take(k,v,label){
@@ -834,57 +834,6 @@ function rxPick(file){
  fr.onerror=function(){if(gen!==rxGen)return;rxFail(known)};
  fr.readAsDataURL(file);
 }
-// The anatomy block is filled by crown-studio.js. A reader must never be told "still loading"
-// about something that will never load, so the slot carries one state at a time and the words
-// follow it. loaded is set when the studio actually paints a canvas into the slot, failed when the
-// module itself fails to load or when its data rejects, and nothing marks failure on a timer alone:
-// a slow load that succeeds simply reaches loaded.
-function dentaSetState(state){
- var el=document.getElementById('denta-anatomy');
- if(!el||el.getAttribute('data-denta-state')==='loaded')return;
- el.setAttribute('data-denta-state',state);
- el.setAttribute('aria-busy',state==='loading'?'true':'false');
- var st=el.querySelector('[role=status]');
- if(!st)return;
- var old=el.querySelector('[data-denta-retry]');
- if(old)old.remove();
- if(state==='failed'){
-  st.textContent=T('anatomy_failed');
-  var btn=document.createElement('button');
-  btn.type='button';btn.className='d-btn sec';btn.setAttribute('data-denta-retry','');
-  btn.textContent=T('anatomy_retry');
-  btn.onclick=function(){
-   // retry the module, not the page: a fresh script element, and the state goes back to loading
-   dentaSetState('loading');
-   var s2=document.createElement('script');
-   s2.src='/dentaloop/assets/crown-studio.js?retry='+Date.now();
-   s2.onerror=function(){dentaSetState('failed')};
-   document.body.appendChild(s2);
-  };
-  st.parentElement.insertBefore(btn,st.nextSibling);
- } else if(state==='loading'){
-  st.textContent=T('anatomy_pending');
- }
-}
-function dentaWatch(){
- var el=document.getElementById('denta-anatomy');
- if(el){
-  new MutationObserver(function(){
-   var sec=document.getElementById('denta-anatomy');
-   if(sec&&sec.querySelector('canvas')){dentaSetState('loaded')}
-  }).observe(el,{childList:true,subtree:true});
- }
- var scripts=document.querySelectorAll('script[src*="crown-studio.js"]');
- for(var i=0;i<scripts.length;i++){
-  if(scripts[i].dataset&&scripts[i].dataset.dentaBound)continue;
-  scripts[i].addEventListener('error',function(){dentaSetState('failed')});
-  if(scripts[i].dataset)scripts[i].dataset.dentaBound='1';
- }
- window.addEventListener('unhandledrejection',function(e){
-  var r=e&&e.reason&&String(e.reason&&(e.reason.url||e.reason.message)||e.reason);
-  if(r&&(r.indexOf('prepared-tooth-library')!==-1||r.indexOf('teeth.json')!==-1||r.indexOf('LICENSED_SCAN')!==-1))dentaSetState('failed');
- });
-}
 function rxBind($){
  var f=$('rx-file');if(f)f.onchange=function(){var file=this.files&&this.files[0];this.value='';rxPick(file)};
  var mm=$('rx-mm');if(mm)mm.oninput=function(){
@@ -901,8 +850,6 @@ function render(){saveCase();var d=document.documentElement;d.lang=st.lang==='zh
  var sel=document.getElementById('lang');if(sel){sel.innerHTML=LANGS.map(function(l){return'<option value="'+l+'"'+(l===st.lang?' selected':'')+'>'+S[l].name+'</option>'}).join('');var ll=document.getElementById('lang-l');if(ll)ll.textContent=T('lang')}
  var h='<h1>'+T('title')+'</h1><p class="d-sub">'+T('sub')+'</p><p class="d-note">'+T('det')+'</p>';
  h+='<section class="d-preflight" aria-labelledby="stl-heading"><h2 id="stl-heading">'+T('stl')+'</h2><div class="d-row"><label class="filepick"><input type="file" id="stl" accept=".stl" aria-labelledby="stl-heading"><span class="filepick-btn">'+esc(T('stl_pick'))+'</span></label><button id="stl-remove" type="button" class="d-btn sec"'+(!st.file&&!st.pending?' disabled':'')+'>'+esc(REMOVE_SCAN[st.lang]||REMOVE_SCAN.en)+'</button></div><p class="d-meta">'+T('stl_local')+'</p><p class="d-meta">'+T('stl_limit')+'</p><div id="fileinfo" aria-live="polite">'+fileInfo()+'</div></section>';
- h+='<section id="denta-anatomy" class="tool atlas-anatomy" data-denta-state="loading" aria-busy="true">'
-+'<p role="status">'+esc(T('anatomy_pending'))+'</p></section>';
  h+=rxSection();
  h+='<h2>'+T('conv')+'</h2><div class="d-row"><label>'+T('system')+'<select id="sys">'+['fdi','universal','palmer'].map(function(s){return'<option value="'+s+'"'+(s===st.sys?' selected':'')+'>'+T(s)+'</option>'}).join('')+'</select></label><label>'+T('input')+'<input type="text" id="q" value="'+esc(st.q)+'" placeholder="'+esc(T('ph'))+'" autocomplete="off" inputmode="text" dir="ltr" maxlength="5"></label></div><div id="conv">'+conv()+'</div>';
  h+='<h2>'+T('chart')+'</h2><p class="d-meta">'+T('chart_hint')+'</p><div class="d-row" role="group" aria-label="'+esc(T('dentition'))+'"><button type="button" class="d-btn sec d-dent" id="tp0" data-d="0" aria-pressed="'+(!st.perm)+'">'+T('primary')+'</button><button type="button" class="d-btn sec d-dent" id="tp1" data-d="1" aria-pressed="'+st.perm+'">'+T('permanent')+'</button></div>';

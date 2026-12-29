@@ -13,8 +13,8 @@ import { demoCase } from './demo-case.mjs';
 // being read in, because it is the one sentence on a demonstration that says what did not
 // happen to the person's words: an Arabic page printing it in English was a defect of its own.
 const DEMO_NOTICE = {
-  en: 'Demonstration: this case was prepared and shown, and it was not saved as a case in this site\'s storage. No case id exists, so it cannot be opened again, reviewed by a clinician, or deleted, because there is nothing to delete here.',
-  ar: 'ده عرض تجريبي: الحالة اتجهزت واتعرضت، ومااتحفظتش كحالة في تخزين الموقع. مفيش معرّف للحالة، يعني مش هينفع تتفتح تاني، ولا دكتور يراجعها، ولا تتحذف، لأن مفيش حاجة تتحذف هنا.',
+  en: 'Demonstration: this case was prepared and shown, and nothing was stored. No case id exists, so it cannot be opened again, reviewed by a clinician, or deleted, because there is nothing to delete.',
+  ar: 'ده عرض تجريبي: الحالة اتجهزت واتعرضت، ومفيش حاجة اتخزنت. مفيش معرّف للحالة، يعني مش هينفع تتفتح تاني، ولا دكتور يراجعها، ولا تتحذف، لأن مفيش حاجة تتحذف أصلًا.',
 };
 /* Which language the page is being read in. The body says so; a client that does not say so is
  * still on a page that does - the referer carries /ar/, and Accept-Language is the reader's own
@@ -82,7 +82,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     // A demonstration refuses the attachment itself, before looking at its bytes: what
     // it will not do is store a photograph, and that is true of any photograph.
     if (isDemo(env) && Array.isArray(body.images) && body.images.length) {
-      return fail(400, 'attachments_refused', 'Photographs are not accepted on this demonstration and none was saved. Run it with HOMZ_MODE=clinic to attach a photograph.');
+      return fail(400, 'attachments_refused', 'Photographs are not accepted on this demonstration, and nothing was stored. Run it with HOMZ_MODE=clinic to attach a photograph.');
     }
     const images = await validateImages(body.images);
     // Screening runs on the person's own words, before anything else about the

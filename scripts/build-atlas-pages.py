@@ -80,7 +80,6 @@ def demo_innovator(t):
     <input id="iv-q" type="search" autocomplete="off" spellcheck="false" placeholder="{t['q_ph']}" aria-label="{t['q_label']}">
     <button class="btn" id="iv-run" type="button">{t['search']}</button>
   </div>
-  <p class="pd-note" id="iv-sources-note">{t['iv_sources_note']}</p>
   <p class="iv-file">
     <input id="iv-file" type="file" accept="application/pdf,.pdf" hidden>
     <label class="btn ghost small" for="iv-file">{t['file_label']}</label>
@@ -493,8 +492,6 @@ def demo_customs(t, lang):
       </dl>
       <p class="sub" id="cc-sheet-note" style="margin-top:8px">{t['sheet_note']}</p>
       <p class="hint" id="cc-sheet-local">{t['sheet_local']}</p>
-      <label class="hint" for="cc-sheet-consent" style="display:flex;gap:8px;align-items:flex-start;margin-top:8px"><input type="checkbox" id="cc-sheet-consent"> <span>{t['sheet_consent']}</span></label>
-      <p class="hint" id="cc-consent-note" hidden>{t['sheet_keep_prior']}</p>
       <div class="actions" style="margin-top:12px">
         <button class="btn small" id="cc-sheet-csv" type="button">{t['s_csv']}</button>
         <button class="btn ghost small" id="cc-sheet-clear" type="button">{t['s_clear']}</button>
@@ -2748,14 +2745,6 @@ I18N['innovator']['ar'].update(dict(cc_evidence_none='أشّر على سجل ع�
 I18N['innovator']['en'].update(dict(iv_disclose_short='Nothing has been sent. Read what would leave this page above, then tick the box.'))
 I18N['innovator']['ar'].update(dict(iv_disclose_short='مفيش حاجة اتبعتت. اقرأ اللي هيخرج من الصفحة فوق، وبعدين أشّر على الخانة.'))
 
-I18N['innovator']['en'].update(dict(iv_sources_note='Before you search: your words, or a link you paste, go from this site to the registers it searches - Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar, Europe PMC, the European Patent Office\'s Linked Open Data, the Eurasian Patent Office, and the United States Patent and Trademark Office. A link is opened by this site\'s server rather than by your browser only when it belongs to one of those sources; a link from anywhere else is not opened at all, and the page asks you for its DOI or title instead. When a link is opened, the site it belongs to sees this site\'s server rather than your browser, and it receives the address as you pasted it, including anything after a question mark. What leaves this page is the search term, or the link.'))
-I18N['innovator']['ar'].update(dict(iv_sources_note='قبل ما تبحث: كلماتك، أو لينك بتلزقه، بيخرجوا من الموقع ده للسجلات اللي بيدوّر فيها - Crossref وOpenAlex وarXiv وDataCite وSemantic Scholar وEurope PMC والبيانات المفتوحة للمكتب الأوروبي للبراءات والمكتب الأوراسي للبراءات، ومكتب الولايات المتحدة للبراءات والعلامات التجارية. اللينك بيتفتح من سيرفر الموقع، مش من المتصفح بتاعك، بس لو كان تابع لواحد من السجلات دي؛ أي لينك من مكان تاني مش بيتفتح خالص، والصفحة بتطلب منك الـ DOI أو العنوان بدله. ولما لينك يتفتح، الموقع اللي بيخصه بيشوف سيرفر الموقع ده مش المتصفح بتاعك، وبيوصله العنوان زي ما لزقته، بما في كده أي حاجة بعد علامة الاستفهام. اللي بيخرج من الصفحة دي هو كلمة البحث، أو اللينك.'))
-
-I18N['innovator']['en'].update(dict(press_search='Press Search to run the search in the box.'))
-I18N['innovator']['ar'].update(dict(press_search='اضغط ابحث لتشغيل البحث اللي في الخانة.'))
-I18N['innovator']['en'].update(dict(link_unsupported='That link is not one of the sources this page searches, so it was not opened. Paste its DOI or its title and press Search, or open the link yourself in a new tab.'))
-I18N['innovator']['ar'].update(dict(link_unsupported='اللينك ده مش واحد من السجلات اللي الصفحة دي بتدوّر فيها، فمفتحش. الزق الـ DOI بتاعه أو العنوان واضغط ابحث، أو افتح اللينك بنفسك في تاب جديد.'))
-
 
 I18N['innovator']['en'].update(dict(cc_model_busy='The model is busy for a moment, so nothing was written. Your records are still ticked; run it again in a minute.', cc_model_busy_quota="The model was busy for the moment and today's free allowance is used up, so nothing was written. Run it again in a minute, or later today after midnight UTC.", cc_model_quota='The free model allowance for today is used up, so nothing was written. It comes back after midnight UTC.'))
 I18N['innovator']['ar'].update(dict(cc_model_busy='الموديل مشغول لحظة، فمفيش حاجة اتكتبت. السجلات لسه متأشرة؛ جرّب تاني بعد دقيقة.', cc_model_busy_quota='الموديل كان مشغول لحظة والحد المجاني بتاع النهاردة خلص، فمفيش حاجة اتكتبت. جرّب تاني بعد دقيقة، أو بعد نص الليل UTC.', cc_model_quota='الحد المجاني بتاع النهاردة خلص، فمفيش حاجة اتكتبت. بيرجع بعد نص الليل UTC.'))
@@ -2984,111 +2973,6 @@ _CS_AMOUNT_COPY = {
 for _lang, (_too_large, _other_format) in _CS_AMOUNT_COPY.items():
     _CS[_lang]['t'].update(dict(too_large=_too_large, other_format=_other_format))
     I18N['customs'][_lang].update(dict(too_large=_too_large, other_format=_other_format))
-
-# The worksheet opt-in, in all eight languages: the box, the refusal before it is
-# ticked, and the sentence once it is. A control that only speaks English on a German
-# page asks a question the reader cannot answer.
-_CS_CONSENT_COPY = {
- 'en': ('Allow saving this worksheet in this browser on this device',
-        'The worksheet is not saved yet: tick the box to allow saving it in this browser on this device. Saving the worksheet does not send it to a server.',
-        'Saving is allowed for thirty days. Unticking stops future saves. Rows already saved stay until you clear the worksheet.',
-        'Rows saved earlier are still here and stay until you clear the worksheet. This change is not saved yet: tick the box to allow saving it in this browser on this device.',
-        'Your change is on screen but not saved yet: tick the box to allow saving this worksheet in this browser on this device. Rows saved earlier are not affected and stay until you clear the worksheet.'),
- 'ar': ('اسمح بحفظ ورقة العمل في المتصفح ده، على الجهاز ده',
-        'ورقة العمل مش محفوظة لسه: علّم على الخانة عشان تسمح بالحفظ في المتصفح ده، على الجهاز ده. حفظ ورقة العمل مش بيبعتها لسيرفر.',
-        'الحفظ مسموح لمدة تلاتين يوم. لو شلت العلامة، الحفظ اللي جاي بيقف. الصفوف المحفوظة قبل كده بتفضل لحد ما تمسح ورقة العمل.',
-        'الصفوف المحفوظة قبل كده لسه موجودة وبتفضل لحد ما تمسح ورقة العمل. التغيير ده مش محفوظ لسه: علّم على الخانة عشان تسمح بالحفظ في المتصفح ده، على الجهاز ده.',
-        'تعديلك على الشاشة بس مش محفوظ لسه: علّم على الخانة عشان تسمح بحفظ ورقة العمل في المتصفح ده، على الجهاز ده. الصفوف المحفوظة قبل كده مش متأثرة وبتفضل لحد ما تمسح ورقة العمل.'),
- 'de': ('Das Speichern dieses Arbeitsblatts in diesem Browser auf diesem Gerät erlauben',
-        'Das Arbeitsblatt ist noch nicht gespeichert: setzen Sie das Häkchen, um das Speichern in diesem Browser auf diesem Gerät zu erlauben. Das Speichern des Arbeitsblatts sendet es nicht an einen Server.',
-        'Das Speichern ist dreißig Tage lang erlaubt. Wenn Sie das Häkchen entfernen, werden künftige Speicherungen gestoppt. Bereits gespeicherte Zeilen bleiben, bis Sie das Arbeitsblatt löschen.',
-        'Früher gespeicherte Zeilen sind noch da und bleiben, bis Sie das Arbeitsblatt löschen. Diese Änderung ist noch nicht gespeichert: setzen Sie das Häkchen, um das Speichern in diesem Browser auf diesem Gerät zu erlauben.',
-        'Ihre Änderung steht auf dem Bildschirm, ist aber noch nicht gespeichert: setzen Sie das Häkchen, um das Speichern dieses Arbeitsblatts in diesem Browser auf diesem Gerät zu erlauben. Bereits gespeicherte Zeilen sind nicht betroffen und bleiben, bis Sie das Arbeitsblatt löschen.'),
- 'es': ('Permitir guardar esta hoja de trabajo en este navegador, en este dispositivo',
-        'La hoja de trabajo aún no está guardada: marca la casilla para permitir guardarla en este navegador, en este dispositivo. Guardar la hoja no la envía a ningún servidor.',
-        'Se permite guardar durante treinta días. Si desmarcas la casilla, se detienen los guardados futuros. Las filas ya guardadas siguen ahí hasta que borres la hoja.',
-        'Las filas guardadas antes siguen aquí y se quedan hasta que borres la hoja. Este cambio aún no está guardado: marca la casilla para permitir guardar en este navegador, en este dispositivo.',
-        'Tu cambio está en pantalla pero aún no está guardado: marca la casilla para permitir guardar esta hoja en este navegador, en este dispositivo. Las filas guardadas antes no se ven afectadas y siguen ahí hasta que borres la hoja.'),
- 'fr': ('Autoriser l’enregistrement de cette feuille de travail dans ce navigateur, sur cet appareil',
-        'La feuille de travail n’est pas encore enregistrée : cochez la case pour autoriser son enregistrement dans ce navigateur, sur cet appareil. Enregistrer la feuille de travail ne l’envoie pas à un serveur.',
-        'L’enregistrement est autorisé pendant trente jours. Décocher la case arrête les enregistrements à venir. Les lignes déjà enregistrées restent jusqu’à ce que vous effaciez la feuille.',
-        'Les lignes enregistrées plus tôt sont toujours là et restent jusqu’à ce que vous effaciez la feuille. Cette modification n’est pas encore enregistrée : cochez la case pour autoriser l’enregistrement dans ce navigateur, sur cet appareil.',
-        'Votre modification est à l’écran mais pas encore enregistrée : cochez la case pour autoriser l’enregistrement de cette feuille de travail dans ce navigateur, sur cet appareil. Les lignes enregistrées plus tôt ne sont pas touchées et restent jusqu’à ce que vous effaciez la feuille.'),
- 'ru': ('Разрешить сохранение этого рабочего листа в этом браузере на этом устройстве',
-        'Рабочий лист ещё не сохранён: поставьте галочку, чтобы разрешить сохранение в этом браузере на этом устройстве. Сохранение рабочего листа не отправляет его на сервер.',
-        'Сохранение разрешено на тридцать дней. Если снять галочку, будущие сохранения прекратятся. Уже сохранённые строки остаются, пока вы не очистите лист.',
-        'Ранее сохранённые строки на месте и остаются, пока вы не очистите лист. Это изменение ещё не сохранено: поставьте галочку, чтобы разрешить сохранение в этом браузере на этом устройстве.',
-        'Ваше изменение на экране, но ещё не сохранено: поставьте галочку, чтобы разрешить сохранение этого рабочего листа в этом браузере на этом устройстве. Ранее сохранённые строки не затрагиваются и остаются, пока вы не очистите лист.'),
- 'hi': ('इस वर्कशीट को इस ब्राउज़र में, इस डिवाइस पर सहेजने की अनुमति दें',
-        'वर्कशीट अभी सहेजी नहीं गई है: इस ब्राउज़र में, इस डिवाइस पर सहेजने की अनुमति देने के लिए इस बॉक्स को चुनें। वर्कशीट सहेजने पर वह किसी सर्वर पर नहीं भेजी जाती।',
-        'सहेजने की अनुमति तीस दिनों के लिए है। बॉक्स से निशान हटाने पर आगे की सेवाएँ रुक जाती हैं। पहले से सहेजी गई पंक्तियाँ तब तक रहती हैं जब तक आप वर्कशीट साफ़ नहीं करते।',
-        'पहले सहेजी गई पंक्तियाँ अभी भी हैं और तब तक रहेंगी जब तक आप वर्कशीट साफ़ नहीं करते। यह बदलाव अभी सहेजा नहीं गया है: इस ब्राउज़र में, इस डिवाइस पर सहेजने की अनुमति देने के लिए इस बॉक्स को चुनें।',
-        'आपका बदलाव स्क्रीन पर है पर अभी सहेजा नहीं गया है: इस वर्कशीट को इस ब्राउज़र में, इस डिवाइस पर सहेजने की अनुमति देने के लिए इस बॉक्स को चुनें। पहले सहेजी गई पंक्तियाँ प्रभावित नहीं होतीं और तब तक रहती हैं जब तक आप वर्कशीट साफ़ नहीं करते।'),
- 'zh-hans': ('允许在此浏览器、此设备上保存此工作表',
-        '工作表尚未保存：勾选此框即允许在此浏览器、此设备上保存。保存工作表不会将其发送到服务器。',
-        '保存权限为三十天。取消勾选将停止今后的保存。已保存的行会保留，直到你清除工作表。',
-        '先前保存的行仍在这里，并会保留到你清除工作表。此更改尚未保存：勾选此框即允许在此浏览器、此设备上保存。',
-        '你的修改已显示在屏幕上，但尚未保存：勾选此框即允许在此浏览器、此设备上保存此工作表。先前保存的行不受影响，并会保留到你清除工作表。'),
-}
-for _lang, (_box, _needed, _ok, _kept, _edit) in _CS_CONSENT_COPY.items():
-    _CS[_lang]['t'].update(dict(sheet_consent=_box, sheet_consent_needed=_needed, sheet_consent_ok=_ok,
-                                sheet_consent_needed_kept=_kept, sheet_edit_unsaved=_edit))
-    I18N['customs'][_lang].update(dict(sheet_consent=_box, sheet_consent_needed=_needed, sheet_consent_ok=_ok,
-                                       sheet_consent_needed_kept=_kept, sheet_edit_unsaved=_edit))
-_CS_CLEAR_FAILED = {
- 'en': "This browser would not remove the worksheet from this device: the rows will come back when you reload. Clear this site's data in the browser to remove them.",
- 'ar': 'المتصفح رفض يمسح ورقة العمل من الجهاز ده: الصفوف هترجع لما تعمل ريفريش. امسح بيانات الموقع من المتصفح عشان تتشال.',
- 'de': 'Dieser Browser hat das Arbeitsblatt nicht von diesem Gerät entfernt: die Zeilen kommen beim Neuladen zurück. Löschen Sie die Websitedaten im Browser, um sie zu entfernen.',
- 'es': 'Este navegador no ha eliminado la hoja de trabajo de este dispositivo: las filas volverán al recargar. Borra los datos de este sitio en el navegador para eliminarlas.',
- 'fr': 'Ce navigateur n’a pas supprimé la feuille de travail de cet appareil : les lignes reviendront au rechargement. Effacez les données de ce site dans le navigateur pour les supprimer.',
- 'ru': 'Браузер не удалил рабочий лист с этого устройства: строки вернутся при перезагрузке. Удалите данные сайта в браузере, чтобы их убрать.',
- 'hi': 'इस ब्राउज़र ने इस डिवाइस से वर्कशीट नहीं हटाई: पंक्तियाँ फिर से लोड करने पर लौट आएँगी। उन्हें हटाने के लिए ब्राउज़र में इस साइट का डेटा साफ़ करें।',
- 'zh-hans': '此浏览器未能从该设备删除工作表：重新加载后这些行会回来。请在浏览器中清除此网站的数据以删除它们。',
-}
-for _lang, _copy in _CS_CLEAR_FAILED.items():
-    _CS[_lang]['t'].update(dict(clear_failed=_copy))
-    I18N['customs'][_lang].update(dict(clear_failed=_copy))
-_CS_STATE_COPY = {
- 'en': ('Saving is off for this worksheet now. Rows saved earlier are still here and stay until you clear the worksheet. This change is not saved yet.', 'Your permission to save came from before the thirty-day rule, so it does not expire. Rows stay until you clear the worksheet.', 'This browser would not remove the worksheet from this device: some saved rows may reappear on reload.', 'This browser refused to save the worksheet, so this change is not saved.'),
- 'ar': ('الحفظ مقفول لورقة العمل دي دلوقتي. الصفوف المحفوظة قبل كده لسه موجودة وبتفضل لحد ما تمسح ورقة العمل. التغيير ده مش محفوظ لسه.', 'إذن الحفظ عندك جاي من قبل قاعدة التلاتين يوم، فمش بينتهي. الصفوف بتفضل لحد ما تمسح ورقة العمل.', 'المتصفح رفض يمسح ورقة العمل من الجهاز ده: ممكن بعض الصفوف المحفوظة ترجع لما تعمل ريفريش.', 'المتصفح رفض يحفظ ورقة العمل، فالتغيير ده مش محفوظ.'),
- 'de': ('Das Speichern ist für dieses Arbeitsblatt jetzt aus. Früher gespeicherte Zeilen sind noch da und bleiben, bis Sie das Arbeitsblatt löschen. Diese Änderung ist noch nicht gespeichert.', 'Ihre Erlaubnis zum Speichern stammt aus der Zeit vor der Dreißig-Tage-Regel und läuft deshalb nicht ab. Die Zeilen bleiben, bis Sie das Arbeitsblatt löschen.', 'Dieser Browser hat das Arbeitsblatt nicht von diesem Gerät entfernt: einige gespeicherte Zeilen können beim Neuladen wieder erscheinen.', 'Dieser Browser hat das Speichern des Arbeitsblatts abgelehnt, daher ist diese Änderung nicht gespeichert.'),
- 'es': ('Guardar está desactivado para esta hoja ahora. Las filas guardadas antes siguen aquí y se quedan hasta que borres la hoja. Este cambio aún no está guardado.', 'Tu permiso para guardar es anterior a la regla de treinta días, así que no caduca. Las filas se quedan hasta que borres la hoja.', 'Este navegador no ha eliminado la hoja de trabajo de este dispositivo: algunas filas guardadas pueden reaparecer al recargar.', 'Este navegador ha rechazado guardar la hoja, así que este cambio no está guardado.'),
- 'fr': ('L’enregistrement est désactivé pour cette feuille maintenant. Les lignes enregistrées plus tôt sont toujours là et restent jusqu’à ce que vous effaciez la feuille. Cette modification n’est pas encore enregistrée.', 'Votre autorisation d’enregistrer date d’avant la règle des trente jours : elle n’expire donc pas. Les lignes restent jusqu’à ce que vous effaciez la feuille.', 'Ce navigateur n’a pas supprimé la feuille de travail de cet appareil : certaines lignes enregistrées peuvent réapparaître au rechargement.', 'Ce navigateur a refusé d’enregistrer la feuille : cette modification n’est donc pas enregistrée.'),
- 'ru': ('Сохранение для этого рабочего листа сейчас выключено. Ранее сохранённые строки на месте и остаются, пока вы не очистите лист. Это изменение ещё не сохранено.', 'Разрешение на сохранение получено до правила тридцати дней, поэтому оно не истекает. Строки остаются, пока вы не очистите лист.', 'Браузер не удалил рабочий лист с этого устройства: некоторые сохранённые строки могут вернуться при перезагрузке.', 'Браузер отказался сохранить рабочий лист, поэтому это изменение не сохранено.'),
- 'hi': ('इस वर्कशीट के लिए सहेजना अब बंद है। पहले सहेजी गई पंक्तियाँ अभी भी हैं और तब तक रहेंगी जब तक आप वर्कशीट साफ़ नहीं करते। यह बदलाव अभी सहेजा नहीं गया है।', 'आपकी सहेजने की अनुमति तीस दिन के नियम से पहले की है, इसलिए वह समाप्त नहीं होती। पंक्तियाँ तब तक रहती हैं जब तक आप वर्कशीट साफ़ नहीं करते।', 'इस ब्राउज़र ने इस डिवाइस से वर्कशीट नहीं हटाई: कुछ सहेजी गई पंक्तियाँ फिर से लोड करने पर लौट सकती हैं।', 'इस ब्राउज़र ने वर्कशीट सहेजने से मना किया, इसलिए यह बदलाव सहेजा नहीं गया है।'),
- 'zh-hans': ('此工作表的保存现已关闭。先前保存的行仍在这里，并会保留到你清除工作表。此更改尚未保存。', '你的保存许可来自三十天规则之前，因此不会过期。这些行会保留到你清除工作表。', '此浏览器未能从该设备删除工作表：重新加载时，部分已保存的行可能重新出现。', '此浏览器拒绝保存工作表，因此此更改尚未保存。'),
-}
-for _lang, (_withdrawn, _prior, _clear_failed, _save_failed) in _CS_STATE_COPY.items():
-    _CS[_lang]['t'].update(dict(sheet_withdrawn=_withdrawn, sheet_keep_prior=_prior,
-                                clear_failed=_clear_failed, save_failed=_save_failed))
-    I18N['customs'][_lang].update(dict(sheet_withdrawn=_withdrawn, sheet_keep_prior=_prior,
-                                       clear_failed=_clear_failed, save_failed=_save_failed))
-_CS_SAVE_PARTIAL = {
- 'en': 'This browser saved part of the worksheet and refused part of it: this row was saved, other rows may not be. Reload to see what was kept.',
- 'ar': 'المتصفح حفظ جزء من ورقة العمل ورفض جزء: الصف ده اتحفظ، وصفوف تانية ممكن متكونش اتحفظت. اعمل ريفريش عشان تشوف اللي اتحفظ.',
- 'de': 'Dieser Browser hat einen Teil des Arbeitsblatts gespeichert und einen Teil abgelehnt: diese Zeile wurde gespeichert, andere Zeilen möglicherweise nicht. Laden Sie neu, um zu sehen, was erhalten blieb.',
- 'es': 'Este navegador ha guardado parte de la hoja y ha rechazado parte: esta fila se guardó, otras puede que no. Recarga para ver qué se conservó.',
- 'fr': 'Ce navigateur a enregistré une partie de la feuille et en a refusé une partie : cette ligne a été enregistrée, d’autres peut-être pas. Rechargez pour voir ce qui a été conservé.',
- 'ru': 'Браузер сохранил часть рабочего листа, а часть отклонил: эта строка сохранена, другие могут быть нет. Перезагрузите, чтобы увидеть, что осталось.',
- 'hi': 'इस ब्राउज़र ने वर्कशीट का कुछ हिस्सा सहेजा और कुछ मना किया: यह पंक्ति सहेजी गई, बाकी पंक्तियाँ शायद नहीं। देखने के लिए फिर से लोड करें कि क्या बचा।',
- 'zh-hans': '此浏览器保存了工作表的一部分，拒绝了另一部分：此行已保存，其他行可能未保存。请重新加载以查看保留了哪些。',
-}
-for _lang, _copy in _CS_SAVE_PARTIAL.items():
-    _CS[_lang]['t'].update(dict(save_partial=_copy))
-    I18N['customs'][_lang].update(dict(save_partial=_copy))
-_CS_READER_UNAVAILABLE = {
- 'en': 'The product reader did not load, so this sentence was not read. Try again.',
- 'ar': 'قارئ المنتجات مش اتحمّل، فالجملة دي ماتقريتش. جرّب تاني.',
- 'de': 'Die Produktlesung wurde nicht geladen, daher wurde dieser Satz nicht gelesen. Versuchen Sie es erneut.',
- 'es': 'El lector de productos no se cargó, así que esta frase no se leyó. Inténtalo de nuevo.',
- 'fr': 'Le lecteur de produits n’a pas été chargé : cette phrase n’a donc pas été lue. Réessayez.',
- 'ru': 'Модуль распознавания товаров не загрузился, поэтому эта фраза не была прочитана. Повторите попытку.',
- 'hi': 'उत्पाद पढ़ने वाला हिस्सा लोड नहीं हुआ, इसलिए यह वाक्य पढ़ा नहीं गया। फिर से कोशिश करें।',
- 'zh-hans': '商品识别模块未能加载，因此这句话没有被读取。请重试。',
-}
-for _lang, _copy in _CS_READER_UNAVAILABLE.items():
-    _CS[_lang]['t'].update(dict(ask_reader_unavailable=_copy))
-    I18N['customs'][_lang].update(dict(ask_reader_unavailable=_copy))
 for _p in (_CS['en'], _CS['ar']):
     _p['notes'] = [(_latin_digits(h), [_latin_digits(i) for i in items]) for h, items in _p['notes']]
     for _k, _v in list(_p['t'].items()):
