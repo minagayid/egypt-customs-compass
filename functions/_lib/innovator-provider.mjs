@@ -38,6 +38,21 @@ const OPENROUTER = {
   model: 'z-ai/glm-5.3:free',
 };
 
+/* A model we serve ourselves. llama.cpp's server speaks the OpenAI chat shape, so this
+   provider is Groq's call with a URL that comes from the deployment instead of a vendor.
+   It exists because every door in this chain belongs to somebody else: Groq's hundred
+   requests, the binding's ten thousand neurons, OpenRouter's free day. A machine of our
+   own has no daily cap and no key to run out, so when one is configured it goes first and
+   the vendors become the fallback rather than the only route.
+   Nothing changes when LOCAL_MODEL_URL is unset: the chain is exactly what it was. */
+const LOCAL = {
+  name: 'local',
+  envKey: 'LOCAL_MODEL_URL',
+  /* What llama.cpp reports when asked for its model list; only a default, because the
+     deployment names its own with LOCAL_MODEL_ID. */
+  model: 'qwen3-4b-lora',
+};
+
 /* The models a caller may name, per provider. A closed list, not a pass-through:
    a batch job that names a model must not be able to point this route at any id
    on the account, and a model the deployment cannot serve should fail as a bad
@@ -57,6 +72,9 @@ export const MODELS = {
      text at all. The chain still uses the default below as its third door; what
      this stops is a batch job naming an id nobody has seen answer. */
   openrouter: [],
+  /* Not a closed list: the deployment names its own model id, and a machine we run
+     cannot serve an id the operator did not load. */
+  local: [],
 };
 
 /* How many tokens of answer each model may be asked for.
@@ -105,7 +123,8 @@ const MODEL_ORDER = {
 };
 
 /** The model ids to try for this provider, in order; a named one is the only one. */
-function modelsFor(provider, options) {
+function modelsFor(provider, options, env) {
+  if (provider === LOCAL.name) return [options.model || localModel(env)];
   if (options.model) return [options.model];
   return MODEL_ORDER[provider] || [];
 }
@@ -180,6 +199,24 @@ export function openRouterReady(env) {
   return Boolean(env && typeof env[OPENROUTER.envKey] === 'string' && env[OPENROUTER.envKey].trim().length >= MIN_KEY);
 }
 
+/** The local endpoint, normalised: no trailing slash, and no doubled /v1. */
+export function localBase(env) {
+  const raw = String((env && env[LOCAL.envKey]) || '').trim();
+  if (!/^https?:\/\//i.test(raw)) return '';
+  return raw.replace(/\/+$/, '');
+}
+
+/** The model id the local server was started with. */
+export function localModel(env) {
+  const id = String((env && env.LOCAL_MODEL_ID) || '').trim();
+  return id || LOCAL.model;
+}
+
+/** On when the deployment points at a local server. Unset means the chain is unchanged. */
+export function localReady(env) {
+  return localBase(env).length > 0;
+}
+
 export function workersReady(env) {
   return workersEnabled(env) && Boolean(env && env.AI && typeof env.AI.run === 'function');
 }
@@ -187,6 +224,9 @@ export function workersReady(env) {
 /** Which providers this deployment can call, in the order they are tried. */
 export function providersReady(env) {
   const out = [];
+  /* Ours first when it is configured: no daily cap, no key, and the answer is the one
+     the operator chose to serve. */
+  if (localReady(env)) out.push(LOCAL.name);
   if (groqReady(env)) out.push(GROQ.name);
   if (workersReady(env)) out.push(WORKERS.name);
   if (openRouterReady(env)) out.push(OPENROUTER.name);
@@ -429,7 +469,71 @@ async function callWorkers(env, messages, options) {
   }
 }
 
+/* The OpenAI chat shape against a server we run. Same body as Groq's, no vendor key
+   unless the server was started with one, and the same error classification so the chain
+   treats a dead local server exactly like a dead vendor: it moves to the next door. */
+async function callLocal(env, messages, options) {
+  const timeoutMs = options.timeoutMs || 45000;
+  const model = options.model || localModel(env);
+  const maxTokens = maxTokensFor(LOCAL.name, model, options.maxTokens);
+  const base = localBase(env);
+  if (!base) throw new ProviderError('unconfigured', 'LOCAL_MODEL_URL is not set', LOCAL.name, model);
+  /* A base may be given as http://host:8080, http://host:8080/ or http://host:8080/v1;
+     the endpoint is always /v1/chat/completions. */
+  const endpoint = /\/v1$/i.test(base) ? base + '/chat/completions' : base + '/v1/chat/completions';
+  const key = String((env && env.LOCAL_MODEL_API_KEY) || '').trim();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const format = options.jsonMode && asksForJson(messages) ? { type: 'json_object' } : null;
+  try {
+    let response;
+    try {
+      response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          ...(key ? { authorization: 'Bearer ' + key } : {}),
+        },
+        body: JSON.stringify({
+          model,
+          messages,
+          max_tokens: maxTokens,
+          temperature: options.temperature === undefined ? 0.35 : options.temperature,
+          stream: false,
+          ...(format ? { response_format: format } : {}),
+        }),
+        signal: controller.signal,
+      });
+    } catch (error) {
+      if (controller.signal.aborted) throw new ProviderError('timeout', 'no answer inside ' + timeoutMs + ' ms', LOCAL.name, model);
+      throw new ProviderError('unreachable', String((error && error.message) || error), LOCAL.name, model);
+    }
+    if (!response.ok) {
+      const detail = (response.status + ' ' + (await response.text().catch(() => ''))).replace(/\s+/g, ' ').trim().slice(0, 200);
+      const state = classify(response.status, detail, response.headers);
+      throw new ProviderError(state, detail, LOCAL.name, model, {
+        retryAfterMs: state === 'rate' ? retryAfterFrom(response.headers) : 0,
+      });
+    }
+    const payload = await response.json().catch(() => null);
+    const content = payload && payload.choices && payload.choices[0] && payload.choices[0].message
+      ? payload.choices[0].message.content : '';
+    if (typeof content !== 'string' || !content.trim()) {
+      throw new ProviderError('empty', 'the local server returned no text', LOCAL.name, model);
+    }
+    return {
+      content, provider: LOCAL.name, model, maxTokens,
+      finishReason: (payload && payload.choices && payload.choices[0] && payload.choices[0].finish_reason) || null,
+      tokens: tokensFrom(payload && payload.usage),
+      resetMs: 0,
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function callOne(provider, env, messages, options) {
+  if (provider === LOCAL.name) return callLocal(env, messages, options);
   if (provider === GROQ.name) return callGroq(env, messages, options);
   if (provider === OPENROUTER.name) return callOpenRouter(env, messages, options);
   return callWorkers(env, messages, options);
@@ -499,7 +603,7 @@ export async function runChain(env, messages, options = {}) {
          attempt record and the returned model then name what actually ran.
          With no name, each of the provider's own models gets its turn: one spent
          model is not a spent provider. */
-      const models = modelsFor(provider, options);
+      const models = modelsFor(provider, options, env);
       for (const model of models) {
       for (let round = 0; round < 2; round += 1) {
         const left = budget - (Date.now() - started);
