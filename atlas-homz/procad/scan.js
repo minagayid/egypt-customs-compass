@@ -284,6 +284,41 @@ $('pc-spin').addEventListener('click', (event) => {
 
 /* --------------------------------------------------------------- files */
 const loadEpoch = { a: 0, c: 0 };
+const fileErrors = { a: '', c: '' };
+const fileUiCopy = ({
+  en: ['The selected file is not a readable PNG or JPEG image.', 'Both files must finish loading successfully before continuing.'],
+  ar: ['الملف المختار مش صورة PNG أو JPEG قابلة للقراءة.', 'لازم الملفين يتحمّلوا بنجاح قبل المتابعة.'],
+  de: ['Die gewählte Datei ist kein lesbares PNG- oder JPEG-Bild.', 'Beide Dateien müssen erfolgreich geladen sein.'],
+  es: ['El archivo elegido no es una imagen PNG o JPEG legible.', 'Ambos archivos deben cargarse correctamente para continuar.'],
+  fr: ['Le fichier choisi n’est pas une image PNG ou JPEG lisible.', 'Les deux fichiers doivent être chargés correctement pour continuer.'],
+  ru: ['Выбранный файл не является читаемым изображением PNG или JPEG.', 'Для продолжения оба файла должны успешно загрузиться.'],
+  hi: ['चुनी गई फ़ाइल पढ़ने योग्य PNG या JPEG छवि नहीं है।', 'आगे बढ़ने से पहले दोनों फ़ाइलें सफलतापूर्वक लोड होनी चाहिए।'],
+  'zh-hans': ['所选文件不是可读取的 PNG 或 JPEG 图像。', '继续前，两个文件都必须成功加载。']
+})[document.documentElement.lang.toLowerCase()] || ['The selected file is not a readable PNG or JPEG image.', 'Both files must finish loading successfully before continuing.'];
+function fileUiStatus(id, anchor, control) {
+  let el = $(id);
+  if (!el) {
+    el = document.createElement('p');
+    el.id = id;
+    el.className = 'status';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    anchor.insertAdjacentElement('afterend', el);
+    const described = (control.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+    if (!described.includes(id)) described.push(id);
+    control.setAttribute('aria-describedby', described.join(' '));
+  }
+  return el;
+}
+function setFileError(slot, message) {
+  fileErrors[slot] = message || '';
+  const input = $(`pc-${slot}`);
+  const reason = fileUiStatus(`pc-${slot}-reason`, input.parentElement, input);
+  reason.textContent = fileErrors[slot];
+  reason.hidden = !fileErrors[slot];
+  reason.dataset.state = fileErrors[slot] ? 'error' : '';
+  input.setAttribute('aria-invalid', fileErrors[slot] ? 'true' : 'false');
+}
 function showSource() {
   const source = $('pc-input-source');
   source.textContent = source.dataset[state.source];
@@ -293,6 +328,7 @@ function switchSource(source) {
   for (const slot of ['a','c']) {
     ++loadEpoch[slot];
     state[slot] = null;
+    setFileError(slot, '');
     $(`pc-${slot}`).value = '';
     syncPickName(`pc-${slot}`);
   }
@@ -307,11 +343,18 @@ async function loadFile(input, slot) {
     for (const key of ['a','c']) {
       ++loadEpoch[key];
       state[key] = null;
+      setFileError(key, '');
       if (key !== slot) $(`pc-${key}`).value = '';
     }
     showSource();
   }
   const epoch = ++loadEpoch[slot];
+  const previousFileError = fileErrors[slot];
+  setFileError(slot, '');
+  if (previousFileError && $('pc-status').textContent === previousFileError) {
+    const remainingError = fileErrors.a || fileErrors.c;
+    say(remainingError, remainingError ? 'bad' : '');
+  }
   state[slot] = null;
   invalidate();
   updateReady();
@@ -329,9 +372,15 @@ async function loadFile(input, slot) {
     if (loadEpoch[slot] !== epoch) return;
     state[slot] = decoded;
     updateReady();
-    say('');
+    const remainingError = fileErrors.a || fileErrors.c;
+    say(remainingError, remainingError ? 'bad' : '');
   } catch (error) {
-    if (loadEpoch[slot] === epoch) say(String(error.message || error), 'bad');
+    if (loadEpoch[slot] === epoch) {
+      const raw = String(error.message || error);
+      const message = raw === strings.badFormat ? fileUiCopy[0] : raw;
+      setFileError(slot, message);
+      say(message, 'bad');
+    }
   }
 }
 
@@ -360,7 +409,11 @@ for (const [id, slot] of [['pc-a', 'a'], ['pc-c', 'c']]) {
 
 function updateReady() {
   const ready = Boolean(state.a && state.c) && !state.busy;
-  $('pc-run').disabled = !ready;
+  const run = $('pc-run');
+  run.disabled = !ready;
+  const reason = fileUiStatus('pc-ready-reason', run.parentElement, run);
+  reason.textContent = state.a && state.c ? '' : fileUiCopy[1];
+  reason.hidden = !reason.textContent;
 }
 
 /* An estimate belongs to the pair it was made from. When either view, either angle or the whole

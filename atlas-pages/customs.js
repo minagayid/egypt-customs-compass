@@ -3988,8 +3988,8 @@
     if (!askIsDescription(payload)) return askViaRoute(payload);
     var mode = String(payload.jurisdiction || 'EG').toUpperCase();
     return loadLocalEngine(mode).then(function (engine) {
-      if (!engine) return askViaRoute(payload);
-      return engine.estimate(payload).catch(function () { return askViaRoute(payload); });
+      if (!engine) throw new Error('Local engine unavailable');
+      return engine.estimate(payload);
     }).catch(function () { return askViaRoute(payload); });
   }
   function askPost(payload, seq, stamp, startedMarket) {

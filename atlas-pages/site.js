@@ -17,6 +17,11 @@
       if (sun && moon && sun !== moon) { sun.style.display = dark ? 'none' : 'block'; moon.style.display = dark ? 'block' : 'none'; }
     }
     paint();
+    if (typeof matchMedia === 'function') {
+      var scheme = matchMedia('(prefers-color-scheme: dark)');
+      if (typeof scheme.addEventListener === 'function') scheme.addEventListener('change', paint);
+      else if (typeof scheme.addListener === 'function') scheme.addListener(paint);
+    }
     btn.addEventListener('click', function () {
       var dark = root.getAttribute('data-theme') === 'dark' ||
         (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
