@@ -147,3 +147,15 @@ places and colours; an Arabic location outside that list is reported unmatched, 
 `E_58` (precision of location) and `E_59` (speed of onset) are ordinal scales with no natural typed
 numeric form, so their 22 tokens are not reachable from a sentence. They are asked back in the
 questions path instead.
+
+## The four limits that remain
+
+1. **Arabic wording covers 35 curated codes and 95 value tokens, not the 208.** An Arabic symptom
+   outside the curated list is reported unmatched; the English entry for that code still exists.
+2. **The location vocabulary is sub-regions.** "upper chest" is a token, "chest" is not, so a plain
+   chest is reported unmatched rather than mapped to a sub-region the sentence did not name.
+3. **The dataset scores denial for six codes only.** Chest pain is `E_14` and `E_105`, both boolean and
+   non-deniable, so "no chest pain" is shown and not scored - the page says so beside it.
+4. **A hand-set denial penalty is a policy nobody has chosen.** It is not behaviour of this page, and
+   inferring absence from the presence counts was measured to predict 1.00 absence where the true rate
+   is 0.00, so it is not an option either.

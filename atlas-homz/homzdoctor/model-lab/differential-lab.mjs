@@ -202,7 +202,7 @@ function rankCase() {
     ? `${t.unmatchedLine}: ${matched.unmatched.join(' ')}.`
     : '';
 
-  const questions = nextQuestions(model, codes, { leaders: ranked.map((row) => row.id), k: 3 });
+  const questions = nextQuestions(model, codes, { leaders: ranked.map((row) => row.id), k: 3, lang });
   const questionsBlock = document.createElement('div');
   if (questions.length) {
     const heading = document.createElement('p');
@@ -212,7 +212,11 @@ function rankCase() {
     list2.className = 'dx-questions';
     for (const row of questions) {
       const item = document.createElement('li');
-      item.textContent = `${row.question} [${row.code}]`;
+      /* Arabic first on an Arabic page, with the release's English beside it: the Arabic copy is ours
+         and the English is what the dataset says, so a reader can see both. */
+      item.textContent = lang === 'ar' && row.question_ar
+        ? `${row.question_ar} [${row.code}] — ${row.question}`
+        : `${row.question} [${row.code}]`;
       list2.append(item);
     }
     questionsBlock.append(heading, list2);
