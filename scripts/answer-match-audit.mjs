@@ -100,9 +100,88 @@ export function audit(rows) {
   };
 }
 
+/** A CSV reader that respects quotes and doubled quotes, and nothing more: the files it reads are
+    exports, not a dialect. */
+export function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let field = '';
+  let quoted = false;
+  const pushField = () => { row.push(field); field = ''; };
+  const pushRow = () => { pushField(); rows.push(row); row = []; };
+  for (let i = 0; i < text.length; i += 1) {
+    const char = text[i];
+    if (quoted) {
+      if (char === '"' && text[i + 1] === '"') { field += '"'; i += 1; }
+      else if (char === '"') quoted = false;
+      else field += char;
+      continue;
+    }
+    if (char === '"') { quoted = true; continue; }
+    if (char === ',') { pushField(); continue; }
+    if (char === '\n') { pushRow(); continue; }
+    if (char === '\r') continue;
+    field += char;
+  }
+  if (field.length || row.length) pushRow();
+  const header = rows.shift() || [];
+  return rows.filter((cells) => cells.length > 1 || (cells[0] || '').trim()).map((cells) => Object.fromEntries(header.map((name, i) => [name.trim(), (cells[i] ?? '').trim()])));
+}
+
+/** Pick the column that holds each of the three things, without being told when the name is obvious. */
+function pick(columns, candidates, label) {
+  const lower = columns.map((name) => name.toLowerCase());
+  for (const candidate of candidates) {
+    const at = lower.indexOf(candidate);
+    if (at >= 0) return columns[at];
+  }
+  throw new Error(`no ${label} column among: ${columns.join(', ')}`);
+}
+
+/**
+ * Two files, joined on an id: the cases file holds the gold, the scores file holds the prediction. That
+ * is the shape the eval was published in, and joining here rather than in a spreadsheet is the point -
+ * a row present in one file and missing from the other is reported, never silently dropped.
+ */
+export function joinCasesAndScores(cases, scores) {
+  const caseColumns = Object.keys(cases[0] || {});
+  const scoreColumns = Object.keys(scores[0] || {});
+  const idKey = pick(caseColumns, ['id', 'case_id', 'case', 'row_id'], 'id');
+  const scoreIdKey = pick(scoreColumns, ['id', 'case_id', 'case', 'row_id'], 'id');
+  const goldKey = pick(caseColumns, ['gold', 'answer', 'target', 'label', 'diagnosis'], 'gold');
+  const predKey = pick(scoreColumns, ['pred', 'prediction', 'answer_match', 'output', 'response'], 'pred');
+  const classKey = caseColumns.find((name) => ['class', 'category', 'label_group', 'type'].includes(name.toLowerCase()));
+  const byId = new Map(scores.map((row) => [row[scoreIdKey], row]));
+  const rows = [];
+  const missing = [];
+  for (const row of cases) {
+    const hit = byId.get(row[idKey]);
+    if (!hit) { missing.push(row[idKey]); continue; }
+    rows.push({ id: row[idKey], gold: row[goldKey], pred: hit[predKey], class: classKey ? row[classKey] : undefined });
+  }
+  return { rows, missing };
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const path = process.argv[2];
-  if (!path) { console.error('usage: node scripts/answer-match-audit.mjs rows.jsonl'); process.exit(2); }
-  const rows = readFileSync(path, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line));
-  console.log(JSON.stringify(audit(rows), null, 1));
+  const files = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
+  if (!files.length) {
+    console.error('usage: node scripts/answer-match-audit.mjs rows.jsonl\n       node scripts/answer-match-audit.mjs cases.csv scores.csv');
+    process.exit(2);
+  }
+  let rows;
+  let missing = [];
+  if (files.length === 2) {
+    const joined = joinCasesAndScores(parseCsv(readFileSync(files[0], 'utf8')), parseCsv(readFileSync(files[1], 'utf8')));
+    rows = joined.rows;
+    missing = joined.missing;
+  } else if (files[0].endsWith('.csv')) {
+    rows = parseCsv(readFileSync(files[0], 'utf8')).map((row) => ({
+      id: row.id, gold: row.gold ?? row.answer ?? row.target, pred: row.pred ?? row.prediction ?? row.output, class: row.class,
+    }));
+  } else {
+    rows = readFileSync(files[0], 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line));
+  }
+  const result = audit(rows);
+  if (missing.length) result.rows_in_cases_missing_from_scores = { count: missing.length, first: missing.slice(0, 10) };
+  console.log(JSON.stringify(result, null, 1));
 }

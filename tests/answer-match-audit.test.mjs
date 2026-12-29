@@ -9,7 +9,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { audit, normalise, tokenF1 } from '../scripts/answer-match-audit.mjs';
+import { audit, joinCasesAndScores, normalise, parseCsv, tokenF1 } from '../scripts/answer-match-audit.mjs';
 
 const rows = readFileSync(new URL('./fixtures/answer-match-rows.jsonl', import.meta.url), 'utf8')
   .split('\n').filter(Boolean).map((line) => JSON.parse(line));
@@ -37,4 +37,23 @@ test('token overlap separates a correct answer wrapped in words from a different
   assert.ok(tokenF1('Acute coronary syndrome', 'the likely diagnosis is acute coronary syndrome') > 0.5);
   assert.equal(tokenF1('Acute coronary syndrome', 'Gastroenteritis'), 0);
   assert.equal(tokenF1('', 'anything'), 0);
+});
+
+test('two CSV exports join on the id, and a row present in one file only is reported', () => {
+  const cases = parseCsv(readFileSync(new URL('./fixtures/answer-match-cases.csv', import.meta.url), 'utf8'));
+  const scores = parseCsv(readFileSync(new URL('./fixtures/answer-match-scores.csv', import.meta.url), 'utf8'));
+  const { rows, missing } = joinCasesAndScores(cases, scores);
+  assert.equal(rows.length, 2);
+  assert.deepEqual(missing, ['c3']);
+  const out = audit(rows);
+  assert.equal(out.answer_match_60_pct, 0);
+  assert.equal(out.normalised_60_pct, 100);
+  assert.equal(out.formatting_gap_points, 100);
+});
+
+test('the CSV reader keeps quoted commas and doubled quotes', () => {
+  const rows = parseCsv('id,gold,pred\na,"Chest pain, radiating","He said ""chest pain"""\n');
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].gold, 'Chest pain, radiating');
+  assert.equal(rows[0].pred, 'He said "chest pain"');
 });
