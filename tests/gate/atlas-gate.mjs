@@ -25,6 +25,7 @@ import AxeBuilder from '@axe-core/playwright';
 import fs from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
+import { captureNavSnapshot, navCurrentFindings } from './nav-current.mjs';
 
 const LANGS = ['en', 'ar', 'es', 'de', 'fr', 'ru', 'hi', 'zh-hans'];
 const RTL = new Set(['ar']);
@@ -302,27 +303,35 @@ async function auditRoute(browser, route, optional = false) {
     const relative = head.alternates.filter((a) => !/^https?:\/\//.test(a.href));
     if (relative.length) info.push({ assertion: 'note-hreflang-relative', route, message: `${relative.length} hreflang href(s) are relative, not absolute` });
 
-    // ---- aria-current ----
-    const current = await page.evaluate(`(() => { ${pageHelpers}
-      const nav = document.querySelector('nav, [role="navigation"]');
-      const navLinks = nav ? [...nav.querySelectorAll('a[href]')] : [];
-      const marked = navLinks.filter((a) => a.getAttribute('aria-current'));
-      const langMarked = [...document.querySelectorAll('[aria-current]')].filter((el) => el.hasAttribute('hreflang'));
-      return {
-        nav: navLinks.map((a) => ({ href: a.getAttribute('href'), current: a.getAttribute('aria-current') })),
-        marked: marked.map((a) => ({ href: a.getAttribute('href'), current: a.getAttribute('aria-current'), sel: sel(a) })),
-        langMarked: langMarked.map((a) => ({ hreflang: a.getAttribute('hreflang'), current: a.getAttribute('aria-current'), sel: sel(a) })),
-        langOffers: [...document.querySelectorAll('a[hreflang][href]')].map((a) => (a.getAttribute('hreflang') || '').toLowerCase()),
+    // Language-current checks remain independent of responsive navigation.
+    const current = await page.evaluate(() => ({
+      langMarked: [...document.querySelectorAll('[aria-current][hreflang]')].map(el => ({ hreflang: el.getAttribute('hreflang') })),
+      langOffers: [...document.querySelectorAll('a[hreflang][href]')].map(el => (el.getAttribute('hreflang') || '').toLowerCase()),
+    }));
+    // Real viewport checks also exercise the native mobile disclosure rather than
+    // counting mutually exclusive copies together or ignoring hidden-copy defects.
+    const checkNav = async (width) => {
+      const report = (snapshot, phase) => {
+        for (const f of navCurrentFindings(snapshot, route, width, phase)) add(f.assertion, f.message, { width });
       };
-    })()`);
-    if (current.marked.length > 1) add('A10-aria-current-nav', `${current.marked.length} nav links marked aria-current: ${current.marked.map((m) => m.href).join(', ')}`);
-    for (const m of current.marked) {
-      if (m.current !== 'page') add('A10-aria-current-nav', `nav link ${m.href} carries aria-current=${JSON.stringify(m.current)}`);
-      const target = m.href ? new URL(m.href, `${ORIGIN}${route}`).pathname : '';
-      if (target && target !== route) add('A11-aria-current-matches-url', `aria-current on ${target} while the page is ${route}`);
-    }
-    const navMatch = current.nav.filter((l) => l.href && new URL(l.href, `${ORIGIN}${route}`).pathname === route);
-    if (navMatch.length && current.marked.length === 0) add('A10-aria-current-nav', `this route is in the nav but nothing is marked aria-current`);
+      const first = await page.evaluate(captureNavSnapshot);
+      if (!first.responsive || width > 380) { report(first, 'normal'); return; }
+      const summary = page.locator('nav, [role="navigation"]').first().locator('details.nav-disclosure > summary');
+      report(first, 'closed');
+      try {
+        if (first.disclosure?.open) { await summary.click({ timeout: 2000 }); report(await page.evaluate(captureNavSnapshot), 'closed'); }
+        await summary.click({ timeout: 2000 });
+        report(await page.evaluate(captureNavSnapshot), 'opened');
+      } catch (error) {
+        add('A10-aria-current-nav', 'mobile navigation summary could not be operated: ' + String(error.message || error), { width });
+      } finally {
+        const last = await page.evaluate(captureNavSnapshot);
+        if (last.disclosure?.open) {
+          try { await summary.click({ timeout: 2000 }); report(await page.evaluate(captureNavSnapshot), 'closed'); }
+          catch (error) { add('A10-aria-current-nav', 'mobile navigation summary could not be closed', { width }); }
+        }
+      }
+    };
     if (current.langMarked.length > 1) add('A12-aria-current-language', `${current.langMarked.length} language links marked aria-current, expected at most 1`);
     else if (current.langMarked.length === 1 && current.langMarked[0].hreflang !== lang) add('A12-aria-current-language', `language switch marks ${current.langMarked[0].hreflang}, page is ${lang}`);
     else if (current.langMarked.length === 0 && current.langOffers.includes(lang)) add('A12-aria-current-language', `the switch offers ${lang} but marks nothing as current`);
@@ -362,6 +371,7 @@ async function auditRoute(browser, route, optional = false) {
     for (const width of ARGS.widths) {
       await page.setViewportSize({ width, height: 900 });
       await page.waitForTimeout(120);
+      await checkNav(width);
       const overflow = await page.evaluate(`(() => { ${pageHelpers}
         const vw = document.documentElement.clientWidth;
         const docW = document.documentElement.scrollWidth;
@@ -380,15 +390,16 @@ async function auditRoute(browser, route, optional = false) {
         add('A17-no-horizontal-overflow', `page scrolls sideways at ${width}px: ${overflow.docW}px wide in a ${overflow.vw}px viewport (${overflow.bad.map((b) => b.sel).join(', ')})`, { width, selector: overflow.bad[0] ? overflow.bad[0].sel : '' });
       }
       // 360 is checked as its own pass because the phone the audit used is narrower than 390.
-      if (!ARGS.widths.includes(360) && ARGS.overflowWidths.includes(360) && width === ARGS.widths[0]) {
+      if (!ARGS.widths.includes(360) && width === ARGS.widths[0]) {
         await page.setViewportSize({ width: 360, height: 900 });
         await page.waitForTimeout(120);
+        await checkNav(360);
         const narrow = await page.evaluate(`(() => { ${pageHelpers}
           const vw = document.documentElement.clientWidth; const docW = document.documentElement.scrollWidth;
           const bad = []; if (docW > vw + 1) { for (const el of document.querySelectorAll('body *')) { const r = el.getBoundingClientRect();
             if (r.width > 0 && r.right > vw + 1) bad.push({ sel: sel(el) }); if (bad.length >= 5) break; } }
           return { vw, docW, bad }; })()`);
-        if (narrow.docW > narrow.vw + 1) add('A17-no-horizontal-overflow', `page scrolls sideways at 360px: ${narrow.docW}px wide in a ${narrow.vw}px viewport (${narrow.bad.map((b) => b.sel).join(', ')})`, { width: 360, selector: narrow.bad[0] ? narrow.bad[0].sel : '' });
+        if (ARGS.overflowWidths.includes(360) && narrow.docW > narrow.vw + 1) add('A17-no-horizontal-overflow', `page scrolls sideways at 360px: ${narrow.docW}px wide in a ${narrow.vw}px viewport (${narrow.bad.map((b) => b.sel).join(', ')})`, { width: 360, selector: narrow.bad[0] ? narrow.bad[0].sel : '' });
         await page.setViewportSize({ width, height: 900 });
         await page.waitForTimeout(80);
       }

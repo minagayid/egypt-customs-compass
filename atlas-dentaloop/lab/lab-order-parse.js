@@ -143,6 +143,132 @@
     return addDays(todayIso, delta);
   }
 
+  // Explicit English month names only. A month word without a date cue is not
+  // an order deadline; regional month-name variants are not inferred.
+  var MONTHS = {
+    january: 1, jan: 1, february: 2, feb: 2, march: 3, mar: 3,
+    april: 4, apr: 4, may: 5, june: 6, jun: 6, july: 7, jul: 7,
+    august: 8, aug: 8, september: 9, sept: 9, sep: 9, october: 10, oct: 10,
+    november: 11, nov: 11, december: 12, dec: 12
+  };
+
+  function readNamedDate(text, today) {
+    var months = Object.keys(MONTHS).sort(function (a, b) { return b.length - a.length; }).join('|');
+    var cue = '\\b(?:due(?:\\s+(?:on|by))?|by|before|on)\\s+';
+    var month = '(' + months + ')(?:\\.)?(?![a-z0-9])';
+    var year = '(?:(?:\\s*,\\s*|\\s+)(\\d{2,4})\\b)?';
+    var dayFirst = new RegExp(cue + '(\\d{1,2})\\s+' + month + year);
+    var monthFirst = new RegExp(cue + month + '\\s+(\\d{1,2})\\b' + year);
+    var match = text.match(dayFirst);
+    var day, monthName, yearText;
+    if (match) { day = Number(match[1]); monthName = match[2]; yearText = match[3]; }
+    else {
+      match = text.match(monthFirst);
+      if (!match) return null;
+      day = Number(match[2]); monthName = match[1]; yearText = match[3];
+    }
+    // A short year following a named month is ambiguous with a tooth number.
+    // Require four digits rather than guessing; the existing numeric parser is unchanged.
+    var y = yearText ? (yearText.length === 4 ? Number(yearText) : NaN) : Number(String(today).slice(0, 4));
+    var iso = isoFrom(y, MONTHS[monthName], day), rolled = false;
+    if (iso && !yearText && iso < today) {
+      var nextYear = isoFrom(y + 1, MONTHS[monthName], day);
+      if (nextYear) { iso = nextYear; rolled = true; }
+    }
+    // Remove even an invalid recognized date phrase from the tooth reader.
+    // It remains missing instead of turning a calendar day into a tooth.
+    var rest = text.replace(match[0], ' '), extra, multiple = false;
+    // More than one named deadline is ambiguous. Remove every recognized
+    // phrase, leave the due field missing for review, and keep the real order words.
+    while ((extra = rest.match(dayFirst) || rest.match(monthFirst))) {
+      multiple = true;
+      rest = rest.replace(extra[0], ' ');
+    }
+    return { date: !multiple && iso ? { due: iso, how: 'named_month', rolled: rolled } : null,
+             rest: rest };
+  }
+
+  // Common Egyptian Gregorian month names after norm(); no regional calendar
+  // aliases are converted. A clearly marked but unknown date remains missing.
+  var AR_MONTHS = {
+    'يناير': 1, 'فبراير': 2, 'مارس': 3, 'ابريل': 4,
+    'مايو': 5, 'يونيو': 6, 'يونيه': 6, 'يوليو': 7, 'يوليه': 7,
+    'اغسطس': 8, 'سبتمبر': 9, 'اكتوبر': 10, 'نوفمبر': 11, 'ديسمبر': 12
+  };
+  // These regional and Hijri labels are only recognized for refusal. We do
+  // not convert calendars or let associated calendar days become tooth numbers.
+  var AR_OTHER_MONTHS = [
+    'كانون الثاني','شباط','اذار','نيسان','ايار','حزيران','تموز','اب',
+    'ايلول','تشرين الاول','تشرين الثاني','كانون الاول',
+    'محرم','صفر','ربيع الاول','ربيع الثاني','ربيع الاخر','جمادي الاول',
+    'جمادي الاولى','جمادي الثاني','جمادي الثانية','جمادي الاخرة','رجب',
+    'شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'
+  ].map(norm);
+
+  function readArabicNamedDate(text, today) {
+    var names = Object.keys(AR_MONTHS).concat(AR_OTHER_MONTHS)
+      .sort(function (a, b) { return b.length - a.length; }).join('|');
+    // JavaScript's ASCII word boundary is not an Arabic word boundary.
+    var left = '(?:^|[^a-z0-9\\u0600-\\u06ff])';
+    var tail = '(?![a-z0-9\\u0600-\\u06ff])';
+    var delivery = '(?:التسليم|للتسليم|بالتسليم|فالتسليم)';
+    var appointment = '(?:موعد|الموعد|لموعد|بموعد|فموعد|للموعد|بالموعد|فالموعد)(?:\\s+التسليم)?';
+    var cueWords = '(?:' + delivery + '|' + appointment + ')';
+    var cue = left + 'و?(?:' + cueWords + '|قبل)(?:\\s+(?:في|يوم|بتاريخ))?\\s+';
+    // A trailing delivery/appointment cue is also explicit. "Before" is
+    // deliberately leading-only; never infer a date from an unmarked month.
+    var afterCue = '\\s+و?' + cueWords + tail;
+    var month = '(' + names + ')' + tail;
+    var year = '(?:(?:\\s*,\\s*|\\s+)(\\d{2,4})(?:\\s*(هجري|هجرية|ه))?' + tail + ')?';
+    var dayFirst = new RegExp(cue + '(\\d{1,2})\\s+' + month + year);
+    var monthFirst = new RegExp(cue + month + '\\s+(\\d{1,2})' + tail + year);
+    var trailingDay = new RegExp(left + 'و?(\\d{1,2})\\s+' + month + year + afterCue);
+    var trailingMonth = new RegExp(left + 'و?' + month + '\\s+(\\d{1,2})' + tail + year + afterCue);
+    // A cue plus a bare day or unknown following month cannot safely name a
+    // deadline or a tooth. Leave any following material/details untouched.
+    // Do not intercept the pre-existing numeric slash/dot date parser.
+    var unknownDay = new RegExp(cue + '(\\d{1,2})' + tail + '(?![/.])');
+    // Unknown month-first token: leave its word for the rest of the form,
+    // but never assign its following number as a tooth. An explicit tooth
+    // cue is not a date phrase and is left completely alone.
+    var word = '([\\u0621-\\u064a]+)';
+    var unknownMonthFirst = new RegExp(cue + word + '\\s+(\\d{1,2})' + tail + '(?![/.])');
+    var trailingUnknownDay = new RegExp(left + 'و?(\\d{1,2})\\s+' + word + afterCue);
+    var trailingUnknownMonth = new RegExp(left + 'و?' + word + '\\s+(\\d{1,2})' + tail + afterCue);
+    var toothWords = ['سن','سنه','سنة','ضرس'];
+
+    function next(rest) {
+      var m = rest.match(dayFirst) || rest.match(trailingDay);
+      if (m) return { match: m[0], day: Number(m[1]), month: m[2], year: m[3], hijri: !!m[4] };
+      m = rest.match(monthFirst) || rest.match(trailingMonth);
+      if (m) return { match: m[0], day: Number(m[2]), month: m[1], year: m[3], hijri: !!m[4] };
+      m = rest.match(unknownDay);
+      if (m) return { match: m[0] };
+      m = rest.match(unknownMonthFirst) || rest.match(trailingUnknownMonth);
+      if (m && toothWords.indexOf(m[1]) < 0) return { match: m[0], keep: m[1] };
+      m = rest.match(trailingUnknownDay);
+      if (m && toothWords.indexOf(m[2]) < 0) return { match: m[0], keep: m[2] };
+      return null;
+    }
+    var found = next(text);
+    if (!found) return null;
+    var rest = text.replace(found.match, ' ' + (found.keep || '') + ' '), extra, multiple = false;
+    while ((extra = next(rest))) {
+      multiple = true;
+      rest = rest.replace(extra.match, ' ' + (extra.keep || '') + ' ');
+    }
+    var y = found.year ? (found.year.length === 4 ? Number(found.year) : NaN)
+      : Number(String(today).slice(0, 4));
+    var iso = !found.hijri && AR_MONTHS[found.month] ? isoFrom(y, AR_MONTHS[found.month], found.day) : null;
+    var rolled = false;
+    if (iso && !found.year && iso < today) {
+      var nextYear = isoFrom(y + 1, AR_MONTHS[found.month], found.day);
+      if (nextYear) { iso = nextYear; rolled = true; }
+    }
+    return { date: !multiple && iso ? { due: iso, how: 'named_month', rolled: rolled } : null,
+             rest: rest };
+  }
+
   /* A date is read out of the sentence and then cut out of it, so the numbers in
      30/12 are never read again as teeth. */
   function readDate(text, today) {
@@ -174,6 +300,14 @@
         if (iso2) { out = { due: iso2, how: 'dmy', ambiguous: ambiguous, rolled: rolled }; rest = rest.replace(m[0], ' '); }
       }
     }
+
+    var named = readNamedDate(rest, today);
+    var arabicNamed = readArabicNamedDate(named ? named.rest : rest, today);
+    // More than one marked deadline (numeric/English/Arabic) is ambiguous.
+    if (named || arabicNamed) return {
+      date: out || (named && arabicNamed) ? null : (arabicNamed || named).date,
+      rest: (arabicNamed || named).rest
+    };
 
     if (!out) {
       var rel = [

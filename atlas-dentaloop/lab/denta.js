@@ -742,22 +742,29 @@ function rxSection(){
   +'<p class="d-meta" id="rx-line" aria-live="polite">'+esc(rxText())+'</p></section>';
 }
 function rxSay(){var n=document.getElementById('rx-line');if(n)n.textContent=rxText()}
+function rxImageSize(){
+ if(!rx||!rx.img)return null;
+ var w=rx.img.naturalWidth||rx.img.width,h=rx.img.naturalHeight||rx.img.height;
+ if(!Number.isFinite(w)||!Number.isFinite(h)||w<=0||h<=0)return null;
+ return {w:w,h:h};
+}
 function rxDraw(){
- var c=document.getElementById('rx-canvas');
- if(!c||!rx||!rx.img)return;
- var iw=rx.img.naturalWidth||rx.img.width,ih=rx.img.naturalHeight||rx.img.height;
- if(!iw||!ih)return;
- var k=Math.min(RX_MAX_W,iw)/iw;
+ var c=document.getElementById('rx-canvas'),size=rxImageSize();
+ if(!c||!size)return;
+ var iw=size.w,ih=size.h,k=Math.min(RX_MAX_W,iw)/iw;
+ var cw=Math.round(iw*k),ch=Math.round(ih*k);
+ if(!Number.isFinite(cw)||!Number.isFinite(ch)||cw<=0||ch<=0)return;
  rx.k=k;
- c.width=Math.round(iw*k);c.height=Math.round(ih*k);
+ c.width=cw;c.height=ch;
  var g=c.getContext('2d');
  if(!g)return;
  g.clearRect(0,0,c.width,c.height);
  g.drawImage(rx.img,0,0,c.width,c.height);
  g.fillStyle='#d00';g.strokeStyle='#d00';g.lineWidth=2;
- var p=rx.points||[];
- for(var i=0;i<p.length;i++){g.beginPath();g.arc(p[i].x*k,p[i].y*k,4,0,Math.PI*2);g.fill()}
- if(p.length===2){g.beginPath();g.moveTo(p[0].x*k,p[0].y*k);g.lineTo(p[1].x*k,p[1].y*k);g.stroke()}
+ // The rounded backing canvas can have slightly different x/y scales.
+ var sx=c.width/iw,sy=c.height/ih,p=rx.points||[];
+ for(var i=0;i<p.length;i++){g.beginPath();g.arc(p[i].x*sx,p[i].y*sy,4,0,Math.PI*2);g.fill()}
+ if(p.length===2){g.beginPath();g.moveTo(p[0].x*sx,p[0].y*sy);g.lineTo(p[1].x*sx,p[1].y*sy);g.stroke()}
  c.hidden=false;
 }
 function rxCalibrate(){
@@ -773,11 +780,21 @@ function rxMeasure(){
  var m=RX.measureMm(rx.points[0],rx.points[1],rx.scale);
  if(m)rx.reading=m;
 }
+function rxPoint(e){
+ var size=rxImageSize(),c=e&&e.currentTarget;
+ if(!size||!c||c.hidden||typeof c.getBoundingClientRect!=='function')return null;
+ // The shipped canvas has no padding/border. CSS max-width can shrink its
+ // displayed box independently of the backing canvas, including between marks.
+ var rect=c.getBoundingClientRect();
+ if(!rect||![rect.left,rect.top,rect.width,rect.height,e.clientX,e.clientY,c.width,c.height].every(Number.isFinite)
+    ||rect.width<=0||rect.height<=0||c.width<=0||c.height<=0)return null;
+ var dx=e.clientX-rect.left,dy=e.clientY-rect.top;
+ if(dx<0||dy<0||dx>rect.width||dy>rect.height)return null;
+ return {x:dx/rect.width*size.w,y:dy/rect.height*size.h};
+}
 function rxClick(e){
- if(!rx||!rx.img)return;
- var rect=e.currentTarget.getBoundingClientRect(),k=rx.k||1;
- if(!k)return;
- var p={x:(e.clientX-rect.left)/k,y:(e.clientY-rect.top)/k};
+ var p=rxPoint(e);
+ if(!p)return;
  rx.points=rx.points||[];
  if(rx.points.length>=2)rx.points=[];
  rx.points.push(p);
