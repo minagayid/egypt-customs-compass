@@ -316,7 +316,13 @@ function transcript(r,accession,gene={}){
      stays for anything longer. */
   if(r.status==='limited'&&Number.isSafeInteger(r.retryAfter)&&r.retryAfter>0&&r.retryAfter<=30&&!retriedOnce.has(accession)){
     retriedOnce.add(accession);
-    setTimeout(()=>{void select(accession);},Math.min(30,r.retryAfter)*1000);
+    const retryTurn=generation;
+    setTimeout(()=>{
+      // A delayed source retry belongs to the record that scheduled it.
+      if(generation!==retryTurn||phase!=='profile'||selected!==accession||
+        profile?.id!==accession||profile?.rna?.status!=='limited')return;
+      void select(accession);
+    },Math.min(30,r.retryAfter)*1000);
   }
   /* The map in three dimensions. It is drawn from the exon coordinates this
      record already carries, so it is a map of the gene, not a fold, and the two

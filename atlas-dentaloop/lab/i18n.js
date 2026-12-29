@@ -117,14 +117,14 @@
 
   // The lab list is outreach data. It is not published with this page, so every
   // locale says that in its own words instead of showing an empty panel.
-  S.en.labs_private = 'The lab list is not published here. It is 45 rows taken from public listings, no lab has agreed to receive cases and no opt-in is verified, so it stays in private storage and is never part of this page.';
-  S.ar.labs_private = 'قائمة المعامل غير منشورة هنا. هي 45 صفًا من إعلانات عامة، ولم يوافق أي معمل على استقبال حالات، ولا توجد موافقة موثقة، لذا تبقى في تخزين خاص وليست جزءًا من هذه الصفحة.';
-  S.fr.labs_private = 'La liste des laboratoires n’est pas publiée ici. Ce sont 45 lignes tirées d’annonces publiques : aucun laboratoire n’a accepté de recevoir des cas et aucun consentement n’est vérifié, elle reste donc dans un stockage privé et ne fait jamais partie de cette page.';
-  S.es.labs_private = 'La lista de laboratorios no se publica aquí. Son 45 filas tomadas de anuncios públicos: ningún laboratorio ha aceptado recibir casos y ningún consentimiento está verificado, así que se queda en almacenamiento privado y no forma parte de esta página.';
-  S.de.labs_private = 'Die Labliste wird hier nicht veröffentlicht. Es sind 45 Zeilen aus öffentlichen Anzeigen: kein Labor hat zugestimmt, Fälle zu erhalten, und keine Einwilligung ist geprüft. Sie bleibt in einem privaten Speicher und ist nie Teil dieser Seite.';
-  S.ru.labs_private = 'Список лабораторий здесь не публикуется. Это 45 строк из открытых объявлений: ни одна лаборатория не согласилась принимать случаи, и ни одно согласие не подтверждено, поэтому он хранится в закрытом хранилище и не является частью этой страницы.';
-  S.hi.labs_private = 'प्रयोगशाला सूची यहाँ प्रकाशित नहीं है। ये सार्वजनिक सूचनाओं से लिए गए 45 रिकॉर्ड हैं; किसी प्रयोगशाला ने केस लेने की सहमति नहीं दी और कोई सहमति सत्यापित नहीं है, इसलिए यह निजी संग्रह में रहती है और इस पृष्ठ का हिस्सा नहीं है।';
-  S['zh-hans'].labs_private = '技工所名单不在此发布。这些是来自公开信息的 45 条记录：没有任何技工所同意接收病例，也没有经过核实的同意，因此名单保存在私有存储中，不属于本页面。';
+  S.en.labs_private = 'The research lab list is private and not loaded on this page. No lab’s consent to receive cases is verified. Recording an order does not send it to a lab; lab routing is not available here.';
+  S.ar.labs_private = 'قائمة المعامل البحثية خاصة ومش بتتحمل على الصفحة دي. مفيش موافقة موثقة من أي معمل على استقبال الحالات. تسجيل طلب مش معناه إرساله للمعمل؛ توجيه الطلبات للمعامل مش متاح هنا.';
+  S.fr.labs_private = 'La liste de laboratoires de recherche est privée et n’est pas chargée sur cette page. Aucun consentement de laboratoire à recevoir des cas n’est vérifié. Enregistrer un bon ne l’envoie pas à un laboratoire ; l’acheminement vers un laboratoire n’est pas disponible ici.';
+  S.es.labs_private = 'La lista de laboratorios de investigación es privada y no se carga en esta página. No hay consentimiento verificado de ningún laboratorio para recibir casos. Registrar un pedido no lo envía a un laboratorio; la derivación a laboratorios no está disponible aquí.';
+  S.de.labs_private = 'Die Forschungslaborliste ist privat und wird auf dieser Seite nicht geladen. Keine Einwilligung eines Labors zur Fallannahme ist bestätigt. Das Erfassen eines Auftrags sendet ihn nicht an ein Labor; eine Weiterleitung an Labore ist hier nicht verfügbar.';
+  S.ru.labs_private = 'Исследовательский список лабораторий закрыт и не загружается на этой странице. Согласие лабораторий на приём случаев не подтверждено. Регистрация заказа не отправляет его в лабораторию; маршрутизация в лаборатории здесь недоступна.';
+  S.hi.labs_private = 'शोध के लिए तैयार की गई लैब सूची निजी है और इस पेज पर लोड नहीं होती। केस लेने के लिए किसी लैब की सहमति सत्यापित नहीं है। ऑर्डर दर्ज करना उसे लैब में नहीं भेजता; यहाँ लैब को भेजने की सुविधा उपलब्ध नहीं है।';
+  S['zh-hans'].labs_private = '研究用技工所名单为私有资料，不在此页面加载。尚未核实任何技工所同意接收病例。记录订单并不会将其发送给技工所；本页面不提供病例转送功能。';
 
   S.en.foot_private = 'Research tool. Not a medical device. Numbering uses fixed tables. The lab list is held privately and is not part of this page.';
   S.ar.foot_private = 'أداة بحثية وليست جهازًا طبيًا. الترقيم من جداول ثابتة. قائمة المعامل محفوظة بشكل خاص وليست جزءًا من هذه الصفحة.';

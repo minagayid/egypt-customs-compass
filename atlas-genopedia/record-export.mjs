@@ -154,7 +154,8 @@ export function buildRecord(profile, options = {}) {
     sources: [
       { type: 'protein record', name: 'UniProt', url: `${UNIPROT}/${id}/entry`, retrieved, version: versionOf(profile.release ?? profile.entryVersion) },
       curatedBlock(profile.curated) ? { type: 'curated annotation', name: 'UniProt (CC BY 4.0)', url: `${UNIPROT}/${id}/entry#function`, retrieved, version: versionOf(profile.release ?? profile.entryVersion) } : null,
-      (pdb || predicted) ? { type: 'structure', name: 'RCSB PDB and AlphaFold DB', url: pdb?.url ?? predicted?.url ?? null, retrieved, version: versionOf(null) } : null,
+      pdb ? { type: 'structure', name: 'RCSB PDB', url: pdb.url, retrieved, version: versionOf(null) } : null,
+      predicted ? { type: 'structure', name: 'AlphaFold DB', url: predicted.url, retrieved, version: versionOf(null) } : null,
       rna ? { type: 'transcript', name: 'NCBI RefSeq, joined to Ensembl for the genomic position', url: rna.url ?? null, retrieved, version: versionOf(profile.rna?.version ?? profile.rna?.id) } : null
     ].filter(Boolean),
     /* Did the sequence in this file match the one the source served in the same

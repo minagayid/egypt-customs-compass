@@ -79,15 +79,20 @@ function trimToBytes(value, maxBytes) {
   const text = String(value || '');
   if (utf8Bytes(text) <= maxBytes) return text;
   const encoder = new TextEncoder();
+  const marker = '\u2026';
+  const markerBytes = encoder.encode(marker).length;
+  // Truncation is still reported in metadata when even the marker cannot fit.
+  const suffix = maxBytes >= markerBytes ? marker : '';
+  const room = maxBytes - encoder.encode(suffix).length;
   let out = '';
   let used = 0;
   for (const ch of text) {
     const size = encoder.encode(ch).length;
-    if (used + size > maxBytes - 1) break;
+    if (used + size > room) break;
     out += ch;
     used += size;
   }
-  return out + '\u2026';
+  return out + suffix;
 }
 /* Trims in order, so the first records a person ticked keep their text and the ones after
    the budget share what is left. A record left with nothing is still sent: its identifier
