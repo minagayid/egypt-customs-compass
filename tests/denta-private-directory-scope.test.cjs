@@ -1,6 +1,18 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {S,LANGS}=require('../atlas-dentaloop/lab/i18n.js');
+/* i18n.js is loaded by the page as a classic script, so it is loaded here the same way: evaluated
+ * in a vm context that supplies the globals a browser would, and read off that context. require()
+ * could not do it - package.json is "type":"module", so Node treats the file as a module, the
+ * script's own `module` guard never fires, and the names it hangs on the global were unreachable. */
+const {readFileSync}=require('node:fs');
+const vm=require('node:vm');
+const path=require('node:path');
+const i18nSource=readFileSync(path.join(__dirname,'..','atlas-dentaloop','lab','i18n.js'),'utf8');
+const i18nContext={};
+i18nContext.globalThis=i18nContext;
+vm.createContext(i18nContext);
+vm.runInContext(i18nSource,i18nContext,{filename:'atlas-dentaloop/lab/i18n.js'});
+const {S,LANGS}=i18nContext.DentaI18n||{};
 const fragments={
  en:['not loaded on this page','No lab’s consent to receive cases is verified','Recording an order does not send it to a lab','lab routing is not available here'],
  ar:['مش بتتحمل على الصفحة دي','مفيش موافقة موثقة من أي معمل على استقبال الحالات','تسجيل طلب مش معناه إرساله للمعمل','توجيه الطلبات للمعامل مش متاح هنا'],
