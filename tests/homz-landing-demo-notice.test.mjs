@@ -1,5 +1,5 @@
 // #235: on the Arabic landing page the sentence that says nothing was kept came back in
-// English - "Demonstration: this case was prepared and shown, and nothing was stored. No case
+// English - "Demonstration: this case was prepared and shown, and it was not saved as a case in this site's storage. No case
 // id exists, so it cannot be opened again, reviewed by a clinician, or deleted, because there is
 // nothing to delete." A visitor who reads Arabic was not told the one thing that matters about a
 // demonstration.

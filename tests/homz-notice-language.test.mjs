@@ -1,7 +1,7 @@
 // The sentence that says nothing was kept must be readable by the person it was written for.
 //
 // Found on the Arabic app on d2875597, five runs out of five: the demonstration notice arrived in
-// English - "Demonstration: this case was prepared and shown, and nothing was stored. No case id
+// English - "Demonstration: this case was prepared and shown, and it was not saved as a case in this site's storage. No case id
 // exists, so it cannot be opened again, reviewed by a clinician, or deleted, because there is
 // nothing to delete." An Arabic reader was not told the one thing that matters about a
 // demonstration.
@@ -15,16 +15,16 @@ import { readFileSync } from 'node:fs';
 
 import { noticeFor } from '../atlas-homz/homzdoctor/notice-lang.mjs';
 
-const EN = 'Demonstration: this case was prepared and shown, and nothing was stored. No case id exists, so it cannot be opened again, reviewed by a clinician, or deleted, because there is nothing to delete.';
-const AR = 'ده عرض تجريبي: الحالة اتجهزت واتعرضت، ومفيش حاجة اتخزنت.';
+const EN = 'Demonstration: this case was prepared and shown, and it was not saved as a case in this site\'s storage. No case id exists, so it cannot be opened again, reviewed by a clinician, or deleted, because there is nothing to delete.';
+const AR = 'ده عرض تجريبي: الحالة اتجهزت واتعرضت، ومااتحفظتش كحالة في تخزين الموقع.';
 const translate = (key) => (key === 'statusNote.demo'
-  ? 'الحالة دي اتجهزت واتعرضت في عرض تجريبي، ومفيش حاجة اتخزنت. مفيش رقم حالة، فمش ممكن دكتور يراجعها ولا تتفتح تاني ولا تتشال.'
-  : 'ده عرض تجريبي: الحالة اتجهزت واتعرضت، ومفيش حاجة اتخزنت.');
+  ? 'الحالة دي اتجهزت واتعرضت في عرض تجريبي، ومااتحفظتش كحالة في تخزين الموقع. مفيش رقم حالة، فمش ممكن تتفتح تاني ولا دكتور يراجعها ولا تتشال من هنا.'
+  : 'ده عرض تجريبي: الحالة اتجهزت واتعرضت، ومااتحفظتش كحالة في تخزين الموقع.');
 
 test('an English notice on the Arabic page is replaced by the Arabic sentence', () => {
   const shown = noticeFor(EN, 'ar', translate);
   assert.ok(/[\u0600-\u06FF]/.test(shown), 'the notice shown to an Arabic reader has no Arabic in it: ' + shown);
-  assert.match(shown, /مفيش حاجة اتخزنت/);
+  assert.match(shown, /ومااتحفظتش كحالة في تخزين الموقع/);
   // It still says the things that matter: nothing stored, no case id, cannot be reviewed or deleted.
   assert.match(shown, /مفيش رقم حالة/);
   assert.match(shown, /يراجعها/);
