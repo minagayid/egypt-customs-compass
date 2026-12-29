@@ -82,7 +82,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     // A demonstration refuses the attachment itself, before looking at its bytes: what
     // it will not do is store a photograph, and that is true of any photograph.
     if (isDemo(env) && Array.isArray(body.images) && body.images.length) {
-      return fail(400, 'attachments_refused', 'Photographs are not accepted on this demonstration, and nothing was stored. Run it with HOMZ_MODE=clinic to attach a photograph.');
+      return fail(400, 'attachments_refused', 'Photographs are not accepted on this demonstration and none was saved. Run it with HOMZ_MODE=clinic to attach a photograph.');
     }
     const images = await validateImages(body.images);
     // Screening runs on the person's own words, before anything else about the
