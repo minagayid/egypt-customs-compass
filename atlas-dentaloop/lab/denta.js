@@ -709,8 +709,8 @@ var RX=null;
 try{import('/lib/dental/radiograph.mjs').then(function(m){RX=m;rxSay()}).catch(function(){})}catch(e){}
 
 function rxText(){
+ if(rx&&rx.bad)return T('rx_bad');
  if(!rx||!rx.img)return T('rx_none');
- if(rx.bad)return T('rx_bad');
  var parts=[];
  if(rx.cal)parts.push(T('rx_cal',{px:Math.round(rx.cal.px),mm:rx.cal.mm}));
  if(rx.reading){
@@ -739,7 +739,7 @@ function rxSection(){
   +'<div class="d-row"><label class="filepick"><input type="file" id="rx-file" accept="image/jpeg,image/png"><span class="filepick-btn">'+esc(T('rx_pick'))+'</span></label>'
   +'<label>'+esc(T('rx_known'))+'<input type="text" id="rx-mm" inputmode="decimal" dir="ltr" value="'+esc(known)+'"></label></div>'
   +'<p class="d-meta">'+esc(T('rx_local'))+'</p><p class="d-meta">'+esc(T('rx_how'))+'</p>'
-  +'<canvas id="rx-canvas" hidden></canvas>'
+  +'<div class="rx-box" id="rx-box" hidden><canvas id="rx-canvas" hidden></canvas></div>'
   +'<p class="d-meta" id="rx-line" aria-live="polite">'+esc(rxText())+'</p></section>';
 }
 function rxSay(){var n=document.getElementById('rx-line');if(n)n.textContent=rxText()}
@@ -767,6 +767,7 @@ function rxDraw(){
  for(var i=0;i<p.length;i++){g.beginPath();g.arc(p[i].x*sx,p[i].y*sy,4,0,Math.PI*2);g.fill()}
  if(p.length===2){g.beginPath();g.moveTo(p[0].x*sx,p[0].y*sy);g.lineTo(p[1].x*sx,p[1].y*sy);g.stroke()}
  c.hidden=false;
+ var bx=document.getElementById('rx-box');if(bx)bx.hidden=false;
 }
 function rxCalibrate(){
  if(!RX||!rx||!rx.points||rx.points.length!==2)return false;
@@ -793,6 +794,12 @@ function rxPoint(e){
  if(dx<0||dy<0||dx>rect.width||dy>rect.height)return null;
  return {x:dx/rect.width*size.w,y:dy/rect.height*size.h};
 }
+function rxFail(known){
+ rx={img:null,points:[],knownMm:known,bad:true};
+ var c=document.getElementById('rx-canvas');
+ if(c&&!c.hidden){var g=c.getContext('2d');if(g)g.clearRect(0,0,c.width,c.height)}
+ rxSay();
+}
 function rxClick(e){
  var p=rxPoint(e);
  if(!p)return;
@@ -815,12 +822,12 @@ function rxPick(file){
   rx={img:img,points:[],knownMm:known,scale:null,cal:null,reading:null,bad:false,k:1};
   rxDraw();rxSay();
  };
- img.onerror=function(){if(gen!==rxGen)return;rx={img:null,points:[],knownMm:known,bad:true};rxSay()};
+ img.onerror=function(){if(gen!==rxGen)return;rxFail(known)};
  // The page's policy allows data: images and not blob:, so the file is read as a data URL.
  // Reading it here keeps the film on the device exactly as a blob URL did: nothing is uploaded.
  var fr=new FileReader();
  fr.onload=function(){if(gen!==rxGen)return;img.src=String(fr.result)};
- fr.onerror=function(){if(gen!==rxGen)return;rx={img:null,points:[],knownMm:known,bad:true};rxSay()};
+ fr.onerror=function(){if(gen!==rxGen)return;rxFail(known)};
  fr.readAsDataURL(file);
 }
 function rxBind($){

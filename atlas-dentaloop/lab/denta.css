@@ -141,3 +141,11 @@ html[dir=rtl] .d-sides>span,html[dir=rtl] .d-quad{direction:rtl;unicode-bidi:iso
 html[dir=rtl] .d-quad{text-align:right}
 #lo-print .d-date-hint{display:block;color:var(--d-ink2);font-size:.78rem;overflow-wrap:anywhere}
 #lo-print .d-date-hint bdi{white-space:nowrap}
+
+/* The radiograph drawing sits in a box whose height is the same at every width, so a film
+   arriving, being replaced, or failing to decode never moves the page under the reader.
+   The box is hidden until a film has actually drawn, so nothing is reserved when nothing
+   loads, and a failed pick leaves the page exactly as tall as it already was. */
+.rx-box{height:340px;display:flex;align-items:center;justify-content:center;margin:.6rem 0}
+.rx-box[hidden]{display:none}
+.rx-box #rx-canvas{display:block;max-width:100%;max-height:100%;width:auto;height:auto}
