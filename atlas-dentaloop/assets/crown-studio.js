@@ -1413,6 +1413,17 @@ function mount(root) {
 function mountLab() {
   const app = document.querySelector('#app');
   if (!app) return false;
+  /* The page ships the slot in its own markup so it exists at first paint, with fallback words
+     that stay true whether this module loads or not. Consume that element and mount into it;
+     never insert a second one beside it. */
+  const shipped = document.getElementById('denta-anatomy');
+  if (shipped) {
+    shipped.className = 'tool atlas-anatomy';
+    mount(shipped);
+    const ownPicker = shipped.querySelector('.cs-actions label');
+    if (ownPicker) ownPicker.remove();
+    return true;
+  }
   const section = document.createElement('section');
   section.className = 'tool atlas-anatomy';
   section.id = 'denta-anatomy';
