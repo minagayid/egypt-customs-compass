@@ -703,6 +703,7 @@ async function pickPracticeStl(file){
 // selected tooth sits beside the reading. The image is read in the page and is
 // never uploaded or saved, so a patient's film stays on the device.
 var rx=null; // {img, points, knownMm, scale, cal, reading, bad, k}
+var rxGen=0; // bumped on every pick, so a slow read from an earlier pick cannot land on a later one
 var RX_MAX_W=520;
 var RX=null;
 try{import('/lib/dental/radiograph.mjs').then(function(m){RX=m;rxSay()}).catch(function(){})}catch(e){}
@@ -807,17 +808,19 @@ function rxClick(e){
 function rxPick(file){
  if(!file)return;
  var known=rx&&rx.knownMm!=null?rx.knownMm:null;
+ var gen=++rxGen;
  var img=new Image();
  img.onload=function(){
+  if(gen!==rxGen)return;
   rx={img:img,points:[],knownMm:known,scale:null,cal:null,reading:null,bad:false,k:1};
   rxDraw();rxSay();
  };
- img.onerror=function(){rx={img:null,points:[],knownMm:known,bad:true};rxSay()};
+ img.onerror=function(){if(gen!==rxGen)return;rx={img:null,points:[],knownMm:known,bad:true};rxSay()};
  // The page's policy allows data: images and not blob:, so the file is read as a data URL.
  // Reading it here keeps the film on the device exactly as a blob URL did: nothing is uploaded.
  var fr=new FileReader();
- fr.onload=function(){img.src=String(fr.result)};
- fr.onerror=function(){rx={img:null,points:[],knownMm:known,bad:true};rxSay()};
+ fr.onload=function(){if(gen!==rxGen)return;img.src=String(fr.result)};
+ fr.onerror=function(){if(gen!==rxGen)return;rx={img:null,points:[],knownMm:known,bad:true};rxSay()};
  fr.readAsDataURL(file);
 }
 function rxBind($){
