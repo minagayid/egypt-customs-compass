@@ -1,11 +1,11 @@
-:root{--d-bg:#fff;--d-ink:#14201c;--d-ink2:#4a5a54;--d-line:#dbe4e0;--d-green:#0f6b52;--d-soft:#eef6f3;--d-warn:#fff4e0;--d-warn-line:#e3b45b}
-@media(prefers-color-scheme:dark){:root{--d-bg:#0c1512;--d-ink:#e8f1ed;--d-ink2:#a5b8b0;--d-line:#25362f;--d-green:#4fc3a1;--d-soft:#13221d;--d-warn:#2b2412;--d-warn-line:#8a6a20}}
+:root{--d-bg:#fff;--d-ink:#14201c;--d-ink2:#4a5a54;--d-line:#dbe4e0;--d-green:#0f6b52;--d-on-green:#fff;--d-soft:#eef6f3;--d-warn:#fff4e0;--d-warn-line:#e3b45b}
+@media(prefers-color-scheme:dark){:root{--d-bg:#0c1512;--d-ink:#e8f1ed;--d-ink2:#a5b8b0;--d-line:#25362f;--d-green:#4fc3a1;--d-on-green:#0c1512;--d-soft:#13221d;--d-warn:#2b2412;--d-warn-line:#8a6a20}}
 /* The site's own theme switch sets data-theme on <html>. Without these two rules the
    tokens stayed light while the rest of the site went dark, which left a pale heading on a
    white surface at 2.66:1. The switch now drives the same tokens as the system preference,
    and an explicit light choice overrides a dark system preference. */
-[data-theme=dark]{--d-bg:#0c1512;--d-ink:#e8f1ed;--d-ink2:#a5b8b0;--d-line:#25362f;--d-green:#4fc3a1;--d-soft:#13221d;--d-warn:#2b2412;--d-warn-line:#8a6a20}
-[data-theme=light]{--d-bg:#fff;--d-ink:#14201c;--d-ink2:#4a5a54;--d-line:#dbe4e0;--d-green:#0f6b52;--d-soft:#eef6f3;--d-warn:#fff4e0;--d-warn-line:#e3b45b}
+[data-theme=dark]{--d-bg:#0c1512;--d-ink:#e8f1ed;--d-ink2:#a5b8b0;--d-line:#25362f;--d-green:#4fc3a1;--d-on-green:#0c1512;--d-soft:#13221d;--d-warn:#2b2412;--d-warn-line:#8a6a20}
+[data-theme=light]{--d-bg:#fff;--d-ink:#14201c;--d-ink2:#4a5a54;--d-line:#dbe4e0;--d-green:#0f6b52;--d-on-green:#fff;--d-soft:#eef6f3;--d-warn:#fff4e0;--d-warn-line:#e3b45b}
 *{box-sizing:border-box}
 h1,h2,h3,h4{color:var(--d-ink)}
 p,li,td,th,label,span{color:inherit}
@@ -17,11 +17,11 @@ p,li,td,th,label,span{color:inherit}
 .d-warn{background:var(--d-warn);border:1px solid var(--d-warn-line);padding:10px 14px;border-radius:6px;margin:10px 0}
 .d-row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:8px 0}.d-row label{display:flex;flex-direction:column;gap:4px;font-size:.9rem;color:var(--d-ink2)}
 input,select,button{font:inherit;color:var(--d-ink)}input[type=text],input[type=search],select{min-height:44px;padding:0 10px;border:1px solid var(--d-line);border-radius:6px;background:var(--d-bg)}
-.d-btn{min-height:44px;padding:0 16px;border:1px solid var(--d-green);background:var(--d-green);color:#fff;border-radius:6px;cursor:pointer}[data-theme=dark] .d-btn,.d-btn.sec{background:transparent;color:var(--d-green)}
+.d-btn{min-height:44px;padding:0 16px;border:1px solid var(--d-green);background:var(--d-green);color:var(--d-on-green);border-radius:6px;cursor:pointer}[data-theme=dark] .d-btn,.d-btn.sec{background:transparent;color:var(--d-green)}
 .d-res{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}.d-res div{border:1px solid var(--d-line);border-radius:6px;padding:8px 10px}.d-res b{display:block;font-size:.8rem;color:var(--d-ink2);font-weight:500}.d-res span{font-size:1.15rem;font-weight:600;overflow-wrap:anywhere}
 .d-arch{display:flex;gap:6px;justify-content:center;direction:ltr;margin:4px 0;min-width:0;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}.d-arch.p{max-width:none;margin-inline:0}
 .d-t{flex:0 0 auto;min-width:44px;min-height:44px;border:1px solid var(--d-line);background:var(--d-bg);border-radius:6px;cursor:pointer;font-size:.8rem;padding:0}
-.d-t[aria-pressed=true]{background:var(--d-green);color:#fff;border-color:var(--d-green)}.d-mid{width:2px;background:var(--d-ink2);margin:0 2px;flex:none}
+.d-t[aria-pressed=true]{background:var(--d-green);color:var(--d-on-green);border-color:var(--d-green)}.d-mid{width:2px;background:var(--d-ink2);margin:0 2px;flex:none}
 .d-sides{display:flex;justify-content:space-between;color:var(--d-ink2);font-size:.8rem;direction:ltr}
 .d-w{color:#b3261e;margin:6px 0}.d-ok{color:var(--d-green)}
 pre.d-sum{white-space:pre-wrap;background:var(--d-soft);border-radius:6px;padding:12px;overflow-wrap:anywhere}
@@ -36,8 +36,8 @@ pre.d-sum{white-space:pre-wrap;background:var(--d-soft);border-radius:6px;paddin
    scrolls sideways rather than squeezing the buttons below that. */
 @media(max-width:560px){.d-arch{justify-content:safe center}}
 /* The dentition switch shows its current state: the pressed button is filled. */
-.d-dent[aria-pressed=true]{background:var(--d-green);color:#fff;border-color:var(--d-green)}
-[data-theme=dark] .d-dent[aria-pressed=true]{background:var(--d-green);color:#fff}
+.d-dent[aria-pressed=true]{background:var(--d-green);color:var(--d-on-green);border-color:var(--d-green)}
+[data-theme=dark] .d-dent[aria-pressed=true]{background:var(--d-green);color:var(--d-on-green)}
 /* Lab order: the checkboxes and textareas sit in the same grid as the inputs,
    and the order is what prints. */
 .d-check{display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:.9rem}
