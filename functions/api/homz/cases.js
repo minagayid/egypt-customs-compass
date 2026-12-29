@@ -13,8 +13,8 @@ import { demoCase } from './demo-case.mjs';
 // being read in, because it is the one sentence on a demonstration that says what did not
 // happen to the person's words: an Arabic page printing it in English was a defect of its own.
 const DEMO_NOTICE = {
-  en: 'Demonstration: this case was prepared and shown, and nothing was stored. No case id exists, so it cannot be opened again, reviewed by a clinician, or deleted, because there is nothing to delete.',
-  ar: 'ده عرض تجريبي: الحالة اتجهزت واتعرضت، ومفيش حاجة اتخزنت. مفيش معرّف للحالة، يعني مش هينفع تتفتح تاني، ولا دكتور يراجعها، ولا تتحذف، لأن مفيش حاجة تتحذف أصلًا.',
+  en: 'Demonstration: this case was prepared and shown, and it was not saved as a case in this site\'s storage. No case id exists, so it cannot be opened again, reviewed by a clinician, or deleted, because there is nothing to delete here.',
+  ar: 'ده عرض تجريبي: الحالة اتجهزت واتعرضت، ومااتحفظتش كحالة في تخزين الموقع. مفيش معرّف للحالة، يعني مش هينفع تتفتح تاني، ولا دكتور يراجعها، ولا تتحذف، لأن مفيش حاجة تتحذف هنا.',
 };
 /* Which language the page is being read in. The body says so; a client that does not say so is
  * still on a page that does - the referer carries /ar/, and Accept-Language is the reader's own

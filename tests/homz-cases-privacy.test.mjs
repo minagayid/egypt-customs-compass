@@ -34,12 +34,12 @@ test('the count is a sentence, in both languages, with the right Arabic form', (
 });
 
 test('cases from an earlier build are named as such, and the demonstration line stays true', () => {
-  // A returning visitor's device: the count and the "this demonstration keeps no cases"
+  // A returning visitor's device: the count and the "this demonstration saves no cases"
   // sentence sat beside each other and contradicted each other. The cases are the
   // visitor's own, so they are named, not deleted.
   const one = savedCountText(1, 'en', { earlierBuild: true });
   assert.match(one, /saved by an earlier version of this page/);
-  assert.match(one, /no longer keeps cases/);
+  assert.match(one, /no longer saves cases/);
   assert.match(one, /open it or delete it here/);
   const many = savedCountText(3, 'en', { earlierBuild: true });
   assert.match(many, /^3 cases are saved/);

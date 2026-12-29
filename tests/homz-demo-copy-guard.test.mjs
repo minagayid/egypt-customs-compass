@@ -30,7 +30,7 @@ const STORED_CLAIM = /\bsaved\b|\bstored\b|\bstore\b|\bkeep(s|ing)?\b|\bserver\b
 // A sentence that denies the claim is the opposite of a claim, and the demonstration's own lines
 // are all written that way: "nothing was stored", "no case id", "nobody will review it",
 // «مفيش حاجة اتخزنت», «محدش هيراجعها». Those are the sentences this guard exists to keep.
-const DENIED_CLAIM = /nothing was stored|nothing was deleted|nothing is stored|does not store|not stored|no case id|nobody will review|no clinician|will not be reviewed|مفيش حاجة اتخزنت|مفيش رقم حالة|مش بيحفظ|محدش هيراجع|مش هتتراجع|مفيش حد/i;
+const DENIED_CLAIM = /nothing was stored|nothing was deleted|nothing is stored|does not store|does not save|not saved as a case|not stored|no case id|nobody will review|no clinician|will not be reviewed|مفيش حاجة اتخزنت|مفيش رقم حالة|مش بيحفظ|محدش هيراجع|مش هتتراجع|مفيش حد/i;
 
 const demoCase = () => ({
   id: null, revision: 0, status: 'demo',
@@ -105,8 +105,8 @@ test('no sentence that assumes a stored case appears on a rendered demonstration
   // notice is drawn by the status banner, not by the case body, so it is asserted there.
   const bannerEn = en.statusBanner(demoCase(), { lang: 'en' });
   const bannerAr = ar.statusBanner(demoCase(), { lang: 'ar' });
-  assert.match(bannerEn, /nothing was stored/);
-  assert.match(bannerAr, /مفيش حاجة اتخزنت/);
+  assert.match(bannerEn, /it was not saved as a case in this site/);
+  assert.match(bannerAr, /ومااتحفظتش كحالة في تخزين الموقع/);
 });
 
 test('the demo delete path uses the device sentence, not the server one', () => {

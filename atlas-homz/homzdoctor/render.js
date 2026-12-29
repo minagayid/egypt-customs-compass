@@ -108,7 +108,7 @@ const T = {
     statusApproved: 'Reviewed and approved by Mina Gayid, the clinician who owns this tool',
     statusCorrections: 'Mina Gayid, the clinician who owns this tool, has asked for corrections',
     statusDemo: 'Demonstration',
-    'statusNote.demo': 'This case was prepared and shown in a demonstration, and nothing was stored. There is no case id, so it cannot be reviewed by a clinician, opened again, or deleted.',
+    'statusNote.demo': 'This case was prepared and shown in a demonstration, and it was not saved as a case in this site\'s storage. No case id exists, so it cannot be opened again, reviewed by a clinician, or deleted here.',
     demoRef: 'not stored',
     'statusNote.waiting': 'Your case is saved. No clinician is on call, so nobody will reply on this page. If you are worried, or it gets worse, contact a doctor or your local emergency number now. You can print this page and take it with you.',
     'statusNote.waitingEmergency': 'The case is saved, and it was flagged as an emergency when it was written. Do not wait for a review on this page: call the emergency number above, or go to the nearest emergency department now. You can print this page and take it with you.',
@@ -155,10 +155,10 @@ const T = {
     /* The same card in the mode where nothing is stored. The stored sentence says the draft is for a
        clinician to review, and on a demonstration nobody will: the page says so itself, three lines
        above. So this one says what the draft is for and what this deployment does with it. */
-    assessmentNoteDemo: 'This is drafted by a model from your words. This demonstration does not store the case, so nobody will review it here: the draft is what a clinician would read if the case were sent to one. It is not a diagnosis, it does not replace an examination, and nothing here is a prescription. The model\'s reading is a suggestion: the fixed warning-pattern check decides how urgent this is, and it can only raise that, never lower it. Photographs and scans are not read by the model.',
+    assessmentNoteDemo: 'This is drafted by a model from your words. This demonstration does not save the case in this site\'s storage, so nobody will review it here: the draft is what a clinician would read if the case were sent to one. It is not a diagnosis, it does not replace an examination, and nothing here is a prescription. The model\'s reading is a suggestion: the fixed warning-pattern check decides how urgent this is, and it can only raise that, never lower it. Photographs and scans are not read by the model.',
     assessmentRun: 'Run the clinical check', assessmentRunning: 'Reading the case…',
     assessmentOff: 'The clinical check is not set up on this deployment, so this case has only the fields you wrote and the lab readings. Nothing is missing from the case because of it.',
-    assessmentNeedsCase: 'The clinical check runs on a stored case, so a clinician can read what it produced and answer it. This demonstration keeps nothing, so it stops at the screening above and the handover sheet below.',
+    assessmentNeedsCase: 'The clinical check runs on a stored case, so a clinician can read what it produced and answer it. This demonstration does not save the case, so it stops at the screening above and the handover sheet below.',
     // Why a model answer is sometimes missing, said on the page rather than left to be noticed. The
     // free daily allowance is shared with the rest of this site, so the model can be absent on a day
     // when nothing is wrong with the case in front of the reader.
@@ -201,7 +201,7 @@ const T = {
        on a demonstration that promise cannot be kept - the same page says three lines up that the
        case has no id and cannot be reviewed. A maybe would be worse than either: "may not be
        reviewed" is read as a yes by somebody who is frightened, so this says the true thing flatly. */
-    otcNotVerifiedDemo: 'The medicine the model suggested is not on the list of over-the-counter medicines this tool can verify, so it is not shown and no dose is given. This demonstration does not store the case, so nobody will review it. Ask a pharmacist what is safe for you right now.',
+    otcNotVerifiedDemo: 'The medicine the model suggested is not on the list of over-the-counter medicines this tool can verify, so it is not shown and no dose is given. This demonstration does not save the case in this site\'s storage, so nobody will review it here. Ask a pharmacist what is safe for you right now.',
     assessmentEchoRefused: 'The reading came back describing something you did not say, so it is not shown. What is above is the fixed warning-pattern check, which reads your own words, and it still stands. Tell a clinician what you actually feel.',
     otcNeedsAnswers: 'One medicine is ready to show. Two answers come first, because the tool cannot know them:',
     otcAskAllergies: 'Your allergies',
@@ -326,7 +326,7 @@ const T = {
     statusApproved: 'مينا جايد، الدكتور اللي صاحب الأداة دي، راجعها واعتمدها',
     statusCorrections: 'مينا جايد، الدكتور اللي صاحب الأداة دي، طلب تصحيحات',
     statusDemo: 'عرض تجريبي',
-    'statusNote.demo': 'الحالة دي اتجهزت واتعرضت في عرض تجريبي، ومفيش حاجة اتخزنت. مفيش رقم حالة، فمش ممكن دكتور يراجعها ولا تتفتح تاني ولا تتشال.',
+    'statusNote.demo': 'الحالة دي اتجهزت واتعرضت في عرض تجريبي، ومااتحفظتش كحالة في تخزين الموقع. مفيش رقم حالة، فمش ممكن تتفتح تاني ولا دكتور يراجعها ولا تتشال من هنا.',
     demoRef: 'مش متخزنة',
     'statusNote.waiting': 'الحالة اتحفظت. مفيش دكتور متاح دلوقتي، يعني محدش هيرد هنا. لو قلقان أو الحالة بتزيد، كلّم دكتور أو اتصل بالإسعاف دلوقتي. تقدر تطبع الصفحة وتاخدها معاك.',
     'statusNote.waitingEmergency': 'الحالة اتحفظت، واتحط عليها علامة طارئ وقت ما اتكتبت. ما تستناش مراجعة هنا: اتصل بالرقم اللي فوق أو روح أقرب استقبال طوارئ دلوقتي. تقدر تطبع الصفحة وتاخدها معاك.',
@@ -362,10 +362,10 @@ const T = {
     assessmentRaised: 'النتايج رفعت الحالة فوق القراءة الأولى، والصفحة بتمشي على الأعلى: اللي رجع لسه سايب احتمال حاجة خطرة.',
     assessmentNote: 'ده مكتوب بموديل من كلامك، عشان دكتور يراجعه. مش تشخيص، ومش بديل عن الكشف، ومفيش هنا روشتة. قراية الموديل اقتراح: الفحص الثابت للكلمات هو اللي بيحدد الاستعجال، وبيرفعه بس، وما بينزّلوش أبدًا. الصور والأشعة الموديل مش بيقراها. الفحص شغال على رصيد مجاني محدود في اليوم، ولما يخلص الحالة بتوقف عند فحص الكلمات اللي فوق.',    assessmentNote: 'ده مكتوب بموديل من كلامك، عشان دكتور يراجعه. مش تشخيص، ومش بديل عن الكشف، ومفيش هنا روشتة. قراية الموديل اقتراح: الفحص الثابت للكلمات هو اللي بيحدد الاستعجال، وبيرفعه بس، وما بينزّلوش أبدًا. الصور والأشعة الموديل مش بيقراها. الفحص شغال على رصيد مجاني محدود في اليوم، ولما يخلص الحالة بتوقف عند فحص الكلمات اللي فوق.',
     // Written as Arabic: on a demonstration nobody is going to look at this case, and it says so.
-    assessmentNoteDemo: 'ده مكتوب بموديل من كلامك. العرض التجريبي ده مش بيحفظ الحالة، فمحدش هيراجعها هنا: المسودة دي هي اللي دكتور هيقراها لو الحالة اتبعتت لحد. مش تشخيص، ومش بديل عن الكشف، ومفيش هنا روشتة. قراية الموديل اقتراح: الفحص الثابت للكلمات هو اللي بيحدد الاستعجال، وبيرفعه بس، وما بينزّلهوش أبدًا. الصور والأشعة مش بتتقرا بالموديل.',
+    assessmentNoteDemo: 'ده مكتوب بموديل من كلامك. العرض التجريبي ده مش بيحفظ الحالة في تخزين الموقع، فمحدش هيراجعها هنا: المسودة دي هي اللي دكتور هيقراها لو الحالة اتبعتت لحد. مش تشخيص، ومش بديل عن الكشف، ومفيش هنا روشتة. قراية الموديل اقتراح: الفحص الثابت للكلمات هو اللي بيحدد الاستعجال، وبيرفعه بس، وما بينزّلهوش أبدًا. الصور والأشعة مش بتتقرا بالموديل.',
     assessmentRun: 'شغّل الفحص السريري', assessmentRunning: 'بيقرا الحالة…',
     assessmentOff: 'الفحص السريري مش متظبط على النسخة دي، فالحالة فيها بس اللي انت كتبته وقراءة التحاليل. مفيش حاجة ناقصة في الحالة بسبب كده.',
-    assessmentNeedsCase: 'الفحص السريري بيشتغل على حالة متخزّنة، عشان الدكتور يقرا اللي طلع منها ويرد عليه. النسخة دي مش بتخزّن حاجة، فبتوقف عند الفحص اللي فوق والورقة اللي تحت.',
+    assessmentNeedsCase: 'الفحص السريري بيشتغل على حالة متخزّنة، عشان الدكتور يقرا اللي طلع منها ويرد عليه. النسخة دي مش بتخزّن الحالة، فبتوقف عند الفحص اللي فوق والورقة اللي تحت.',
     assessmentAllowance: 'الموديل مش بيشتغل دايمًا. رصيده المجاني اليومي صغير ومشترك مع باقي الموقع، ولما يخلص الصفحة دي بترد من فحص الكلمات الثابت بس، وهو شغال دايمًا. مفيش حاجة بتتخفض لما الموديل يغيب.',
     handoverTitle: 'ورقة الزيارة', handoverTag: 'اطبعها',
     handoverNote: 'الحالة في ورقة واحدة، تاخدها معاك للزيارة. الدكتور بيكمّل الخانات اللي تحت ويمضي.',
@@ -403,7 +403,7 @@ const T = {
     otcNotVerified: 'الدوا اللي الموديل اقترحه مش موجود في قايمة الأدوية اللي بتتصرف من غير روشتة واللي الأداة دي تقدر تتأكد منها، فمش مكتوب هنا ومفيش جرعة. الحالة هتروح لدكتور يراجعها. في الوقت ده اسأل صيدلي إيه الآمن ليك.',    otcNotVerified: 'الدوا اللي الموديل اقترحه مش موجود في قايمة الأدوية اللي بتتصرف من غير روشتة واللي الأداة دي تقدر تتأكد منها، فمش مكتوب هنا ومفيش جرعة. الحالة هتروح لدكتور يراجعها. في الوقت ده اسأل صيدلي إيه الآمن ليك.',
     // Written as Arabic rather than translated word for word: the demonstration keeps nothing, so
     // nobody is going to look at this case, and it says that in the words a person would use.
-    otcNotVerifiedDemo: 'الدوا اللي الموديل اقترحه مش في قايمة الأدوية اللي بتتصرف من غير روشتة واللي الأداة دي بتتأكد منها، فمش بنعرضه ومش بنكتب جرعة. العرض التجريبي ده مش بيحفظ الحالة، فمحدش هيراجعها. اسأل صيدلي إيه الآمن ليك دلوقتي.',
+    otcNotVerifiedDemo: 'الدوا اللي الموديل اقترحه مش في قايمة الأدوية اللي بتتصرف من غير روشتة واللي الأداة دي بتتأكد منها، فمش بنعرضه ومش بنكتب جرعة. العرض التجريبي ده مش بيحفظ الحالة في تخزين الموقع، فمحدش هيراجعها هنا. اسأل صيدلي إيه الآمن ليك دلوقتي.',
     assessmentEchoRefused: 'القراءة رجعت بتوصف حاجة إنت ماقولتهاش، فمش بنعرضها. اللي فوق هو فحص العلامات الثابت، وهو بيقرا كلامك إنت، ولسه شغال. قول للدكتور إنت حاسس بإيه بالظبط.',
     otcNeedsAnswers: 'في دوا جاهز يظهر. بس قبله سؤالين، لأن الأداة مش بتعرفهم:',
     otcAskAllergies: 'الحساسية عندك',
