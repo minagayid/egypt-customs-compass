@@ -37,17 +37,20 @@ print(json.dumps({k: pages[k] for k in pages if k.endswith('homzdoctor/index.htm
 
 const PAGES = landings();
 
-test('what a signed-out visitor reads on the door is the sign-in wording, in every language', () => {
+/* This test used to assert the clinician door's wording on the public landing. That landing no
+   longer has a door: 129db5a replaced the HomzDoctor project page with the standing-help page that
+   accepts nothing, and the door is not on it. The assertion was therefore about a surface nobody
+   serves, which is why it failed on a clean main. What is true now is asserted instead: the landing
+   says what it does not do, and offers only the fixed fictional research lab. */
+test('the public landing says what it does not do and carries no clinician door, in every language', () => {
   for (const lang of LANGS) {
     const path = lang + 'homzdoctor/index.html';
     const html = PAGES[path];
-    const tag = (html.match(/<a[^>]*id="homz-clinic-link"[^>]*>/) || [])[0];
-    const text = (html.match(/<a[^>]*id="homz-clinic-link"[^>]*>([^<]*)</) || [])[1] || '';
-    assert.ok(tag, path + ' has no clinician door');
-    const gated = (tag.match(/data-gated="([^"]*)"/) || [])[1] || '';
-    const open = (tag.match(/data-open="([^"]*)"/) || [])[1] || '';
-    assert.equal(text.trim(), gated.trim(), path + ' serves the queue wording to a visitor the server has not named');
-    assert.notEqual(text.trim(), open.trim(), path + ' serves the queue wording as the door');
+    assert.ok(html, 'the landing is missing: ' + path);
+    assert.ok(!/id="homz-clinic-link"/.test(html), path + ' still offers a clinician door');
+    assert.match(html, /data-homz-nonassessment="1"/, path + ' does not state that nothing is assessed');
+    assert.match(html, /data-standing-help="1"/, path + ' carries no standing help line');
+    assert.match(html, /\/homzdoctor\/model-lab\//, path + ' does not offer the fixed fictional research lab');
   }
 });
 

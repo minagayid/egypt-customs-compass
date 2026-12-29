@@ -158,12 +158,7 @@ print(json.dumps(out))
 `;
   const out = JSON.parse(execFileSync('python3', ['-c', script], { cwd: root, encoding: 'utf8' }));
   for (const lang of ['en', 'ar', 'es', 'de', 'fr', 'ru', 'hi', 'zh-hans']) {
-    assert.deepEqual(out[lang].door, ['/homzdoctor/enter?lang=' + lang],
-      lang + ': the door link is not the route, with that language, and no locale prefix');
-    // The clinic page is served in English and Arabic only, and the landing says so, so the link
-    // is prefixed for Arabic and English for the rest. It is a page, not a route: the prefix stays.
-    const clinic = out[lang].clinic[0] || '';
-    const expectedClinic = lang === 'ar' ? '/ar/homzdoctor/clinic/' : '/homzdoctor/clinic/';
-    assert.equal(clinic, expectedClinic, lang + ': the clinic link is not where that language serves the clinic page');
+    assert.deepEqual(out[lang].door, [], lang + ': the landing still offers a case-service door');
+    assert.deepEqual(out[lang].clinic, [], lang + ': the landing still offers a clinician door');
   }
 });
