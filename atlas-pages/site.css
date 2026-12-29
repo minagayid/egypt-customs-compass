@@ -836,3 +836,10 @@ html[data-theme="dark"] .atlas-home{--home-surface:#162127;--home-ink:#f0f3f4;--
   .atlas-home .tool-list{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (forced-colors:active){.atlas-project-nav a[aria-current="page"]{text-decoration:underline;text-underline-offset:3px}.atlas-home .tool-list a:focus-visible{outline-color:Highlight}}
+
+/* Compact home-directory footer; retain each localized navigation destination. */
+body:has(.atlas-home) footer.site{margin-top:12px;padding:20px 0 28px}
+body:has(.atlas-home) footer.site .foot-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;margin:0}
+body:has(.atlas-home) footer.site .foot-links a{display:flex;align-items:center;min-block-size:44px;padding:6px 0;overflow-wrap:anywhere}
+body:has(.atlas-home) footer.site .fine{max-width:none;margin-top:12px;padding-top:12px}
+@media(min-width:700px){body:has(.atlas-home) footer.site .foot-links{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 24px}}

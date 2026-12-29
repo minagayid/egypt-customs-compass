@@ -930,7 +930,7 @@ var innovatorDisclosureConsent = (function () {
       ].filter(Boolean).map(function (x) { return '<span>' + x + '</span>'; }).join('');
       li.innerHTML = '<p class="rt">' + esc(p.title) + '</p>' +
         '<div class="rm">' + meta +
-        (p.doi || arxivIdOf(p) ? '<span><a href="' + citeUrl(p) + '" rel="noopener">' + esc(citeLabel(p)) + '</a></span>'
+        (p.doi || arxivIdOf(p) ? '<span><a href="' + citeUrl(p) + '" rel="noopener"><bdi dir="ltr">' + esc(citeLabel(p)) + '</bdi></a></span>'
           : p.url ? '<span><a href="' + esc(p.url) + '" rel="noopener">' + esc(p.source || p.url) + '</a></span>' : '') +
         '</div>' + (p.abstract ? '<p class="abs" hidden>' + esc(p.abstract) + '</p>' : '');
       var acts = document.createElement('div'); acts.className = 'acts';

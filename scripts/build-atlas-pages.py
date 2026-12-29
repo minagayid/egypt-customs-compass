@@ -261,9 +261,9 @@ def demo_procad(t):
     <span class="badge" id="pc-badge" data-example="{t['badge']}">{t['badge']}</span>
   </div>
   <ul class="stats">
-    <li><b><span id="pc-w">–</span><span id="pc-mm-w"> mm</span><span id="pc-mu-w" hidden> {t['unit_model']}</span></b><span>{t['m1']}</span><span class="fine" id="pc-example-w-ratio" hidden></span></li>
-    <li><b><span id="pc-h">–</span><span id="pc-mm-h"> mm</span><span id="pc-mu-h" hidden> {t['unit_model']}</span></b><span>{t['m2']}</span><span class="fine" id="pc-example-h-ratio" hidden></span></li>
-    <li><b><span id="pc-d">–</span><span id="pc-mm-d"> mm</span><span id="pc-mu-d" hidden> {t['unit_model']}</span></b><span>{t['m3']}</span><span class="fine" id="pc-example-d-ratio" hidden></span></li>
+    <li><b><span id="pc-w">–</span><span id="pc-mm-w" hidden> mm</span><span id="pc-mu-w" hidden> {t['unit_model']}</span></b><span>{t['m1']}</span><span class="fine" id="pc-example-w-ratio" hidden></span></li>
+    <li><b><span id="pc-h">–</span><span id="pc-mm-h" hidden> mm</span><span id="pc-mu-h" hidden> {t['unit_model']}</span></b><span>{t['m2']}</span><span class="fine" id="pc-example-h-ratio" hidden></span></li>
+    <li><b><span id="pc-d">–</span><span id="pc-mm-d" hidden> mm</span><span id="pc-mu-d" hidden> {t['unit_model']}</span></b><span>{t['m3']}</span><span class="fine" id="pc-example-d-ratio" hidden></span></li>
   </ul>
   <p class="fine" id="pc-example-view" hidden></p>
   <div class="actions" style="margin-top:12px">
@@ -1251,12 +1251,12 @@ def chrome(lang, active, body, title, desc, path, extra_head='', noindex=False, 
 
 # ---------------------------------------------------------------- home copy
 HOME = {
- 'en': dict(title='Atlas Workbench · six projects on one workbench',
-   desc='Six working tools: a Crossref literature search, UniProt protein records, a structured case intake, tooth measurement from two radiographs, an Egyptian tariff worksheet, and a dental lab loop for crowns.',
-   h1='Six working tools, and what each one takes and gives back.',
-   lede='Each card names the input it accepts and the result you can take away.',
+ 'en': dict(title='Atlas Workbench · Project directory',
+   desc='Explore six workspaces, with each tool’s supported inputs, available outputs and limitations.',
+   h1='Atlas Workbench',
+   lede='Choose a workspace. Each card outlines supported inputs and available outputs.',
    p1='<b>3</b> live public sources', p2='{NLANGS} languages',
-   list_h='Pick a tool', open='Open',
+   list_h='Project directory', open='Open',
    more_h='How this is built', less_h='What is not built',
    f1h='Sources on screen', f1p='See the sources and dates listed for these figures.',
    f2h='Limits in writing', f2p='Each tool says what it does not do. The Customs worksheet gives an estimate, not a customs decision.',
@@ -1264,12 +1264,12 @@ HOME = {
    n1='<strong>No payments.</strong> There is no checkout, no card form and no simulated release anywhere on this site.',
    n4='<strong>No government link.</strong> Atlas Workbench is not affiliated with the Egyptian Customs Authority or any other public body.',
    sixth='A sixth project, DentaLoop, is an early shell and says so: the render is real, the production line is not built yet. <a href="/dentaloop/">Open DentaLoop</a>.'),
- 'ar': dict(title='Atlas Workbench · ستة مشاريع على منضدة واحدة',
-   desc='ست أدوات للبحث وفحص ملفات السكان وعرض المجسّمات وتحضير حالة تجريبية وتقدير الجمارك.',
-   h1='ست أدوات شغالة، وكل واحدة بتاخد إيه وبتدي إيه.',
-   lede='كل بطاقة بتقولك المدخل اللي بتقبله والنتيجة اللي تاخدها.',
+ 'ar': dict(title='منصة عمل أطلس · دليل المشاريع',
+   desc='استكشف ست مساحات عمل، وتعرّف على المدخلات المدعومة والنتائج المتاحة وحدود كل أداة.',
+   h1='منصة عمل أطلس',
+   lede='اختر مساحة عمل. تعرض كل بطاقة المدخلات المدعومة والنتائج المتاحة.',
    p1='<b>٣</b> مصادر عامة شغالة', p2='{NLANGS} لغات',
-   list_h='اختار أداة', open='افتح',
+   list_h='دليل المشاريع', open='افتح',
    more_h='الموقع مبني إزاي', less_h='اللي مش مبني',
    f1h='المصدر على الشاشة', f1p='راجع المصادر والتواريخ المذكورة لهذه الأرقام.',
    f2h='الحدود مكتوبة', f2p='كل أداة بتقول هي مش بتعمل إيه. ورقة الجمارك بتديك تقدير، مش قرار جمركي.',
@@ -2764,6 +2764,14 @@ for _code in LOCALE_MODULES:
         _p[_code] = _m.PROJECTS[_p['key']]
     for _k, _v in _m.I18N.items():
         I18N[_k][_code] = _v
+
+# Neutral home directory copy; all existing locale limitations and routes remain unchanged.
+HOME["es"].update(dict(title="Atlas Workbench · Directorio de proyectos", desc="Explora seis espacios de trabajo y consulta las entradas admitidas, los resultados disponibles y las limitaciones de cada herramienta.", h1="Atlas Workbench", lede="Elige un espacio de trabajo. Cada tarjeta indica las entradas admitidas y los resultados disponibles.", list_h="Directorio de proyectos"))
+HOME["de"].update(dict(title="Atlas Workbench · Projektübersicht", desc="Entdecken Sie sechs Arbeitsbereiche mit den unterstützten Eingaben, verfügbaren Ergebnissen und Grenzen der einzelnen Werkzeuge.", h1="Atlas Workbench", lede="Wählen Sie einen Arbeitsbereich. Jede Karte zeigt die unterstützten Eingaben und verfügbaren Ergebnisse.", list_h="Projektübersicht"))
+HOME["fr"].update(dict(title="Atlas Workbench · Répertoire des projets", desc="Explorez six espaces de travail et consultez les entrées prises en charge, les résultats disponibles et les limites de chaque outil.", h1="Atlas Workbench", lede="Choisissez un espace de travail. Chaque carte précise les entrées prises en charge et les résultats disponibles.", list_h="Répertoire des projets"))
+HOME["ru"].update(dict(title="Atlas Workbench · Каталог проектов", desc="Изучите шесть рабочих пространств, поддерживаемые входные данные, доступные результаты и ограничения каждого инструмента.", h1="Atlas Workbench", lede="Выберите рабочее пространство. В каждой карточке указаны поддерживаемые входные данные и доступные результаты.", list_h="Каталог проектов"))
+HOME["hi"].update(dict(title="Atlas Workbench · परियोजना सूची", desc="छह कार्यक्षेत्र देखें और हर टूल के समर्थित इनपुट, उपलब्ध परिणाम और सीमाएँ जानें।", h1="Atlas Workbench", lede="एक कार्यक्षेत्र चुनें। हर कार्ड समर्थित इनपुट और उपलब्ध परिणाम बताता है।", list_h="परियोजना सूची"))
+HOME["zh-hans"].update(dict(title="Atlas Workbench · 项目目录", desc="浏览六个工作区，了解各工具支持的输入、可用的输出及其限制。", h1="Atlas Workbench", lede="选择工作区。每张卡片均列出支持的输入和可用的输出。", list_h="项目目录"))
 
 # The licence lead exists in Arabic only, by design: it explains a citation that stays in English,
 # and atlas-pages/customs.js prints it on the Arabic page alone (the branch is guarded on LANG).

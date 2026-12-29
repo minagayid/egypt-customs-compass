@@ -389,3 +389,18 @@ for(const [locale,words] of Object.entries(noticeCopy)){
   copy[locale].recordEntryNotice=words.recordEntryNotice;
   copy[locale].recordNotice=words.recordNotice;
 }
+// Localizing the interface does not imply that the source text is translated.
+const sourceLanguageCopy = {
+ en: 'Interface labels use your chosen language. Text from source databases may remain in its original language.',
+ ar: 'عناوين الواجهة باللغة اللي اخترتها. ممكن نصوص قواعد البيانات المصدرية تفضل بلغتها الأصلية.',
+ es: 'Las etiquetas de la interfaz usan el idioma elegido. El texto de las bases de datos de origen puede permanecer en su idioma original.',
+ de: 'Die Beschriftungen der Oberfläche verwenden die gewählte Sprache. Texte aus den Quelldatenbanken können in ihrer Originalsprache bleiben.',
+ fr: 'Les libellés de l’interface utilisent la langue choisie. Le texte des bases de données sources peut rester dans sa langue d’origine.',
+ ru: 'Подписи интерфейса используют выбранный язык. Текст из исходных баз данных может оставаться на языке оригинала.',
+ hi: 'इंटरफ़ेस के लेबल आपकी चुनी हुई भाषा में हैं। स्रोत डेटाबेस का टेक्स्ट अपनी मूल भाषा में रह सकता है।',
+ 'zh-hans': '界面标签使用您选择的语言。来源数据库中的文本可能保留原始语言。'
+};
+for(const [locale,words] of Object.entries(sourceLanguageCopy)){
+  copy[locale].sourceLanguageNotice=words;
+}
+

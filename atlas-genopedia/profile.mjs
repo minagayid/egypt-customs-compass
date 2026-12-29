@@ -998,7 +998,7 @@ function render(focus){
   const content=document.createDocumentFragment();
   append(content,[embedded?null:el('div',{class:'gp-top'},el('span',{class:'brand'},'GenoPedia'),' ',el('label',{for:'lang',class:'label gp-language'},el('span',{},val('language')),language)),
     el('header',{class:'gp-hero'},el('p',{class:'kicker'},val('eyebrow')),el('h1',{},val('title')),el('p',{class:'intro muted'},val('intro')),el('p',{id:'coverage',class:'coverage'},coverage===null?'':coverage===false?val('coverageFail'):val('coverage',{n:num(coverage)}))),
-    form,note(val('searchNotice')),note(val('recordEntryNotice')),status,mapping?el('p',{class:'note',id:'mapped-query'},val('mappedQuery'),' ',code(mapping)):null,sequencePanel(),createSequenceTools(lang),filterPanel(),choose,propertySection(),profile?[note(val('recordNotice')),proteinView(profile)]:null,research(),createDataRights(lang)]);
+    form,note(val('searchNotice')),note(val('recordEntryNotice')),note(val('sourceLanguageNotice')),status,mapping?el('p',{class:'note',id:'mapped-query'},val('mappedQuery'),' ',code(mapping)):null,sequencePanel(),createSequenceTools(lang),filterPanel(),choose,propertySection(),profile?[note(val('recordNotice')),proteinView(profile)]:null,research(),createDataRights(lang)]);
   main.replaceChildren(content);
   draw();
   paintTranscript3d();
