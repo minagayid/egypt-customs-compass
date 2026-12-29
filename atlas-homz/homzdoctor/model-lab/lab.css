@@ -1,1 +1,13 @@
 body{margin:0;background:#101b27;color:#eef7fb;font:1rem/1.55 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:24px;box-sizing:border-box}a{color:#83e4db}h1{line-height:1.15;overflow-wrap:break-word}select,button{font:inherit;color:#15222c;background:#bceee5;border:0;padding:10px;margin:8px;border-radius:8px}button:disabled{opacity:.55}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#182b39;padding:16px;border-radius:12px}#status{color:#ffda9e}
+
+/* The differential list: the bar sits behind the row so the reading order stays number, name. */
+#dx-notes{display:block;width:100%;max-width:34rem;font:inherit;margin:.3rem 0 .6rem}
+#dx-evidence{white-space:pre-wrap;word-break:break-word;font-size:.82rem}
+.dx-list{list-style:none;padding:0;margin:.6rem 0}
+.dx-list li{position:relative;padding:.35rem .5rem;margin:.25rem 0;border:1px solid rgba(0,0,0,.14);border-radius:.4rem;overflow:hidden}
+.dx-list .dx-bar{position:absolute;inset-inline-start:0;top:0;bottom:0;background:rgba(26,110,190,.16);z-index:0}
+.dx-list .dx-p,.dx-list .dx-name{position:relative;z-index:1}
+.dx-list .dx-p{font-variant-numeric:tabular-nums;font-weight:600;margin-inline-end:.4rem}
+.dx-meta{font-size:.85rem;opacity:.85;margin:.35rem 0}
+.dx-questions{margin:.2rem 0 .5rem;padding-inline-start:1.1rem;font-size:.85rem}
+.dx-questions li{margin:.15rem 0}
