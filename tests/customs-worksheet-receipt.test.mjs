@@ -21,7 +21,7 @@ function harness(rows=[row()]){
  readSheet:()=>JSON.parse(JSON.stringify(context.saved??context.sheet)),
  setStatus(s,state){context.status.textContent=s;context.status.setAttribute('data-state',state);},quoteBindings:new WeakMap()
  };
- const names=['round2','parseAmount','toEgp','knownRows','sheetMarkets','marketSubtotal','sheetTotalNow','paintSubtotals','sheetRows','csvCell','sheetCsv','syncActions','chargesShown','answerForRow','worksheetRowIssue','receiptMatches','validReceiptMoney','fxReceipt','sameReceiptFx','editWorksheetRow','worksheetBlocked','sheetIssueCopy','currentQuoteInput','currentCif','quoteInputMatches','cardReceipt','cardExportReady','canReplaceWorksheetRow'];
+ const names=['round2','parseAmount','toEgp','rateOnlyWorksheetRow','rateOnlyValueLabel','marketSubtotalLabel','knownRows','sheetMarkets','marketSubtotal','sheetTotalNow','paintSubtotals','sheetRows','csvCell','declarationScopeNotice','sheetCsv','syncActions','chargesShown','answerForRow','worksheetRowIssue','receiptMatches','validReceiptMoney','fxReceipt','sameReceiptFx','editWorksheetRow','worksheetBlocked','sheetIssueCopy','currentQuoteInput','currentCif','quoteInputMatches','cardReceipt','cardExportReady','canReplaceWorksheetRow'];
  runInNewContext(names.map(n=>fn(n,true)).join('\n'),context);
  context.sheetRows();
  context.edit=(raw,i=0)=>{const field=context.sheetList.children[i]['input.sval'];field.value=raw;field.handlers.input();};
@@ -127,7 +127,8 @@ test('extreme receipt and erroneous FX values refuse without throwing',()=>{
 test('every worksheet CSV row has the same 19 columns',()=>{
  const h=harness();
  const csv=h.sheetCsv().trim().split(/\r?\n/);
- assert.equal(csv.length,4);
+ assert.equal(csv.length,5); // header, data, subtotal, total, declaration-scope note
+ assert.ok(csv[4].includes(h.declarationScopeNotice()));
  for(const line of csv) assert.equal(line.split('","').length,19);
 });
 

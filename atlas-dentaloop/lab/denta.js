@@ -735,11 +735,12 @@ function rxCompare(){
 }
 function rxSection(){
  var known=rx&&rx.knownMm!=null?String(rx.knownMm):'';
+ var keepBox=!!(rx&&rx.bad&&rx.keepBox);
  return '<section class="d-preflight" aria-labelledby="rx-heading"><h2 id="rx-heading">'+esc(T('rx'))+'</h2>'
   +'<div class="d-row"><label class="filepick"><input type="file" id="rx-file" accept="image/jpeg,image/png"><span class="filepick-btn">'+esc(T('rx_pick'))+'</span></label>'
   +'<label>'+esc(T('rx_known'))+'<input type="text" id="rx-mm" inputmode="decimal" dir="ltr" value="'+esc(known)+'"></label></div>'
   +'<p class="d-meta">'+esc(T('rx_local'))+'</p><p class="d-meta">'+esc(T('rx_how'))+'</p>'
-  +'<div class="rx-box" id="rx-box" hidden><canvas id="rx-canvas" hidden></canvas></div>'
+  +'<div class="rx-box" id="rx-box"'+(keepBox?'':' hidden')+'><canvas id="rx-canvas" hidden></canvas></div>'
   +'<p class="d-meta" id="rx-line" aria-live="polite">'+esc(rxText())+'</p></section>';
 }
 function rxSay(){var n=document.getElementById('rx-line');if(n)n.textContent=rxText()}
@@ -795,7 +796,10 @@ function rxPoint(e){
  return {x:dx/rect.width*size.w,y:dy/rect.height*size.h};
 }
 function rxFail(known){
- rx={img:null,points:[],knownMm:known,bad:true};
+ var box=document.getElementById('rx-box');
+ // Keep a previously revealed blank box through a later rerender.
+ var keepBox=!!((rx&&rx.keepBox)||(box&&!box.hidden));
+ rx={img:null,points:[],knownMm:known,bad:true,keepBox:keepBox};
  var c=document.getElementById('rx-canvas');
  if(c&&!c.hidden){var g=c.getContext('2d');if(g)g.clearRect(0,0,c.width,c.height)}
  rxSay();

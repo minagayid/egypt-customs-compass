@@ -764,16 +764,39 @@
       (row.regime || '') === (entry.regime || '') && row.cif === entry.cif &&
       entry.receipt_version === 1 && receiptMatches(entry.shown, entry.cif, entry.currency, entry.fx);
   }
+  function rateOnlyWorksheetRow(row) {
+    return !!row && !!row.jurisdiction && row.jurisdiction !== 'EG' && row.jurisdiction !== 'unknown' &&
+      !row.shown && !row.reprice_required && !row.needs_value;
+  }
+  function rateOnlyValueLabel(total) {
+    var copy = {
+      en: ['Published rate only; no value or currency calculated.', 'rate-only rows excluded'],
+      ar: ['المعدل المنشور فقط؛ لم تُحسب قيمة أو عملة.', 'صفوف المعدل فقط مستبعدة'],
+      de: ['Nur veröffentlichter Satz; kein Wert und keine Währung berechnet.', 'Zeilen ohne Wertberechnung ausgeschlossen'],
+      es: ['Solo tipo publicado; no se calculó valor ni moneda.', 'filas de solo tipo excluidas'],
+      fr: ['Taux publié uniquement ; aucune valeur ni devise calculée.', 'lignes de taux seuls exclues'],
+      hi: ['केवल प्रकाशित दर; कोई मूल्य या मुद्रा नहीं गणना की गई।', 'केवल दर वाली पंक्तियाँ शामिल नहीं हैं'],
+      ru: ['Только опубликованная ставка; стоимость и валюта не рассчитаны.', 'строки только со ставкой исключены'],
+      'zh-hans': ['仅为公布税率；未计算金额或币种。', '仅税率行未计入']
+    };
+    var locale = (document.documentElement && document.documentElement.lang) || LANG;
+    var c = copy[locale] || copy.en;
+    return c[total ? 1 : 0];
+  }
   function marketSubtotal(market) {
-    return sheet.reduce(function (a, r) {
-      return (r.jurisdiction || 'unknown') === market ? a + (Number(r.cif) || 0) : a;
-    }, 0);
+    var rows = sheet.filter(function(r){return (r.jurisdiction || 'unknown') === market && !rateOnlyWorksheetRow(r);});
+    return rows.length ? rows.reduce(function(a,r){return a + (Number(r.cif) || 0);},0) : null;
+  }
+  function marketSubtotalLabel(market) {
+    if (worksheetBlocked()) return '—';
+    var sub = marketSubtotal(market);
+    return sub == null ? '—' : money(sub) + ' EGP';
   }
   /* A row with no market was priced against no schedule we can name, so it is
      not added to a total that says what the sheet is worth. It stays in the
      sheet, counted and named, and the label says it is out. */
   function knownRows() {
-    return sheet.filter(function (r) { return r.jurisdiction && r.jurisdiction !== 'unknown'; });
+    return sheet.filter(function (r) { return r.jurisdiction && r.jurisdiction !== 'unknown' && !rateOnlyWorksheetRow(r); });
   }
   function sheetMarkets() {
     var seen = [];
@@ -790,7 +813,8 @@
     }
     var known = knownRows();
     var markets = sheetMarkets();
-    var out = sheet.length - known.length;
+    var references = sheet.filter(rateOnlyWorksheetRow).length;
+    var out = sheet.length - known.length - references;
     /* Two markets are two currencies and two schedules. Adding a United States
        line's value to an Egyptian one produced a number in EGP that neither
        market had quoted, so the sum is not printed at all: each market's own
@@ -802,9 +826,10 @@
         { list: markets.join(' + ') });
     } else {
       var total = known.reduce(function (a, r) { return a + (Number(r.cif) || 0); }, 0);
-      sheetTotal.textContent = money(total) +
+      sheetTotal.textContent = (known.length ? money(total) : '—') +
         (out ? ' ' + fmt(L('total_excl_unknown', '\u00b7 {n} with no market, not counted'), { n: counted(out, 'rows') }) : '');
     }
+    if (references) sheetTotal.textContent += ' · ' + references + ' ' + rateOnlyValueLabel(true);
     sheetCount.textContent = String(sheet.length);
   }
   /* Each market's heading carries its own subtotal. Editing a value changed the
@@ -815,7 +840,7 @@
       var market = head.getAttribute('data-market');
       if (!market) return;
       var span = head.querySelector('.mono');
-      if (span) span.textContent = worksheetBlocked() ? '—' : money(marketSubtotal(market)) + ' EGP';
+      if (span) span.textContent = marketSubtotalLabel(market);
     });
   }
   function sheetRows() {
@@ -834,19 +859,20 @@
         var headLabel = market === 'unknown'
           ? L('sheet_unknown', 'Market unknown (saved before the sheet recorded markets)') + ' \u2014 ' + L('not_in_total', 'not in the total')
           : market;
-        head = '<div class="smarket" data-market="' + esc(market) + '"><b>' + esc(headLabel) + '</b> <span class="mono">' + esc(worksheetBlocked() ? '—' : money(marketSubtotal(market)) + ' EGP') + '</span></div>';
+        head = '<div class="smarket" data-market="' + esc(market) + '"><b>' + esc(headLabel) + '</b> <span class="mono">' + esc(marketSubtotalLabel(market)) + '</span></div>';
       }
       /* Every row says which market, which column of that schedule and which
          date it came from: two rows priced against two countries are not the
          same row. */
       var meta = [row.regime ? regimeWord(row) : '', row.read_on || ''].filter(Boolean).join(' · ');
+      var referenceOnly = rateOnlyWorksheetRow(row);
       li.innerHTML = head + '<div class="sline"><span class="mono">' + esc(row.code) + '</span>' +
         '<span class="srate">' + esc(row.rateLabel != null ? row.rateLabel : row.rate + '%') + '</span>' +
-        '<input class="sval" type="text" inputmode="decimal" dir="ltr" value="' + (row.needs_value ? '' : Number(row.cif || 0).toFixed(2)) +
-        '" aria-label="' + esc(L('s_cif', 'Customs value')) + '"></div>' +
+        '<input class="sval" type="text" inputmode="decimal" dir="ltr" value="' + (referenceOnly || row.needs_value ? '' : Number(row.cif || 0).toFixed(2)) +
+        '"' + (referenceOnly ? ' readonly' : '') + ' aria-label="' + esc(L('s_cif', 'Customs value')) + '"></div>' +
         '<div class="sdesc">' + esc(LANG === 'ar' ? row.ar : row.en) + '</div>' +
         (meta ? '<div class="sdesc mono" style="font-size:11.5px;opacity:.8">' + esc(meta) + '</div>' : '') +
-        '<div class="sprice sdesc" role="status">' + esc(sheetIssueCopy(worksheetRowIssue(row))) + '</div>';
+        '<div class="sprice sdesc" role="status">' + esc(referenceOnly ? rateOnlyValueLabel(false) : sheetIssueCopy(worksheetRowIssue(row))) + '</div>';
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'btn ghost small'; b.textContent = L('remove', 'Remove');
       b.addEventListener('click', function () {
@@ -864,7 +890,7 @@
       sheetList.appendChild(li);
       var field = li.querySelector('input.sval');
       if (field && row.needs_value) field.setAttribute('aria-invalid','true');
-      if (field) field.addEventListener('input', function () {
+      if (field && !referenceOnly) field.addEventListener('input', function () {
         var valid = editWorksheetRow(row, field.value);
         field.setAttribute('aria-invalid', valid ? 'false' : 'true');
         var issue = worksheetRowIssue(row);
@@ -916,6 +942,7 @@
     sheet.forEach(function (row) {
       var rate = Number(row.rate) > 0 ? String(row.rate) : String(row.rateLabel == null ? row.rate : row.rateLabel);
       var sh = row.shown || null;
+      var referenceOnly = rateOnlyWorksheetRow(row);
       var partialAu = row.jurisdiction === 'AU' && sh && sh.total_kind === 'partial_standard_electronic_subtotal';
       var charges = sh && sh.charges && sh.charges.length
         ? sh.charges.map(function (c) {
@@ -930,13 +957,13 @@
         (LANG === 'ar' ? 'المجموع الفرعي للرسوم المحسوبة فقط، وليس التكلفة النهائية الكاملة: ' :
           'Conditional priced-charge subtotal, not full landed cost: ') + sh.total.toFixed(2) + ' ' + sh.currency;
       rows.push([csvCell(row.jurisdiction) || 'unknown', csvCell(row.regime), csvCell(row.component) || 'duty',
-                 csvCell(row.code), csvCell(tariffText(row.en)), csvCell(rate), csvCell(row.currency) || 'EGP',
-                 Number(row.cif || 0).toFixed(2), csvCell(row.source), csvCell(row.read_on), csvCell(row.eff),
+                 csvCell(row.code), csvCell(tariffText(row.en)), csvCell(rate), referenceOnly ? '' : (csvCell(row.currency) || 'EGP'),
+                 referenceOnly ? '' : Number(row.cif || 0).toFixed(2), csvCell(row.source), csvCell(row.read_on), csvCell(row.eff),
                  csvCell(charges),
                  sh && !partialAu && sh.total != null ? sh.total.toFixed(2) : '',
                  sh && !partialAu && sh.landed != null ? sh.landed.toFixed(2) : '',
-                 csvCell(row.fx && row.fx.as_of ? row.fx.as_of : ''),
-                 csvCell(row.fx && row.fx.source ? row.fx.source + (row.fx.source_url ? ' — ' + row.fx.source_url : '') : ''),
+                 csvCell(!referenceOnly && row.fx && row.fx.as_of ? row.fx.as_of : ''),
+                 csvCell(!referenceOnly && row.fx && row.fx.source ? row.fx.source + (row.fx.source_url ? ' — ' + row.fx.source_url : '') : ''),
                  csvCell(sh ? sh.assumptions : ''),
                  csvCell(sh ? sh.excludes : ''),
                  csvCell(sh ? sh.citation : '')]);
@@ -950,11 +977,12 @@
       var m = r.jurisdiction && r.jurisdiction !== 'unknown' ? r.jurisdiction : 'unknown';
       if (markets.indexOf(m) === -1) markets.push(m);
     });
-    var priced = markets.filter(function (m) { return m !== 'unknown'; });
-    priced.forEach(function (m) {
-      var sub = known.reduce(function (a, r) { return r.jurisdiction === m ? a + (Number(r.cif) || 0) : a; }, 0);
+    var priced = markets.filter(function (m) { return m !== 'unknown' && marketSubtotal(m) != null; });
+    markets.filter(function(m){return m !== 'unknown';}).forEach(function (m) {
+      var sub = marketSubtotal(m);
       rows.push(['', '', '', '', L('csv_subtotal', 'Subtotal') + ' \u2014 ' +
-        fmt(L('csv_market_note', '{market} only'), { market: m }), '', 'EGP', sub.toFixed(2), '', '', '']);
+        fmt(L('csv_market_note', '{market} only'), { market: m }) + (sub == null ? ' · ' + rateOnlyValueLabel(false) : ''),
+        '', sub == null ? '' : 'EGP', sub == null ? '' : sub.toFixed(2), '', '', '']);
     });
     if (markets.indexOf('unknown') !== -1) {
       var un = sheet.reduce(function (a, r) {
@@ -973,8 +1001,10 @@
     } else {
       var totalLabel = L('csv_total', 'TOTAL customs value (duties are not summed here)') + ' \u2014 ' +
         fmt(L('csv_market_note', '{market} only'), { market: priced[0] || '\u2014' });
-      rows.push(['', '', '', '', totalLabel, '', 'EGP', total.toFixed(2), '', '', '']);
+      rows.push(['', '', '', '', totalLabel, '', known.length ? 'EGP' : '', known.length ? total.toFixed(2) : '', '', '', '']);
     }
+    var references = sheet.filter(rateOnlyWorksheetRow).length;
+    if (references) rows.push(['', '', '', '', references + ' ' + rateOnlyValueLabel(true)]);
     // Like the subtotal/total notes above, this is a non-data row: no code or amount.
     rows.push(['', '', '', '', declarationScopeNotice()]);
     return rows.map(function (r) {
@@ -1061,6 +1091,11 @@
       lines.push(noteLabel('Commodity code: not selected', 'لم يُحدد رمز السلعة'));
     }
     lines.push('');
+    var shown = cardReceipt(currentCif()).shown;
+    var referenceOnly = typeof mode !== 'undefined' && rateOnlyWorksheetRow({jurisdiction:mode,shown:shown});
+    if (referenceOnly) {
+      lines.push(rateOnlyValueLabel(false));
+    } else {
     if (fx.base !== 'EGP') {
       lines.push(noteLabel('Given in ', 'العملة المدخلة: ') + fx.base + ': ' + noteLabel('invoice ', 'الفاتورة ') + money(a) + noteLabel(', freight ', '، الشحن ') + money(b) + noteLabel(', insurance ', '، التأمين ') + money(c));
       lines.push(converted
@@ -1074,6 +1109,7 @@
     lines.push(noteLabel('Insurance: ', 'التأمين: ') + (converted ? money(ec) + ' EGP' : money(c) + ' ' + fx.base));
     lines.push(noteLabel('Customs value (invoice + freight + insurance): ', 'القيمة الجمركية (الفاتورة + الشحن + التأمين): ') +
       (converted ? money(ea + eb + ec) + ' EGP' : noteLabel('not converted', 'لم تُحوّل')));
+    }
     lines.push('');
     /* The text file used to say the duty was not calculated while the screen
        above it printed the duty, the levy and the VAT. It now carries the same
@@ -1082,7 +1118,6 @@
        happened to carry. The row stores `shown` for the CSV, but the note is built
        from the line the card settled, which never had it: the note kept saying the
        duty was not calculated under a card that showed the duty. */
-    var shown = cardReceipt(currentCif()).shown;
     if (shown && shown.charges && shown.charges.length) {
       lines.push(noteLabel('Charges shown on the page:', 'الرسوم المعروضة على الصفحة:'));
       var shownCurrency = shown.total_kind === 'partial_standard_electronic_subtotal' ? shown.currency : 'EGP';

@@ -844,10 +844,21 @@ var innovatorDisclosureConsent = (function () {
            instant, and a kept row must not pass itself off as a live one. */
         + (patentIndexAt ? ' \u00b7 ' + fmt(L('iv_index_fetched', 'These rows were read from the register on {d}; they are kept so the next search of this topic is instant.'), { d: patentIndexAt }) : '');
     };
-    paintPatentState = function (rows, state) {
+    var EP_CUTOFF = {
+      en: ['No returned patent metadata meets the selected cutoff.', 'Display uses known publication dates on or before {date}. Returned later: {after}; missing or unverified dates: {unknown}. Source counts may be unfiltered.'],
+      ar: ['لا توجد بيانات براءات مسترجعة مطابقة للتاريخ المحدد.', 'العرض يقتصر على تواريخ النشر المعروفة حتى {date}. تواريخ لاحقة: {after}؛ تواريخ ناقصة أو غير متحققة: {unknown}. قد تكون أعداد المصادر غير مفلترة.'],
+      de: ['Keine zurückgegebenen Patentmetadaten erfüllen den Stichtag.', 'Angezeigt werden bekannte Veröffentlichungsdaten bis {date}. Spätere Daten: {after}; fehlende oder ungeprüfte Daten: {unknown}. Quellenzahlen können ungefiltert sein.'],
+      es: ['Ningún metadato de patente devuelto cumple la fecha límite seleccionada.', 'Se muestran fechas de publicación conocidas hasta {date}. Fechas posteriores: {after}; faltantes o sin verificar: {unknown}. Los recuentos de fuentes pueden no estar filtrados.'],
+      fr: ['Aucune métadonnée de brevet renvoyée ne respecte la date limite choisie.', 'Affichage des dates de publication connues jusqu’au {date}. Dates ultérieures : {after} ; dates manquantes ou non vérifiées : {unknown}. Les nombres par source peuvent être non filtrés.'],
+      ru: ['Ни одна из полученных записей о патентах не соответствует выбранной предельной дате.', 'Показаны известные даты публикации не позднее {date}. Более поздние: {after}; отсутствующие или непроверенные: {unknown}. Числа по источникам могут быть без фильтра.'],
+      hi: ['लौटे पेटेंट मेटाडेटा में कोई रिकॉर्ड चुनी गई अंतिम तारीख से मेल नहीं खाता।', '{date} तक की ज्ञात प्रकाशन तारीखें दिखाई जाती हैं। बाद की तारीखें: {after}; अनुपलब्ध या असत्यापित तारीखें: {unknown}। स्रोत की गिनती बिना फ़िल्टर हो सकती है।'],
+      'zh-hans': ['返回的专利元数据均不符合所选截止日期。', '仅显示已知发布日期不晚于 {date} 的记录。晚于截止日期：{after}；日期缺失或未经核实：{unknown}。来源计数可能未经筛选。']
+    };
+    paintPatentState = function (rows, state, cutoffSummary) {
       var lang = document.documentElement.lang;
       var searched = !!(rows && rows.length);
       var say = EP_STATE[lang] || EP_STATE.en;
+      var cutoffCopy = EP_CUTOFF[lang] || EP_CUTOFF.en;
       /* An empty answer is not the same as no answer. When the register was read and held
          nothing, the line says when it was read, so a reader is not left with a spinner's
          worth of doubt; when the scan is still running, it says that instead. */
@@ -861,12 +872,13 @@ var innovatorDisclosureConsent = (function () {
         }
       }
       epLead.textContent = state === 'skipped' ? (lang === 'ar' ? 'لم يُبحث عن البراءات لأنك طلبت رقم DOI لورقة محددة.' : 'Patent search skipped for this exact paper DOI.') : (searched ? (EP_SEARCHED[lang] || EP_SEARCHED.en)
+        : state === 'cutoff-empty' ? cutoffCopy[0]
         : state === 'empty' ? say.empty
         : state === 'failed' ? say.failed
-        : (EP_LEAD[lang] || EP_LEAD.en)) + checked;
+        : (EP_LEAD[lang] || EP_LEAD.en)) + checked + (cutoffSummary ? ' ' + fmt(cutoffCopy[1], cutoffSummary) : '');
       /* The paragraph explains why nothing is searched. Over a list of searched records, or
          over a register that was asked, it would be false, so it steps aside. */
-      epIntro.hidden = searched || state === 'empty' || state === 'failed' || state === 'skipped';
+      epIntro.hidden = searched || state === 'empty' || state === 'cutoff-empty' || state === 'failed' || state === 'skipped';
     };
     srcEl.before(epPanel);
     /* The query the person typed travels in the URL they click. Their own browser
@@ -1303,26 +1315,40 @@ var innovatorDisclosureConsent = (function () {
      wait for the slowest of the two. So the papers land first, then this asks, and a register
      that was cold gets one more try a couple of seconds later, which is usually enough to land
      on the warm copy. */
-  function loadPatents(topic, generation) {
+  function loadPatents(topic, generation, cutoff) {
     var attempt = 0;
+    function validDay(value) {
+      if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+      var d = new Date(value + 'T00:00:00Z');
+      return Number.isFinite(d.getTime()) && d.toISOString().slice(0,10) === value;
+    }
     if (generation !== patentGeneration) return Promise.resolve(false);
     var control = window.AbortController ? new AbortController() : null;
     patentCtrl = control;
     function go() {
       if (generation !== patentGeneration || (control && control.signal.aborted)) return Promise.resolve(false);
       attempt++;
-      return fetch('/api/patent?q=' + encodeURIComponent(topic), { headers: { accept: 'application/json' }, signal: control ? control.signal : undefined })
+      return fetch('/api/patent?q=' + encodeURIComponent(topic) + (cutoff ? '&until=' + encodeURIComponent(cutoff) : ''), { headers: { accept: 'application/json' }, signal: control ? control.signal : undefined })
         .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j || {} }; }); })
         .then(function (res) {
           if (generation !== patentGeneration || (control && control.signal.aborted)) return false;
-          var rows = (res.body.patents || []).filter(function (x) { return x && x.publicationNumber && x.title; });
+          var returnedRows = (res.body.patents || []).filter(function (x) { return x && x.publicationNumber && x.title; });
+          var cutoffSummary = cutoff ? { date: cutoff, after: 0, unknown: 0 } : undefined;
+          // Topic sources may return unfiltered metadata; never present an undated
+          // or post-cutoff record as matching the selected publication date.
+          var rows = cutoffSummary ? returnedRows.filter(function (x) {
+            var date = x.dates && x.dates.publication;
+            if (!validDay(date) || x.dateStatus === 'conflicting' || x.dateStatus === 'unverified' || x.dateStatus === 'unknown') { cutoffSummary.unknown++; return false; }
+            if (date > cutoff) { cutoffSummary.after++; return false; }
+            return true;
+          }) : returnedRows;
           patentSources = Array.isArray(res.body.sourceStatus) ? res.body.sourceStatus : [];
           patentSearchedOn = String(res.body.searchedOn || '');
           patentIndexAt = String(res.body.indexFetchedAt || '');
           patentPending = !!res.body.indexPending;
           if (rows.length) {
             patents = rows;
-            if (paintPatentState) paintPatentState(patents, 'ok');
+            if (paintPatentState) paintPatentState(patents, 'ok', cutoffSummary);
             paintPatentSources();
             renderSources();
             return true;
@@ -1336,7 +1362,7 @@ var innovatorDisclosureConsent = (function () {
           }
           /* Nothing came back. Which of the two reasons it was decides the sentence: the
              register answered and found nothing, or it never answered. */
-          if (paintPatentState) paintPatentState([], res.ok ? 'empty' : 'failed');
+          if (paintPatentState) paintPatentState([], res.ok ? (cutoffSummary && returnedRows.length ? 'cutoff-empty' : 'empty') : 'failed', cutoffSummary);
           return false;
         })
         .catch(function () { return false; });
@@ -1466,7 +1492,7 @@ var innovatorDisclosureConsent = (function () {
         say(statusEl, statusMsg, (!usableCount || !okCount) ? 'warn' : (failed.length ? 'warn' : 'ok'));
         }
         /* Patents after the papers, never before them. */
-        if (nextPage === 1 && p.q && !data.doi) loadPatents(p.q, patentTicket);
+        if (nextPage === 1 && p.q && !data.doi) loadPatents(p.q, patentTicket, p.cut);
         if (nextPage === 1) {
           log.unshift({ at: stamp(), q: p.q, mode: p.mode, from: p.from, cut: p.cut, type: p.type, n: papers.length });
           log = log.slice(0, 15); writeArr(LSTORE, log); paintLog();
@@ -1660,7 +1686,7 @@ var innovatorDisclosureConsent = (function () {
   function search(keepSelection) {
     var p = readParams();
     if (!p.q) { say(statusEl, L('need', 'Type a topic, a sentence, a DOI or a link.'), 'error'); q.focus(); return; }
-    if (p.from && p.cut && p.from > p.cut) { say(statusEl, L('dateorder', 'The start date is after the end date.'), 'error'); return; }
+    if (p.from && p.cut && p.from > p.cut) { resetPatentSearch(); say(statusEl, L('dateorder', 'The start date is after the end date.'), 'error'); return; }
     if (exEl) exEl.hidden = true;
     var plan = interpret(p.q);
     explain(plan);

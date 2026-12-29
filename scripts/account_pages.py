@@ -303,7 +303,7 @@ def account_body(lang, key, name, path):
     return f"""
 <div class="wrap acc-page" id="acc-config" data-config="{conf}">
   <p class="eyebrow">{name} · {c['eyebrow']}</p>
-  <h1>{c['h1'].format(site=name)}</h1>
+  <h1 id="acc-title">{c['h1'].format(site=name)}</h1>
   <p class="acc-purpose" data-when="out">{purpose}</p>
   <div class="acc-wrap">
     <section class="acc-card" id="acc-reset-card" hidden aria-label="{c['reset_h']}">
@@ -316,7 +316,7 @@ def account_body(lang, key, name, path):
       <p class="acc-alert" id="acc-reset-error" role="alert" hidden></p>
     </section>
     <section class="acc-card" id="acc-signin-card" aria-label="{c['in_h']}">
-      <div class="acc-tabs" role="tablist" hidden>
+      <div class="acc-tabs" role="tablist" aria-labelledby="acc-title" hidden>
         <button type="button" role="tab" id="acc-tab-in" aria-selected="true" aria-controls="acc-in" data-tab="in">{c['in_h']}</button>
         <button type="button" role="tab" id="acc-tab-up" aria-selected="false" aria-controls="acc-up" data-tab="up" hidden>{c['up_h']}</button>
       </div>

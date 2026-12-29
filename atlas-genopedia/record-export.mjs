@@ -191,7 +191,7 @@ export function buildRecord(profile, options = {}) {
   if (facts.length) lines.push(`Length: ${facts.length} aa`);
   if (facts.massDa) lines.push(`Mass: ${facts.massDa} Da`);
   if (sequence) {
-    lines.push(`Sequence: ${sequence.length} residues, in the FASTA file beside this one`);
+    lines.push(`Sequence: ${sequence.length} residues, available as a separate FASTA export from GenoPedia`);
     if (record.sequenceMatch) lines.push(`Sequence match: ${record.sequenceMatch.state} - ${record.sequenceMatch.note}`);
   }
   lines.push('Sources:');
