@@ -807,15 +807,18 @@ function rxClick(e){
 function rxPick(file){
  if(!file)return;
  var known=rx&&rx.knownMm!=null?rx.knownMm:null;
- var url=URL.createObjectURL(file);
  var img=new Image();
  img.onload=function(){
   rx={img:img,points:[],knownMm:known,scale:null,cal:null,reading:null,bad:false,k:1};
   rxDraw();rxSay();
-  URL.revokeObjectURL(url);
  };
- img.onerror=function(){rx={img:null,points:[],knownMm:known,bad:true};rxSay();URL.revokeObjectURL(url)};
- img.src=url;
+ img.onerror=function(){rx={img:null,points:[],knownMm:known,bad:true};rxSay()};
+ // The page's policy allows data: images and not blob:, so the file is read as a data URL.
+ // Reading it here keeps the film on the device exactly as a blob URL did: nothing is uploaded.
+ var fr=new FileReader();
+ fr.onload=function(){img.src=String(fr.result)};
+ fr.onerror=function(){rx={img:null,points:[],knownMm:known,bad:true};rxSay()};
+ fr.readAsDataURL(file);
 }
 function rxBind($){
  var f=$('rx-file');if(f)f.onchange=function(){var file=this.files&&this.files[0];this.value='';rxPick(file)};
