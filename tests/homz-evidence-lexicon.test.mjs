@@ -64,3 +64,26 @@ test('the questions path only offers codes the case has not answered', () => {
   assert.ok(!asked.some((row) => row.code === 'E_91'));
   assert.ok(asked.every((row) => typeof row.question === 'string' && row.question.length > 10));
 });
+
+test('a scale zero is scored, and it is one of the six the dataset records', () => {
+  const out = matchEvidence('itching 0');
+  assert.deepEqual(out.codes, ['E_136_@_0']);
+  assert.deepEqual(out.scoredDenials.map((row) => row.code), ['E_136_@_0']);
+});
+
+test('a number on a named scale reaches the token, including x out of 10', () => {
+  assert.ok(matchEvidence('pain 7/10').codes.includes('E_56_@_7'));
+  assert.ok(matchEvidence('pain is 4 out of 10').codes.includes('E_56_@_4'));
+});
+
+test('no chest pain denies a code the dataset cannot score, and is not read as intensity zero', () => {
+  const out = matchEvidence('no chest pain');
+  assert.deepEqual(out.codes, []);
+  assert.deepEqual(out.denied.map((row) => row.code), ['E_53']);
+});
+
+test('a severity word with no anchor stays unmatched', () => {
+  const out = matchEvidence('severe itching');
+  assert.deepEqual(out.codes, []);
+  assert.ok(out.unmatched.includes('severe'));
+});

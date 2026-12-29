@@ -51,8 +51,9 @@ const TEXT = {
     codes: 'codes',
     yourWords: 'Evidence from your words',
     nothingMatched: 'Your words named no symptom this model has a code for.',
-    deniedLine: 'You denied',
-    deniedNote: 'the counts carry presence only, so a denial is shown and not scored',
+    scoredZero: 'Scored denials (the six scale zeros this dataset records as answers)',
+    deniedLine: 'Shown, not scored',
+    deniedNote: 'this dataset records no denial for this code, so it is shown and not scored',
     unmatchedLine: 'Words this lexicon does not know',
     nextQuestions: 'Worth answering next',
     steep: 'These cases carry fewer evidences than a full record, which leaves the posterior steep; the bounds say so rather than printing certainty.',
@@ -77,8 +78,9 @@ const TEXT = {
     codes: 'رمزاً',
     yourWords: 'أدلة من كلماتك',
     nothingMatched: 'لم تسمِّ كلماتك عرضاً له رمز في هذا النموذج.',
-    deniedLine: 'نفيت',
-    deniedNote: 'الأعداد تسجّل الحضور فقط، فالنفي يُعرض ولا يُحتسب',
+    scoredZero: 'نفي محتسب (أصفار المقاييس الستة التي تسجّلها هذه البيانات كإجابة)',
+    deniedLine: 'يُعرض ولا يُحتسب',
+    deniedNote: 'هذه البيانات لا تسجّل نفياً لهذا الرمز، فيُعرض ولا يُحتسب',
     unmatchedLine: 'كلمات لا يعرفها هذا المعجم',
     nextQuestions: 'يستحق الإجابة تالياً',
     steep: 'هذه الأمثلة تحمل أدلة أقل من سجل كامل، فيصبح التوزيع حاداً؛ والحدود المكتوبة تقول ذلك بدل ادّعاء اليقين.',
@@ -182,6 +184,12 @@ function rankCase() {
     typedLine.textContent = `${t.yourWords}: ${named.join(', ')}.`;
   }
 
+  const scoredLine = document.createElement('p');
+  scoredLine.className = 'dx-meta';
+  scoredLine.textContent = matched.scoredDenials.length
+    ? `${t.scoredZero}: ${matched.scoredDenials.map((row) => `${row.code} (${row.phrase})`).join(', ')}.`
+    : '';
+
   const deniedLine = document.createElement('p');
   deniedLine.className = 'dx-meta';
   deniedLine.textContent = matched.denied.length
@@ -232,7 +240,7 @@ function rankCase() {
   steep.className = 'dx-meta';
   steep.textContent = reported < 12 ? t.steep : '';
 
-  resultBox.replaceChildren(list, recorded, typedLine, deniedLine, unmatchedLine, bandLine, questionsBlock, accuracy, steep);
+  resultBox.replaceChildren(list, recorded, typedLine, scoredLine, deniedLine, unmatchedLine, bandLine, questionsBlock, accuracy, steep);
 }
 
 caseSelect.addEventListener('change', showCase);

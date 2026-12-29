@@ -100,3 +100,22 @@ Two limits worth carrying:
 - **The questions are the release's English.** The page asks the top three unanswered codes back,
   ranked by how far their stored weight spreads across the leading conditions, and prints each with
   its code. Arabic question copy is not written yet, so an Arabic reader sees the English question.
+
+## Denial: the six codes the dataset scores, and the 217 it cannot
+
+DDXPlus records a denial only for six codes - pain intensity `E_56`, precision of location `E_58`,
+speed of onset `E_59`, rash swelling `E_132`, rash pain `E_134`, itching `E_136`. A token
+`<code>_@_0` means the question was asked and answered none; a code that never appears means it was
+never asked. The measured split is 332,847 zero tokens across 207,788 patients, 20.26 percent.
+
+The page now scores those six zeros: "itching 0" emits `E_136_@_0`, which is already in the
+artefact's 527 tokens, so this is an emitter and not a new fetch. Scoring them was measured before it
+was adopted: on the 28,076 held-out rows carrying an explicit zero, top-1 is 0.9898 scored against
+0.9907 ignored - 25 rows the wrong way, which is noise.
+
+For the other 217 codes there is no denial in the data at all. Chest pain exists only as `E_14` and
+`E_105`, both boolean and non-deniable, so "no chest pain" is the exact sentence this dataset cannot
+score. The page prints such a denial and says it was not scored. It does not apply a hand-set denial
+penalty, and it does not infer absence from the presence counts: doing that was tested and predicts
+1.00 absence for whole condition families where the measured rate is 0.00. A hand-set penalty is a
+policy option nobody has chosen, not behaviour of this page.
