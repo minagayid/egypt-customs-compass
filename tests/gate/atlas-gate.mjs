@@ -22,6 +22,7 @@
  */
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
+import { fingerprint } from './fingerprint.mjs';
 import fs from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
@@ -139,7 +140,10 @@ async function startFixtureServer(dir) {
   const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml' };
   const server = http.createServer(async (req, res) => {
     const rel = decodeURIComponent((req.url || '/').split('?')[0]);
-    const file = path.join(root, rel === '/' ? 'index.html' : rel.replace(/^\/+/, ''));
+    // A path that ends in a slash is a directory: serve its index.html, the way a static
+    // host does, so a fixture can stand in for a route the gate treats specially.
+    const clean = rel.replace(/^\/+/, '');
+    const file = path.join(root, rel.endsWith('/') ? path.join(clean, 'index.html') : clean);
     if (!file.startsWith(root)) { res.writeHead(403); res.end('no'); return; }
     try {
       const body = await fs.readFile(file);
@@ -149,6 +153,25 @@ async function startFixtureServer(dir) {
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   return { server, origin: `http://127.0.0.1:${server.address().port}` };
+}
+
+// Every page in the fixture directory, so one page can carry one defect and a failure
+// names which page proved which assertion. A directory's index.html is that directory's
+// route, which is how a fixture stands in for a route the gate treats specially.
+async function fixtureRoutes(dir) {
+  const root = path.resolve(dir);
+  const out = [];
+  async function walk(d) {
+    for (const e of (await fs.readdir(d, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
+      const full = path.join(d, e.name);
+      if (e.isDirectory()) { await walk(full); continue; }
+      if (!e.name.endsWith('.html')) continue;
+      const rel = path.relative(root, full).split(path.sep).join('/');
+      out.push({ route: rel === 'index.html' ? '/' : '/' + rel.replace(/\/index\.html$/, '/'), optional: false });
+    }
+  }
+  await walk(root);
+  return out.sort((a, b) => a.route.localeCompare(b.route));
 }
 
 async function discoverRoutes() {
@@ -448,9 +471,6 @@ async function auditRoute(browser, route, optional = false) {
 }
 
 // ---------- run ----------
-function fingerprint(f) {
-  return [f.assertion, f.route, f.rule || f.selector || '', f.width || '', (f.message || '').replace(/\d+/g, '#').slice(0, 140)].join('|');
-}
 
 async function main() {
   let fixtureServer = null;
@@ -458,8 +478,16 @@ async function main() {
   if (ARGS.fixture) {
     const f = await startFixtureServer(ARGS.fixture);
     fixtureServer = f.server;
-    ORIGIN = f.origin; CANON = f.origin;
-    routes = [{ route: '/broken.html', optional: false }];
+    ORIGIN = f.origin;
+    // A fixture page cannot know which port the self test will serve on, so its
+    // canonical and hreflang are written against a fixed origin and the gate is told
+    // what that is. Without this the only canonical a fixture could satisfy is a
+    // relative one, and the host, query and path assertions could not be provoked.
+    CANON = (ARGS.canonicalOrigin || f.origin).replace(/\/+$/, '');
+    routes = await fixtureRoutes(ARGS.fixture);
+    // The same filters a real walk takes, so one fixture can be run on its own.
+    if (ARGS.only) routes = routes.filter((r) => r.route.includes(ARGS.only));
+    if (ARGS.locales) routes = routes.filter((r) => ARGS.locales.includes(localeOf(r.route)));
   } else {
     routes = await discoverRoutes();
     REDIRECTS = await loadRedirects();
@@ -578,6 +606,7 @@ async function main() {
 
   const out = {
     site: ORIGIN,
+    partial,
     ran_at: new Date().toISOString(),
     routes: routes.length,
     widths: ARGS.widths,
