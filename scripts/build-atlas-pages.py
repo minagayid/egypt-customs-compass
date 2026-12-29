@@ -875,11 +875,11 @@ PROJECTS = [
         'Australia: Australian Border Force Working Tariff, Schedule 3, retrieved 17 December 2026, 7,654 codes carrying 9,992 published rates across 96 chapters (chapter 77 is reserved and has no page). Published by the Australian Border Force, Department of Home Affairs, and reused under Creative Commons Attribution 3.0 Australia per the Department of Home Affairs copyright notice, attributed as "Australian Government Department of Home Affairs". Logos, the Commonwealth Coat of Arms and third-party material are excluded. Preferential rates appear only where the schedule prints them, with their own origin scope.',
         'European Union: Combined Nomenclature 2026, conventional duty, Commission Implementing Regulation (EU) 2025/1926 (OJ L 2025/1926, 31 October 2025), in force 1 January 2026, 9,439 published rates across 97 chapters, from the European Commission, Directorate-General for Taxation and Customs Union. Reused under the Commission reuse policy (Decision 2011/833/EU), standard licence CC BY 4.0, with acknowledgement. National VAT and excise are not part of the schedule and are not shown.'])]),
      ar=dict(name='بوصلة الجمارك', cat='التعريفة المصرية', short='اكتب كود، الزق لينك منتج، أو اوصف السلعة، واقرا سعر استيرادها المنشور.',
-     eyebrow='التجارة والجمارك', h1='بوصلة الجمارك', lede='اكتب بند سلعي، الزق لينك منتج، أو اوصف السلعة بكلامك: الصفحة بتقرا اللي انت بتحطه، وبتعرض السعر المنشور مع الناشر وتاريخ القراءة، وبتحدد القيمة الجمركية من الفاتورة والشحن والتأمين. ضيف بنود الشحنة في ورقة عمل واحدة ونزّلها CSV. الرسوم والإجمالي بيتحسبوا لمصر بس؛ مفيش دفع.',
+     eyebrow='التجارة والجمارك', h1='بوصلة الجمارك', lede='أدخل رمز البند السلعي، أو الصق رابط المنتج، أو صِف السلعة بكلماتك: الصفحة بتقرا اللي انت بتحطه، وبتعرض السعر المنشور مع الناشر وتاريخ القراءة، وبتحدد القيمة الجمركية من الفاتورة والشحن والتأمين. ضيف بنود الشحنة في ورقة عمل واحدة ونزّلها CSV. الرسوم والإجمالي بيتحسبوا لمصر بس؛ مفيش دفع.',
      tags=['بيانات رسمية', 'أسعار منشورة'], t=dict(comp_title='اللي الحدود بتاخده', demo_title='ورقة عمل التعريفة', src='customs.gov.eg',
-        code_label='البند السلعي', code_ph='اختار بند متحقَّق منه', code_hint='البنود اللي اتقرا سعرها من التعريفة المنشورة بس.',
-        ask_label='بتستورد إيه؟',
-        ask_ph='كود، أو لينك، أو وصف المنتج بكلامك — مثلاً: سماعات بلوتوث، 40 دولار، من الصين',
+        code_label='البند السلعي', code_ph='اختر بندًا متحقَّقًا منه', code_hint='البنود اللي اتقرا سعرها من التعريفة المنشورة بس.',
+        ask_label='ما السلعة التي تريد استيرادها؟',
+        ask_ph='رمز البند، أو رابط المنتج، أو وصفه بكلماتك — مثلاً: سماعات بلوتوث، 40 دولار، من الصين',
         ask_go='اقراها',
         ask_photo='ارفع صورة',
         ask_photo_hint='الصورة مش هتوضح اللي البضاعة مصنوعة منه.',
@@ -1837,8 +1837,8 @@ I18N['customs']['ar'].update(dict(
     ask_photo_off="قراية الصور مش متاحة دلوقتي. جرّب توصف المنتج بالكلام."))
 I18N['customs']['ar'].update(dict(comp_needs_cc='بيتوقف على سعة الموتور (cc)'))
 I18N['customs']['ar'].update(dict(
-    ask_label='بتستورد إيه؟',
-    ask_ph='كود، أو لينك، أو وصف المنتج بكلامك — مثلاً: سماعات بلوتوث، 40 دولار، من الصين',
+    ask_label='ما السلعة التي تريد استيرادها؟',
+    ask_ph='رمز البند، أو رابط المنتج، أو وصفه بكلماتك — مثلاً: سماعات بلوتوث، 40 دولار، من الصين',
     ask_go='اقراها',
     ask_photo='ارفع صورة',
     ask_photo_hint='الصورة مش هتوضح اللي البضاعة مصنوعة منه.',

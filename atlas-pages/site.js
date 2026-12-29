@@ -269,20 +269,34 @@
     .catch(function () { /* signed out, offline, or no desk: the page stays as it is */ });
 })();
 
-/* Escape closes an open, visible navigation disclosure and returns focus to its summary.
-   details/summary supplies the open state, Enter and Space, focus, and the expanded state in the
-   accessibility tree on its own, so nothing here touches those. Chrome does not close a details
-   element on Escape: measured with JavaScript disabled, the panel stayed open after Escape. One
-   listener, and it acts only when the disclosure is open, on screen, and holds the focus. */
+/* Close the visible project menu on Escape or when the visitor leaves it.
+   Native details/summary still handles its own toggle, keyboard activation and expanded state. */
 (function () {
+  function openNav() {
+    var open = document.querySelector('.nav-disclosure[open]');
+    return open && open.getClientRects().length ? open : null;
+  }
+  function closeNav(open, refocus, preserveScroll) {
+    open.removeAttribute('open');
+    if (refocus) {
+      var s = open.querySelector('summary');
+      if (s && preserveScroll) { try { s.focus({ preventScroll: true }); } catch (e) { s.focus(); } }
+      else if (s) s.focus();
+    }
+  }
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape' || e.defaultPrevented) return;
-    var open = document.querySelector('.nav-disclosure[open]');
-    if (!open || !open.getClientRects().length) return;   /* hidden: not this control's business */
-    if (!open.contains(document.activeElement)) return;   /* focus elsewhere: leave it alone */
-    open.removeAttribute('open');
-    var s = open.querySelector('summary');
-    if (s) s.focus();
+    var open = openNav();
+    if (!open || !open.contains(document.activeElement)) return;
+    closeNav(open, true);
     e.preventDefault();
+  });
+  document.addEventListener('focusin', function (e) {
+    var open = openNav();
+    if (open && !open.contains(e.target)) closeNav(open, false);
+  });
+  document.addEventListener('click', function (e) {
+    var open = openNav();
+    if (open && !open.contains(e.target)) closeNav(open, open.contains(document.activeElement), true);
   });
 })();
