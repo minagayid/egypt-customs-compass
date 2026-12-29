@@ -1247,7 +1247,7 @@ var innovatorDisclosureConsent = (function () {
     if (got.from && fromEl) fromEl.value = got.from;
     if (got.cut && cutEl) cutEl.value = got.cut;
     if (got.type && typeEl) typeEl.value = got.type;
-    if (got.sort && sortEl) sortEl.value = got.sort;
+    if (got.sort && sortEl) sortEl.value = ['rel', 'new', 'old', 'cited'].indexOf(got.sort) >= 0 ? got.sort : 'rel';
     if (got.rows && rowsEl) rowsEl.value = got.rows;
     return got;
   }

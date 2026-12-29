@@ -101,7 +101,8 @@
     var fields = document.querySelectorAll('input, textarea, select');
     for (var i = 0; i < fields.length; i++) {
       var f = fields[i];
-      if ((f.type === 'file' || f.type === 'checkbox' || f.type === 'radio') && f.checked) return true;
+      if (f.type === 'file' && f.files && f.files.length > 0) return true;
+      if ((f.type === 'checkbox' || f.type === 'radio') && f.checked) return true;
       if (f.type !== 'file' && f.type !== 'checkbox' && f.type !== 'radio' && f.value) return true;
     }
     return false;
