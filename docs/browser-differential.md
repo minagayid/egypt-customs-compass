@@ -148,6 +148,21 @@ places and colours; an Arabic location outside that list is reported unmatched, 
 numeric form, so their 22 tokens are not reachable from a sentence. They are asked back in the
 questions path instead.
 
+## The public surface is fixed-case-only, by design
+
+The model-lab page has no free-text box. Section 3 ranks a fictional case's own evidence set; a
+visitor cannot type symptoms into a public page. The typed path exists in
+`atlas-homz/homzdoctor/model-lab/differential-lab.mjs` behind `TYPED_NOTES`, which is that element's
+presence, and the element is absent from the markup in all eight locales.
+
+The reason is containment, not an unfinished feature: a notes field on a public page invites a real
+person's symptoms, and HomzDoctor cannot accept those until isolation, a reviewing doctor and the
+legal review exist. The typed path was built and measured on a page that carries the field, and it
+still runs there; the built page does not carry it.
+
+The accuracy figures above and the limits below were measured through the same code path the page
+runs - `parseModel`, `rank`, `topK` over the artefact - so they hold for the fixed-case surface too.
+
 ## The four limits that remain
 
 1. **Arabic wording covers 35 curated codes and 95 value tokens, not the 208.** An Arabic symptom

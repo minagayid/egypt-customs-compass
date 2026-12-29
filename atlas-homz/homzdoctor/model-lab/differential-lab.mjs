@@ -24,7 +24,6 @@ const MODEL_URL = new URL('./differential.json', import.meta.url);
    codes only - the recorded condition is kept to say afterwards where the model put it, never as
    input. */
 const CASES = [
-  { id: 'none', sex: 'F', decade: 4, codes: [], gold: null },
   { id: 'a', sex: 'F', decade: 2, codes: ['E_38', 'E_52', 'E_65', 'E_84', 'E_176', 'E_204_@_V_10'], gold: 'Myasthenia gravis' },
   { id: 'b', sex: 'F', decade: 4, codes: ['E_66', 'E_168', 'E_172', 'E_180', 'E_204_@_V_10', 'E_205'], gold: 'Acute dystonic reactions' },
   { id: 'c', sex: 'M', decade: 8, codes: ['E_20', 'E_45', 'E_47', 'E_66', 'E_77', 'E_118', 'E_201', 'E_204_@_V_10'], gold: 'Bronchiectasis' },
@@ -45,6 +44,7 @@ const TEXT = {
     absent: 'not in the top five',
     band: 'Red-flag band this page would show',
     none: 'no notes typed, so no screening ran',
+    noFreeText: 'the fixed cases carry no free text, so no red-flag screening runs on this page',
     unreadable: 'the notes could not be read by the pattern list, so no band is claimed',
     contract: 'The ranking contributes no band of its own, so the band above is the floor.',
     accuracy: 'Measured in this same code path: top-1 0.9714 over 134,529 held-out rows, top-3 0.9997.',
@@ -72,6 +72,7 @@ const TEXT = {
     absent: 'ليست ضمن الخمس الأولى',
     band: 'درجة الخطورة التي ستعرضها الصفحة',
     none: 'لا ملاحظات مكتوبة، فلا فحص',
+    noFreeText: 'الحالات الثابتة لا تحمل نصاً حراً، فلا يجري فحص درجات الخطورة على هذه الصفحة',
     unreadable: 'لم تُقرأ الملاحظات، فلا درجة',
     contract: 'الترتيب لا يضيف درجة خاصة به، فالدرجة أعلاه هي الحد الأدنى.',
     accuracy: 'مقيس بنفس هذا المسار: 0.9714 في المرتبة الأولى على 134,529 صفاً، و0.9997 في الثلاث الأولى.',
@@ -92,7 +93,11 @@ const t = TEXT[lang];
 
 const caseSelect = document.getElementById('dx-case');
 const evidenceBox = document.getElementById('dx-evidence');
-const notesBox = document.getElementById('dx-notes');
+/* The typed path is off wherever this element is absent, which is every built page: a notes field on a
+   public surface invites a real person's symptoms, and HomzDoctor cannot accept those until isolation,
+   a reviewing doctor and the legal review exist. The code below still runs on a page that has the
+   field, which is how it was measured and how the fixed cases are tested. */
+const TYPED_NOTES = document.getElementById('dx-notes');
 const runButton = document.getElementById('dx-run');
 const statusLine = document.getElementById('dx-status');
 const resultBox = document.getElementById('dx-result');
@@ -136,7 +141,7 @@ function ageBand(decade) {
 
 function rankCase() {
   const entry = current();
-  const notes = notesBox.value.trim();
+  const notes = TYPED_NOTES ? TYPED_NOTES.value.trim() : '';
   const matched = notes ? matchEvidence(notes) : { present: [], denied: [], characters: [], values: [], scoredDenials: [], codes: [], unmatched: [] };
   const typed = matched.codes;
   const codes = [entry.sex === 'M' ? 'SEX_M' : 'SEX_F', `AGEB_${entry.decade}`, ...entry.codes, ...typed];
@@ -225,7 +230,7 @@ function rankCase() {
   const bandLine = document.createElement('p');
   bandLine.className = 'dx-meta';
   if (!notes) {
-    bandLine.textContent = `${t.band}: ${t.none}.`;
+    bandLine.textContent = `${t.band}: ${TYPED_NOTES ? t.none : t.noFreeText}.`;
   } else {
     const result = screen(notes, { age: ageBand(entry.decade) });
     const floor = result.screened ? result.level : null;
