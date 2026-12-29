@@ -8,7 +8,12 @@ function runTests(source) {
     if(start<0||end<0) throw Error(name);
     return text.slice(start,end);
   }
-  var helpers=[grab(source,"parseAmount","num"),grab(source,"num","tariffUrl"),
+  // The parser reads the page's own number format, so the table and the shape test it uses
+  // come out of the same source rather than being restated here.
+  var numberFormat=/var NUMBER_FORMAT = (\{[\s\S]*?\n  \});/.exec(source);
+  if(!numberFormat) throw Error("NUMBER_FORMAT");
+  var helpers=["var LANG='en';","var NUMBER_FORMAT = "+numberFormat[1]+";",
+    grab(source,"amountShape","parseAmount"),grab(source,"parseAmount","num"),grab(source,"num","tariffUrl"),
     grab(source,"badAmountMessage","clearCandidateNote").split("\n  var candidateNoteGen")[0]].join("\n");
   var localState=source.includes("  var valueInputWarning = '';") ? "var valueInputWarning='';\n" : "";
   var fn=localState+grab(source,"paintValue","paintMissing");
