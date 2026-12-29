@@ -3812,6 +3812,7 @@
     if (code === 'invalid_code') return L('ask_invalid_code', 'That tariff code is not valid. Check its digits and try again.');
     if (code === 'chapter_missing') return L('ask_chapter_unavailable', 'The chapter for that code could not be loaded. No rate was substituted.');
     if (code === 'code_not_found') return L('not_found', 'That code is not in the loaded chapter. No rate is substituted for it.');
+    if (code === 'reader_unavailable') return L('ask_reader_unavailable', 'The product reader did not load, so this sentence was not read. Try again.');
     if (code === 'image_not_read') {
       var cause = String((err && err.cause) || '');
       if (cause === 'invalid_image') return L('ask_photo_bad', 'That file is not an image this page can read. Use a JPEG, PNG or WebP photograph of 2 MiB or less, or describe the product in words.');
@@ -4064,15 +4065,17 @@
      instead of a tariff line. The page does the same work with the same modules and has no such
      budget. If anything about it fails - no module support, a shard that will not load, a market
      with no shards built - it falls back to the route, which still answers. */
-  var localEngine = null, localEngineMarket = '', localEngineDead = {};
+  var localEngine = null, localEngineMarket = '';
+  /* A failed load is retried on the next question. It used to be remembered for the rest of
+     the session, so one bad moment turned every later sentence into a different answer from a
+     different source. */
   function loadLocalEngine(market) {
-    if (localEngineDead[market]) return Promise.resolve(null);
     if (localEngine && localEngineMarket === market) return Promise.resolve(localEngine);
     return import('/lib/customs/browser-engine.mjs').then(function (mod) {
       return mod.createBrowserEngine({ origin: '', market: market }).then(function (engine) {
         localEngine = engine; localEngineMarket = market; return engine;
       });
-    }).catch(function () { localEngineDead[market] = true; return null; });
+    }).catch(function () { localEngine = null; localEngineMarket = ''; return null; });
   }
   function askViaRoute(payload) {
     return fetch('/api/customs/estimate', {
@@ -4092,11 +4095,14 @@
   }
   function askEstimate(payload) {
     if (!askIsDescription(payload)) return askViaRoute(payload);
+    /* A description is answered here or not at all. The route cannot classify text - it answers
+       no_match for every sentence - so falling through to it turned "the reader did not load"
+       into "that could not be read as a product", a different claim about the same words. */
     var mode = String(payload.jurisdiction || 'EG').toUpperCase();
     return loadLocalEngine(mode).then(function (engine) {
-      if (!engine) throw new Error('Local engine unavailable');
-      return engine.estimate(payload);
-    }).catch(function () { return askViaRoute(payload); });
+      if (!engine) return { ok: false, error: { code: 'reader_unavailable' } };
+      return engine.estimate(payload).catch(function () { return { ok: false, error: { code: 'reader_unavailable' } }; });
+    });
   }
   function askPost(payload, seq, stamp, startedMarket) {
     if (chosenTreatment) payload = Object.assign({}, payload, { treatment: chosenTreatment });

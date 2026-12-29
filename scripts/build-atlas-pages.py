@@ -3076,6 +3076,19 @@ _CS_SAVE_PARTIAL = {
 for _lang, _copy in _CS_SAVE_PARTIAL.items():
     _CS[_lang]['t'].update(dict(save_partial=_copy))
     I18N['customs'][_lang].update(dict(save_partial=_copy))
+_CS_READER_UNAVAILABLE = {
+ 'en': 'The product reader did not load, so this sentence was not read. Try again.',
+ 'ar': 'قارئ المنتجات مش اتحمّل، فالجملة دي ماتقريتش. جرّب تاني.',
+ 'de': 'Die Produktlesung wurde nicht geladen, daher wurde dieser Satz nicht gelesen. Versuchen Sie es erneut.',
+ 'es': 'El lector de productos no se cargó, así que esta frase no se leyó. Inténtalo de nuevo.',
+ 'fr': 'Le lecteur de produits n’a pas été chargé : cette phrase n’a donc pas été lue. Réessayez.',
+ 'ru': 'Модуль распознавания товаров не загрузился, поэтому эта фраза не была прочитана. Повторите попытку.',
+ 'hi': 'उत्पाद पढ़ने वाला हिस्सा लोड नहीं हुआ, इसलिए यह वाक्य पढ़ा नहीं गया। फिर से कोशिश करें।',
+ 'zh-hans': '商品识别模块未能加载，因此这句话没有被读取。请重试。',
+}
+for _lang, _copy in _CS_READER_UNAVAILABLE.items():
+    _CS[_lang]['t'].update(dict(ask_reader_unavailable=_copy))
+    I18N['customs'][_lang].update(dict(ask_reader_unavailable=_copy))
 for _p in (_CS['en'], _CS['ar']):
     _p['notes'] = [(_latin_digits(h), [_latin_digits(i) for i in items]) for h, items in _p['notes']]
     for _k, _v in list(_p['t'].items()):
