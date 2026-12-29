@@ -845,11 +845,50 @@ function rxBind($){
  if(rx&&rx.img)rxDraw();
 }
 
+var STUDIO_FOOTER_COPY={"en":["Research preview below","Research design preview","If the preview is unavailable, the file check and case summary above still work."],"ar":["معاينة البحث بالأسفل","معاينة التصميم البحثية","لو المعاينة غير متاحة، ففحص الملف وملخص الحالة فوق يفضلوا شغالين."],"es":["Vista previa de investigación abajo","Vista previa del diseño de investigación","Si la vista previa no está disponible, la comprobación del archivo y el resumen del caso de arriba siguen funcionando."],"de":["Forschungsvorschau unten","Vorschau des Forschungsentwurfs","Ist die Vorschau nicht verfügbar, funktionieren die Dateiprüfung und die Fallzusammenfassung oben weiterhin."],"fr":["Aperçu de recherche ci-dessous","Aperçu de conception pour la recherche","Si l’aperçu est indisponible, la vérification du fichier et le résumé du cas ci-dessus restent utilisables."],"ru":["Исследовательский предпросмотр ниже","Предпросмотр исследовательской модели","Если предпросмотр недоступен, проверка файла и сводка случая выше по-прежнему работают."],"hi":["नीचे शोध पूर्वावलोकन","शोध डिज़ाइन पूर्वावलोकन","पूर्वावलोकन उपलब्ध न हो तो ऊपर की फ़ाइल जाँच और केस सारांश फिर भी काम करते हैं।"],"zh-hans":["下方研究预览","研究设计预览","如果预览不可用，上方的文件检查和案例摘要仍可使用。"]};
+// This small sibling exists even if the preview script never loads. It is
+// outside #app, so neither a case redraw nor a late preview changes form layout.
+var STUDIO_CHECKED_COPY={"en":["Preview checked STL","Use this button if the file was chosen before the preview was ready. Only a file that passed the local file check can be selected here."],"ar":["معاينة ملف STL المفحوص","استخدم الزر لو اخترت الملف قبل جاهزية المعاينة. الزر بيقبل بس الملف اللي عدى فحص الملف المحلي."],"es":["Previsualizar STL comprobado","Usa este botón si elegiste el archivo antes de que la vista previa estuviera lista. Aquí solo se puede seleccionar un archivo que haya superado la comprobación local."],"de":["Geprüfte STL ansehen","Nutze diese Schaltfläche, wenn die Datei vor der fertigen Vorschau gewählt wurde. Hier kann nur eine Datei ausgewählt werden, die die lokale Dateiprüfung bestanden hat."],"fr":["Prévisualiser le STL vérifié","Utilisez ce bouton si le fichier a été choisi avant que l’aperçu ne soit prêt. Seul un fichier ayant passé la vérification locale peut être sélectionné ici."],"ru":["Просмотр проверенного STL","Используйте эту кнопку, если файл выбран до готовности просмотра. Здесь можно выбрать только файл, прошедший локальную проверку."],"hi":["जाँची गई STL का पूर्वावलोकन","यदि पूर्वावलोकन तैयार होने से पहले फ़ाइल चुनी गई थी, तो इस बटन का उपयोग करें। यहाँ केवल स्थानीय फ़ाइल जाँच पास करने वाली फ़ाइल चुनी जा सकती है।"],"zh-hans":["预览已检查的 STL","如果在预览就绪之前选择了文件，请使用此按钮。此处只能选择通过本地文件检查的文件。"]};
+// A late mount must never replay an old file. A deliberate click may preview
+// only the currently selected file whose own local structural check succeeded.
+function checkedStudioFile(host){
+ if(!host||typeof host.querySelector!=='function'||!host.querySelector('.cs-wrap')||typeof host._csLoadFile!=='function')return null;
+ if(st.pending||!st.file||st.file.ok!==true||!st.fileBlob||st.file.sourceFile!==st.fileBlob)return null;
+ return st.fileBlob;
+}
+function updateCheckedStudioButton(){
+ var host=document.getElementById('denta-anatomy');
+ if(!host||typeof host.querySelector!=='function')return;
+ var btn=host.querySelector('#denta-studio-checked');
+ if(btn)btn.disabled=!checkedStudioFile(host);
+}
+function previewCheckedStudioFile(){
+ var host=document.getElementById('denta-anatomy'),file=checkedStudioFile(host);
+ if(!file){updateCheckedStudioButton();return}
+ host._csLoadFile(file);
+}
+function ensureStudioFooter(){
+ var app=document.getElementById('app');if(!app||!app.parentNode)return;
+ var tx=STUDIO_FOOTER_COPY[st.lang]||STUDIO_FOOTER_COPY.en;
+ var host=document.getElementById('denta-anatomy');
+ if(!host){host=document.createElement('section');host.id='denta-anatomy';host.className='d-main denta-studio-host';host.tabIndex=-1;app.parentNode.insertBefore(host,app.nextSibling)}
+ var heading=host.querySelector('#denta-studio-heading');
+ if(!heading){heading=document.createElement('h2');heading.id='denta-studio-heading';host.insertBefore(heading,host.firstChild)}
+ var note=host.querySelector('#denta-studio-fallback');
+ if(!note){note=document.createElement('p');note.id='denta-studio-fallback';note.className='d-meta';host.insertBefore(note,heading.nextSibling)}
+ heading.textContent=tx[1];note.textContent=tx[2];host.setAttribute('aria-labelledby',heading.id);
+ var checked=STUDIO_CHECKED_COPY[st.lang]||STUDIO_CHECKED_COPY.en;
+ var btn=host.querySelector('#denta-studio-checked');
+ if(!btn){btn=document.createElement('button');btn.id='denta-studio-checked';btn.type='button';btn.className='d-btn sec';btn.onclick=previewCheckedStudioFile;btn.setAttribute('aria-describedby','denta-studio-checked-note');host.insertBefore(btn,note.nextSibling);host.addEventListener('atlas-denta-preview-state',updateCheckedStudioButton)}
+ var hint=host.querySelector('#denta-studio-checked-note');
+ if(!hint){hint=document.createElement('p');hint.id='denta-studio-checked-note';hint.className='d-meta';host.insertBefore(hint,btn.nextSibling)}
+ btn.textContent=checked[0];hint.textContent=checked[1];updateCheckedStudioButton();
+}
 function render(){saveCase();var d=document.documentElement;d.lang=st.lang==='zh-hans'?'zh-Hans':st.lang;d.dir=st.lang==='ar'?'rtl':'ltr';document.title=T('title')+' · Atlas Workbench';
  // The site header owns the language menu now, so the in-page select is optional.
  var sel=document.getElementById('lang');if(sel){sel.innerHTML=LANGS.map(function(l){return'<option value="'+l+'"'+(l===st.lang?' selected':'')+'>'+S[l].name+'</option>'}).join('');var ll=document.getElementById('lang-l');if(ll)ll.textContent=T('lang')}
  var h='<h1>'+T('title')+'</h1><p class="d-sub">'+T('sub')+'</p><p class="d-note">'+T('det')+'</p>';
- h+='<section class="d-preflight" aria-labelledby="stl-heading"><h2 id="stl-heading">'+T('stl')+'</h2><div class="d-row"><label class="filepick"><input type="file" id="stl" accept=".stl" aria-labelledby="stl-heading"><span class="filepick-btn">'+esc(T('stl_pick'))+'</span></label><button id="stl-remove" type="button" class="d-btn sec"'+(!st.file&&!st.pending?' disabled':'')+'>'+esc(REMOVE_SCAN[st.lang]||REMOVE_SCAN.en)+'</button></div><p class="d-meta">'+T('stl_local')+'</p><p class="d-meta">'+T('stl_limit')+'</p><div id="fileinfo" aria-live="polite">'+fileInfo()+'</div></section>';
+ h+='<section class="d-preflight" aria-labelledby="stl-heading"><h2 id="stl-heading">'+T('stl')+'</h2><div class="d-row"><label class="filepick"><input type="file" id="stl" accept=".stl" aria-labelledby="stl-heading"><span class="filepick-btn">'+esc(T('stl_pick'))+'</span></label><button id="stl-remove" type="button" class="d-btn sec"'+(!st.file&&!st.pending?' disabled':'')+'>'+esc(REMOVE_SCAN[st.lang]||REMOVE_SCAN.en)+'</button></div><p class="d-meta">'+T('stl_local')+'</p><p class="d-meta">'+T('stl_limit')+'</p><div id="fileinfo" aria-live="polite">'+fileInfo()+'</div><p class="d-meta"><a id="denta-studio-link" href="#denta-anatomy">'+esc((STUDIO_FOOTER_COPY[st.lang]||STUDIO_FOOTER_COPY.en)[0])+'</a></p></section>';
  h+=rxSection();
  h+='<h2>'+T('conv')+'</h2><div class="d-row"><label>'+T('system')+'<select id="sys">'+['fdi','universal','palmer'].map(function(s){return'<option value="'+s+'"'+(s===st.sys?' selected':'')+'>'+T(s)+'</option>'}).join('')+'</select></label><label>'+T('input')+'<input type="text" id="q" value="'+esc(st.q)+'" placeholder="'+esc(T('ph'))+'" autocomplete="off" inputmode="text" dir="ltr" maxlength="5"></label></div><div id="conv">'+conv()+'</div>';
  h+='<h2>'+T('chart')+'</h2><p class="d-meta">'+T('chart_hint')+'</p><div class="d-row" role="group" aria-label="'+esc(T('dentition'))+'"><button type="button" class="d-btn sec d-dent" id="tp0" data-d="0" aria-pressed="'+(!st.perm)+'">'+T('primary')+'</button><button type="button" class="d-btn sec d-dent" id="tp1" data-d="1" aria-pressed="'+st.perm+'">'+T('permanent')+'</button></div>';
@@ -863,7 +902,7 @@ function render(){saveCase();var d=document.documentElement;d.lang=st.lang==='zh
  h+=practiceSection();
  h+=loSection();
  h+='<h2>'+T('labs')+'</h2>'+(st.labsDown?'<div class="d-note">'+T('labs_private')+'</div>':('<div class="d-warn">'+T('labs_warn')+'</div><div class="d-row"><label>'+T('search')+'<input type="search" id="ls" value="'+esc(st.search)+'"></label><label>&nbsp;<select id="lf"><option value="all"'+(st.filter==='all'?' selected':'')+'>'+T('f_all')+'</option><option value="stl"'+(st.filter==='stl'?' selected':'')+'>'+T('f_stl')+'</option></select></label></div><div id="labs">'+labsView()+'</div>'))+'<p class="d-foot">'+T(st.labsDown?'foot_private':'foot')+'</p>';
- document.getElementById('app').innerHTML=h;bind();archMore()}
+ document.getElementById('app').innerHTML=h;ensureStudioFooter();bind();archMore()}
 // A refusal has to name the real reason. A file that is a perfectly good STL and
 // simply too big used to be told "this does not look like an STL file", which
 // misdiagnoses the one case a lab hits most often.
@@ -976,7 +1015,7 @@ function partial(){
 // without being loaded into memory.
 function refreshFile(){
  var el=document.getElementById('fileinfo'),remove=document.getElementById('stl-remove');
- if(el)el.innerHTML=fileInfo();if(remove)remove.disabled=!st.file&&!st.pending;partial();
+ if(el)el.innerHTML=fileInfo();if(remove)remove.disabled=!st.file&&!st.pending;partial();updateCheckedStudioButton();
  // The checks panel is about the case, and the scan is part of the case: attaching,
  // removing or failing to read one has to recompute it, not leave the last verdict.
  if(loOn())loRefresh();
@@ -1038,6 +1077,11 @@ function bind(){var $=function(i){return document.getElementById(i)};
   if(would){st.ask={perm:v,count:would};render();return}
   st.perm=v;st.dropped=0;render()};
  $('role').onchange=function(){st.role=this.value;partial()};$('ind').onchange=function(){st.ind=this.value;partial()};
+ $('denta-studio-link').onclick=function(event){
+  if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+  var studio=$('denta-anatomy');if(!studio)return;
+  event.preventDefault();studio.focus();studio.scrollIntoView({block:'start'});
+ };
  $('stl').onchange=function(){if(this.files[0])pickPracticeStl(this.files[0]);else removeStl(true)};
  $('stl-remove').onclick=function(){removeStl(true);if(st.practiceExpected)practiceSay(8);$('stl').focus()};
  $('cl').onclick=function(){clearCaseFilePreview();practiceOp++;practiceStatus='';st.practiceExpected=null;st.practiceImported=false;st.gen++;st.pending=false;st.sel=[];st.file=null;st.fileBlob=null;st.role='clinic';st.ind='crown';
