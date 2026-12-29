@@ -149,3 +149,10 @@ html[dir=rtl] .d-quad{text-align:right}
 .rx-box{height:340px;display:flex;align-items:center;justify-content:center;margin:.6rem 0}
 .rx-box[hidden]{display:none}
 .rx-box #rx-canvas{display:block;max-width:100%;max-height:100%;width:auto;height:auto}
+
+/* The anatomy block is a slot of fixed height from first paint. crown-studio.js creates
+   the section while the page is still being parsed, so this rule is in force before
+   anything is painted; the block lays itself out inside the slot and scrolls within it if
+   it needs to. That way a late mount, a delayed stylesheet or a failed fetch changes
+   nothing about the page's height: the slot is the same before and after. */
+#denta-anatomy{box-sizing:border-box;height:clamp(420px,72vh,560px);overflow:auto;overscroll-behavior:contain}
