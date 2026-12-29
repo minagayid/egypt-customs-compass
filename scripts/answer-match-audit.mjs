@@ -23,6 +23,15 @@
 // What it cannot do: it cannot tell you whether two different strings mean the same thing clinically.
 // That needs a person with the rubric, and the honest report is two numbers - agreement and
 // clinically-equivalent - not one.
+//
+// Storing the rows is part of the measurement, not an afterthought. On 29 December 2026 a score of
+// 34.66% answer_match@60 on 453 held-out rows could not be audited or re-derived because the rows and
+// the predictions no longer existed anywhere reachable - the Notion files with those names hold a
+// ten-row rubric benchmark, and Drive, Kaggle and the local trees hold nothing matching. The number was
+// therefore withdrawn rather than quoted, and the record is docs/eval-34-66-no-recoverable-source.md.
+// So the required shape is two files joined on the id: cases with their gold answers, scores with their
+// predictions, stored together. Run on a single file this script warns, because a score file without
+// its cases is the thing that was lost.
 import { readFileSync } from 'node:fs';
 
 const PREFIX = 60;
@@ -180,6 +189,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     }));
   } else {
     rows = readFileSync(files[0], 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line));
+    console.error('warning: one file given. A score file without its cases cannot be audited later - store cases and scores together and join them on the id (docs/eval-34-66-no-recoverable-source.md).');
   }
   const result = audit(rows);
   if (missing.length) result.rows_in_cases_missing_from_scores = { count: missing.length, first: missing.slice(0, 10) };
