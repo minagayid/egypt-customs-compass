@@ -1,0 +1,199 @@
+'use strict';
+/* The differential, ranked in the visitor's own tab.
+ *
+ * The artefact beside this file is the trained model's counts, and the ranking below is the same
+ * arithmetic scripts/measure-in-page.mjs scored on 134,529 held-out rows - top-1 0.9714, top-3
+ * 0.9997 - so the number printed on this page and the number in the report come from one code path.
+ *
+ * What this page does not do: turn typed sentences into evidence. The dataset's evidence vocabulary
+ * is 527 opaque codes (E_45, E_204_@_V_10) and the repository has no map from words to codes, so the
+ * ranking is driven by a fictional case's own evidence set. Typed notes still go through the red-flag
+ * screen, which does read English and Arabic, and that screen owns the band the page would show.
+ * A ranking never lowers that band: the model makes no urgency claim, so its band is routine and
+ * combineWithFloor can only raise it.
+ */
+import { parseModel, rank, combineWithFloor } from '../../../lib/homz/browser-model.mjs';
+import { screen } from '../redflags.mjs';
+
+/* Relative to this module, not to the document: a locale page sits one directory deeper and would
+   otherwise ask its own folder for the artefact, which only the base page carries. */
+const MODEL_URL = new URL('./differential.json', import.meta.url);
+
+/* Three fictional cases, each a row of the synthetic DDXPlus release. Sex, age decade and evidence
+   codes only - the recorded condition is kept to say afterwards where the model put it, never as
+   input. */
+const CASES = [
+  { id: 'a', sex: 'F', decade: 2, codes: ['E_38', 'E_52', 'E_65', 'E_84', 'E_176', 'E_204_@_V_10'], gold: 'Myasthenia gravis' },
+  { id: 'b', sex: 'F', decade: 4, codes: ['E_66', 'E_168', 'E_172', 'E_180', 'E_204_@_V_10', 'E_205'], gold: 'Acute dystonic reactions' },
+  { id: 'c', sex: 'M', decade: 8, codes: ['E_20', 'E_45', 'E_47', 'E_66', 'E_77', 'E_118', 'E_201', 'E_204_@_V_10'], gold: 'Bronchiectasis' },
+];
+
+const TEXT = {
+  en: {
+    loading: 'Loading the model…',
+    ready: 'Model ready.',
+    failed: 'The model did not load, so nothing is ranked.',
+    caseLabel: 'Fictional case',
+    evidence: 'Evidence codes in this case',
+    notes: 'Symptom notes to screen (optional, English or Arabic)',
+    run: 'Rank conditions',
+    top: 'Ranked conditions',
+    recorded: 'The case’s recorded condition',
+    at: 'ranked',
+    absent: 'not in the top five',
+    band: 'Red-flag band this page would show',
+    none: 'no notes typed, so no screening ran',
+    unreadable: 'the notes could not be read by the pattern list, so no band is claimed',
+    contract: 'The ranking contributes no band of its own, so the band above is the floor.',
+    accuracy: 'Measured in this same code path: top-1 0.9714 over 134,529 held-out rows, top-3 0.9997.',
+    codes: 'codes',
+    steep: 'These cases carry fewer evidences than a full record, which leaves the posterior steep; the bounds say so rather than printing certainty.',
+  },
+  ar: {
+    loading: 'جارٍ تحميل النموذج…',
+    ready: 'النموذج جاهز.',
+    failed: 'لم يتم تحميل النموذج، فلا ترتيب.',
+    caseLabel: 'حالة وهمية',
+    evidence: 'رموز الأدلة في هذه الحالة',
+    notes: 'ملاحظات الأعراض للفحص (اختياري، عربي أو إنجليزي)',
+    run: 'رتّب الحالات المحتملة',
+    top: 'الحالات المحتملة',
+    recorded: 'الحالة المسجّلة لهذا المثال',
+    at: 'في المرتبة',
+    absent: 'ليست ضمن الخمس الأولى',
+    band: 'درجة الخطورة التي ستعرضها الصفحة',
+    none: 'لا ملاحظات مكتوبة، فلا فحص',
+    unreadable: 'لم تُقرأ الملاحظات، فلا درجة',
+    contract: 'الترتيب لا يضيف درجة خاصة به، فالدرجة أعلاه هي الحد الأدنى.',
+    accuracy: 'مقيس بنفس هذا المسار: 0.9714 في المرتبة الأولى على 134,529 صفاً، و0.9997 في الثلاث الأولى.',
+    codes: 'رمزاً',
+    steep: 'هذه الأمثلة تحمل أدلة أقل من سجل كامل، فيصبح التوزيع حاداً؛ والحدود المكتوبة تقول ذلك بدل ادّعاء اليقين.',
+  },
+};
+
+const lang = (document.documentElement.lang || 'en').toLowerCase().startsWith('ar') ? 'ar' : 'en';
+const t = TEXT[lang];
+
+const caseSelect = document.getElementById('dx-case');
+const evidenceBox = document.getElementById('dx-evidence');
+const notesBox = document.getElementById('dx-notes');
+const runButton = document.getElementById('dx-run');
+const statusLine = document.getElementById('dx-status');
+const resultBox = document.getElementById('dx-result');
+
+let model = null;
+
+function caseLabel(entry) {
+  return `${t.caseLabel} ${entry.id.toUpperCase()} · ${entry.sex}, ${entry.decade}0s`;
+}
+
+function populate() {
+  for (const entry of CASES) {
+    const option = document.createElement('option');
+    option.value = entry.id;
+    option.textContent = caseLabel(entry);
+    caseSelect.append(option);
+  }
+  caseSelect.value = CASES[0].id;
+  showCase();
+}
+
+function current() {
+  return CASES.find((entry) => entry.id === caseSelect.value) || CASES[0];
+}
+
+function showCase() {
+  const entry = current();
+  evidenceBox.textContent = `${entry.codes.length} ${t.codes}: ${entry.codes.join(' ')}`;
+  resultBox.replaceChildren();
+}
+
+/* The screen reads age bands, not decades. A decade below 1 is an infant, 1 is a child, 7 and above
+   is the 65+ band the rules use; everything else is adult. */
+function ageBand(decade) {
+  if (decade <= 0) return '0-1';
+  if (decade === 1) return '2-11';
+  if (decade >= 7) return '65+';
+  return '18-64';
+}
+
+function rankCase() {
+  const entry = current();
+  const codes = [entry.sex === 'M' ? 'SEX_M' : 'SEX_F', `AGEB_${entry.decade}`, ...entry.codes];
+  const { ranked, reported } = rank(model, codes, { top: 5 });
+
+  /* Six evidences leave the posterior steep enough that one decimal prints 100.0% beside 0.0%, which
+     reads as certainty the model does not have. Above 99.9 the row says so as a bound, below 0.1 the
+     same, and the bar is clamped to the same bound so no row looks like a full bar it did not earn. */
+  const show = (p) => {
+    if (p >= 0.999) return '>99.9';
+    if (p < 0.001) return '<0.1';
+    return (p * 100).toFixed(1);
+  };
+
+  const list = document.createElement('ol');
+  list.className = 'dx-list';
+  for (const row of ranked) {
+    const item = document.createElement('li');
+    const pct = show(row.p);
+    const width = Math.max(0, Math.min(100, row.p * 100));
+    item.innerHTML = `<span class="dx-bar" style="width:${width}%"></span><span class="dx-p">${pct}%</span> <span class="dx-name"></span>`;
+    item.querySelector('.dx-name').textContent = row.label;
+    list.append(item);
+  }
+
+  const recorded = document.createElement('p');
+  recorded.className = 'dx-meta';
+  const place = ranked.findIndex((row) => row.id === entry.gold);
+  recorded.textContent = place >= 0
+    ? `${t.recorded}: ${entry.gold} — ${t.at} ${place + 1}.`
+    : `${t.recorded}: ${entry.gold} — ${t.absent}.`;
+
+  const bandLine = document.createElement('p');
+  bandLine.className = 'dx-meta';
+  const notes = notesBox.value.trim();
+  if (!notes) {
+    bandLine.textContent = `${t.band}: ${t.none}.`;
+  } else {
+    const result = screen(notes, { age: ageBand(entry.decade) });
+    const floor = result.screened ? result.level : null;
+    if (floor) {
+      bandLine.textContent = `${t.band}: ${combineWithFloor('routine', floor)} (${result.matches.length} rule matches). ${t.contract}`;
+    } else {
+      bandLine.textContent = `${t.band}: ${t.unreadable}.`;
+    }
+  }
+
+  const accuracy = document.createElement('p');
+  accuracy.className = 'dx-meta';
+  accuracy.textContent = `${t.accuracy} ${reported} ${t.codes}.`;
+
+  const steep = document.createElement('p');
+  steep.className = 'dx-meta';
+  steep.textContent = reported < 12 ? t.steep : '';
+
+  resultBox.replaceChildren(list, recorded, bandLine, accuracy, steep);
+}
+
+caseSelect.addEventListener('change', showCase);
+runButton.addEventListener('click', () => {
+  if (!model) return;
+  rankCase();
+  statusLine.textContent = t.ready;
+});
+
+fetch(MODEL_URL)
+  .then((response) => {
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.json();
+  })
+  .then((raw) => {
+    model = parseModel(raw);
+    populate();
+    runButton.disabled = false;
+    statusLine.textContent = t.ready;
+  })
+  .catch(() => {
+    statusLine.textContent = t.failed;
+    runButton.disabled = true;
+  });
