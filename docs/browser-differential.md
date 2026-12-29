@@ -22,16 +22,26 @@ whole safety contract, and it is one function: `combineWithFloor(modelBand, floo
 evidence the artefact does not know is ignored rather than treated as absent, because a symptom we
 never modelled is not a symptom the person does not have.
 
-## Size at DDXPlus scale, measured
-49 conditions and 220 evidences through the exporter: **10,780 weights stored, 201,844 bytes
-(197.1 KiB) raw, 42.5 KiB gzipped, 18.7 bytes per weight.** Parsing that artefact takes 5.1 ms and
-ranking four evidences takes 0.3 ms in Node on this box, which is the same arithmetic a tab runs.
+## The real artefact, measured (29 Dec)
+From the training lane's own counts - n 1,025,602, 49 conditions, 527 evidences, 2,830 non-zero
+pairs of 25,823 dense - the exporter produces **60,921 bytes (59.5 KiB) raw, 19,332 bytes (18.9 KiB)
+gzipped, 21.5 bytes per stored pair**. It is committed at
+`atlas-homz/homzdoctor/model-lab/differential.json`.
 
-That figure is the *shape* at DDXPlus scale, generated from synthetic counts to size the artefact -
-it is not the trained model and its probabilities mean nothing. The trained artefact replaces it by
-running the same exporter on the real counts.
+**In-page accuracy, all 134,529 held-out rows:** top-1 **0.9714 (130,685)**, top-3 **0.9997
+(134,487)**, 3,737 ms, 0.028 ms per row - through `parseModel`, `rank` and `topK`, the same code the
+page runs. Reproduce with `node scripts/measure-in-page.mjs atlas-homz/homzdoctor/model-lab/differential.json
+<heldout.json.gz>`.
 
-## What the trained model has to hand over
+### The published formula and the scorer disagree, and the page follows the scorer
+The formula as first published divided each evidence term by `(prior_c + 0.5 * E)`. Implementing
+that literally gives top-1 **0.9850** and top-3 **1.0000** on the same rows - better than the number
+the training run reports, which is the tell that it is a different model. Without the division the
+score is top-1 0.9714 and top-3 0.9997, which is the training lane's figure to four decimals. The
+artefact therefore keeps the denominator for provenance and does not use it. A page that printed
+0.9850 would be quoting a model nobody trained.
+
+## The input the exporter actually reads (the training lane's shape)
 The exporter reads one JSON file:
 ```
 { "conditions": ["<id>", ...],            // DDXPlus condition ids, in rank order
