@@ -4,6 +4,7 @@
    it came from, when it was read, and the same caveats the page prints. Nothing
    here adds a fact the page does not already show. */
 
+import {exportSequence} from './search-export.mjs';
 import {proteinProperties} from './sequence.mjs';
 
 const UNIPROT = 'https://www.uniprot.org/uniprotkb';
@@ -48,12 +49,12 @@ function sequenceMatch(exported, served) {
 export function buildRecord(profile, options = {}) {
   if (!profile || typeof profile !== 'object') return null;
   const id = clean(profile.id);
-  if (!id) return null;
+  if (typeof profile.id !== 'string' || !/^(?:[OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9](?:[A-Z][A-Z0-9]{2}[0-9]){1,2})$/.test(id)) return null;
   const when = options.now instanceof Date ? options.now : new Date();
   const stamp = value => clean(value).replace(/\.\d+Z$/, 'Z');
   /* Two different moments: when the record was read from the source, and when this
      file left the page. Printing one as the other hides how old the copy is. */
-  const retrieved = stamp(options.retrieved) || stamp(profile.fetchedAt) || when.toISOString().replace(/\.\d+Z$/, 'Z');
+  const retrieved = stamp(options.retrieved) || stamp(profile.fetchedAt) || null;
   const exportedAt = when.toISOString().replace(/\.\d+Z$/, 'Z');
   /* A version that the source did not report is not the same fact as a version we
      could not read, and neither is a null. Say which one it is. */
@@ -61,7 +62,7 @@ export function buildRecord(profile, options = {}) {
     ? { value: null, state: 'not-reported-by-source' }
     : { value: clean(reported), state: 'reported' };
   const caveat = clean(options.caveat);
-  const sequence = clean(profile.sequence);
+  const sequence = exportSequence(profile)?.sequence ?? "";
 
   const pdb = profile.experimental && profile.experimental.status === 'ok' ? {
     entry: clean(profile.experimental.id),
@@ -95,7 +96,8 @@ export function buildRecord(profile, options = {}) {
   const curatedState = profile.curated?.status ?? 'unavailable';
   /* Properties computed from the sequence travel with the sequence, each with
      the method that produced it. */
-  const props = sequence ? proteinProperties(sequence) : null;
+  const computed = sequence ? proteinProperties(sequence) : null;
+  const props = Number.isFinite(computed?.pI) && Number.isFinite(computed?.gravy) ? computed : null;
   const variantsState = profile.variants?.status ?? 'unavailable';
   const variantList = Array.isArray(profile.variants?.shown) ? profile.variants.shown : [];
   const variantsBlock = variantsState === 'ok' ? {
@@ -164,6 +166,7 @@ export function buildRecord(profile, options = {}) {
     exportedAt,
     caveats: [
       caveat,
+      profile.sequence && !sequence ? 'Sequence omitted because the source record failed export validation.' : '',
       'Deposited structures can contain mutations, extra chains or missing residues; check the linked PDB entry before comparing with the canonical sequence.',
       'The two structure panels are drawn at independent scales and are not aligned.',
       'An annotation match says a record carries that annotation, not that the protein does that job for a patient.',
@@ -181,7 +184,7 @@ export function buildRecord(profile, options = {}) {
 
   const lines = [];
   lines.push(`GenoPedia record — ${facts.name || id}`);
-  lines.push(`Retrieved ${retrieved} from ${UNIPROT}/${id}/entry`);
+  lines.push(`Retrieved ${retrieved ?? 'at an unknown time'} from ${UNIPROT}/${id}/entry`);
   lines.push(`Exported ${exportedAt} by GenoPedia, format version ${record.formatVersion}`);
   lines.push('');
   lines.push(`Accession: ${id}`);
@@ -197,7 +200,7 @@ export function buildRecord(profile, options = {}) {
   lines.push('Sources:');
   for (const source of record.sources) {
     const version = source.version.state === 'reported' ? source.version.value : 'no version reported by the source';
-    lines.push(`- ${source.type}: ${source.name}, ${source.url ?? 'no address'} (${version}), read ${source.retrieved}`);
+    lines.push(`- ${source.type}: ${source.name}, ${source.url ?? 'no address'} (${version}), read ${source.retrieved ?? 'at an unknown time'}`);
   }
   const curated = curatedBlock(profile.curated);
   if (curated) {
@@ -220,11 +223,11 @@ export function buildRecord(profile, options = {}) {
     lines.push('Deposited structure: none drawn for this record.');
   }
   if (predicted) {
-    lines.push(`Predicted structure: ${predicted.entry}, mean pLDDT ${predicted.meanPLDDT} over ${predicted.residues} residues — predicted, not measured.`);
-    lines.push(`  ${predicted.url}`);
+    lines.push(`Predicted structure: ${predicted.entry}, mean pLDDT ${predicted.meanPLDDT ?? 'unknown'} over ${predicted.residues ?? 'unknown'} residues — predicted, not measured.`);
+    if (predicted.url) lines.push(`  ${predicted.url}`);
     lines.push(`  ${predicted.licence}`);
   } else {
-    lines.push('Predicted structure: AlphaFold did not answer when this record was read.');
+    lines.push('Predicted structure: unavailable in this record.');
   }
   if (Number.isFinite(entries)) lines.push(`Linked deposited entries: ${entries}`);
   if (rna) {
@@ -240,7 +243,7 @@ export function buildRecord(profile, options = {}) {
   }
   if (variantsBlock) {
     lines.push('');
-    lines.push(`Variants — UniProt, CC BY 4.0: ${variantsBlock.total} natural variants recorded; ${variantsBlock.shown} listed here.`);
+    lines.push(`Variants — UniProt, CC BY 4.0: ${variantsBlock.total ?? 'unknown number of'} natural variants recorded; ${variantsBlock.shown} listed here.`);
     for (const v of variantsBlock.list) {
       lines.push(`- ${v.change}${v.significance ? `: ${v.significance}` : ''}${v.identifiers.length ? ` [${v.identifiers.join(', ')}]` : ''}`);
     }
@@ -255,7 +258,7 @@ export function buildRecord(profile, options = {}) {
   const text = `${lines.join('\n')}\n`;
 
   const header = [`>${id}`, facts.name ? `name=${facts.name.replace(/\s+/g, '_')}` : '', facts.organism ? `organism=${facts.organism.replace(/\s+/g, '_')}` : '',
-    facts.length ? `length=${facts.length}` : '', `source=${UNIPROT}/${id}/entry`, `retrieved=${retrieved}`].filter(Boolean).join(' ');
+    facts.length ? `length=${facts.length}` : '', `source=${UNIPROT}/${id}/entry`, `retrieved=${retrieved ?? 'unknown'}`].filter(Boolean).join(' ');
   const wrapped = sequence ? sequence.match(/.{1,60}/g).join('\n') : '';
   const fasta = sequence ? `${header}\n; ${caveat || 'Sequence as recorded by UniProt; see the record for its caveats.'}\n${wrapped}\n` : '';
 

@@ -60,7 +60,7 @@ function lenient(raw) {
   const points = [], faces = [], vertexMap = [];
   const discarded = {vertices: 0, faces: 0};
   const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
-  for (const line of raw.split(/\r?\n/)) {
+  for (const line of raw.split(/\r\n?|\n/)) {
     const [kind, ...args] = line.split('#', 1)[0].trim().split(/\s+/);
     if (kind === 'v') {
       if (vertexMap.length >= LIMITS.vertices) throw Error('Mesh exceeds viewer limit');
@@ -74,7 +74,10 @@ function lenient(raw) {
       }
     } else if (kind === 'f') {
       const idx = args.map(tok => {
-        const head = tok.split('/')[0];
+        const parts = tok.split('/'), head = parts[0];
+        if (parts.length > 3 || !parts.at(-1) || parts.slice(1).some((v,i) =>
+            !(i === 0 && v === '' && parts.length === 3) &&
+            (!/^[+-]?\d+$/.test(v) || !Number.isSafeInteger(+v) || +v === 0))) return -1;
         if (!/^[+-]?\d+$/.test(head)) return -1;
         const n = Number(head);
         if (!Number.isSafeInteger(n) || n === 0) return -1;

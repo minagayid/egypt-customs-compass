@@ -336,7 +336,7 @@ var innovatorDisclosureConsent = (function () {
              year: p.year, iso: p.date, dateStatus: p.dateStatus || '', dateSources: p.dateSources || [],
              dateEvidence: p.dateEvidence || [], rangeStatus:p.rangeStatus || '', rangeFrom:p.rangeFrom || '', rangeTo:p.rangeTo || '', journal: p.journal,
              author: p.author, authors: p.authorCount, authorList: p.authorList || [],
-             type: p.type, register: p.source || '', cited: p.cited,
+             type: p.type, register: p.source || p.register || '', cited: p.cited,
              retracted: p.retracted === true, corrected: p.corrected === true,
              url: p.url || '', oa: p.oa || null, added: stamp().slice(0, 10) };
   }
@@ -909,12 +909,27 @@ var innovatorDisclosureConsent = (function () {
     /* end of the public-patents panel */
   }
 
+  function sameDossierEntry(a, b) {
+    var left = String(a.doi || '').trim().toLowerCase(), right = String(b.doi || '').trim().toLowerCase();
+    if (left && right) return left === right;
+    if (a.id && b.id) {
+      // Local identifiers can repeat across registers. Saved rows call this field register.
+      var ar = a.source || a.register || '', br = b.source || b.register || '';
+      return a.id === b.id && ar === br;
+    }
+    if (a.url && b.url) return a.url === b.url;
+    if (left || right || a.id || b.id || a.url || b.url) return false;
+    return a.title === b.title && a.author === b.author && a.year === b.year &&
+      (a.source || a.register || '') === (b.source || b.register || '') &&
+      (a.iso || a.date || '') === (b.iso || b.date || '');
+  }
+
   function renderResults() {
     listEl.innerHTML = '';
     var onlyReadable = !!(readEl && readEl.checked);
     papers.forEach(function (p) {
       if (onlyReadable && !usable(p)) return;
-      var has = p.doi && dossier.some(function (d) { return d.doi === p.doi; });
+      var has = dossier.some(function (d) { return sameDossierEntry(d, p); });
       var li = document.createElement('li');
       /* Each fact is its own span: the row's flex gap spaces them, so a narrow
          screen wraps between facts instead of running them together. */
@@ -995,7 +1010,7 @@ var innovatorDisclosureConsent = (function () {
       b.addEventListener('click', function () {
         /* another tab may have written since this one loaded: merge, do not overwrite */
         dossier = readArr(DSTORE);
-        if (!dossier.some(function (d) { return d.doi === p.doi; })) dossier.push(keep(p));
+        if (!dossier.some(function (d) { return sameDossierEntry(d, p); })) dossier.push(keep(p));
         writeArr(DSTORE, dossier);
         b.textContent = L('added', 'In dossier'); b.disabled = true; paintDossier();
       });
@@ -1151,8 +1166,8 @@ var innovatorDisclosureConsent = (function () {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'btn ghost small'; b.textContent = L('remove', 'Remove');
       b.addEventListener('click', function () {
-        dossier = readArr(DSTORE).filter(function (d) { return !(d.doi && d.doi === p.doi); });
-        writeArr(DSTORE, dossier); paintDossier();
+        dossier = readArr(DSTORE).filter(function (d) { return !sameDossierEntry(d, p); });
+        writeArr(DSTORE, dossier); paintDossier(); renderResults();
         say(dstatus, L('removed', 'Removed from the dossier.'), 'ok');
       });
       li.appendChild(b); dlist.appendChild(li);
@@ -1872,7 +1887,7 @@ var innovatorDisclosureConsent = (function () {
                  'range_status', 'range_from', 'range_to']];
     dossier.forEach(function (p) {
       var names = (p.authorList && p.authorList.length) ? p.authorList : (p.author ? [p.author] : []);
-      rows.push([p.title, names.join('; '), p.author || '', String(p.authors || names.length || 1),
+      rows.push([p.title, names.join('; '), p.author || '', String(p.authors ?? (names.length || '')),
                  p.journal || '', p.year || '', p.type || '', p.doi || '', String(p.cited || 0), p.added || '',
                  p.kind || p.type || '', p.published || p.iso || '', p.source || p.register || '', stateWords(p), '', '', '', '', p.url || doiUrl(p.doi),
                  p.id || '', (p.sources || []).join('; '), p.iso ? datePrecision(p.iso) : '',
@@ -1925,7 +1940,7 @@ var innovatorDisclosureConsent = (function () {
       if (p.url) out.push('UR  - ' + p.url);
       out.push('ER  - ');
     });
-    return out.join('\r\n') + '\r\n';
+    return out.map(function (line) { return line.replace(/[\r\n\u2028\u2029]+/g, ' '); }).join('\r\n') + '\r\n';
   }
   var risBtn = document.getElementById('iv-ris');
   if (risBtn) risBtn.addEventListener('click', function () {

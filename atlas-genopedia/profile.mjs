@@ -103,6 +103,7 @@ function searchFocusGuard() {
 /* A timeout, a network failure and an HTTP answer are three different things and
    the page says which one it got: "the source did not answer" must not be the
    sentence for a request that was never sent, nor for one that was refused. */
+let failedLookupId=null;
 async function request(args){
   let r;
   try{
@@ -117,7 +118,12 @@ async function request(args){
   if(payload&&typeof payload.status==='string')return payload;
   return {status:r.ok?'failed':'network'};
 }
+function validCandidates(rows) {
+  return Array.isArray(rows) && rows.every(row => row && typeof row.id==='string' && row.id.trim() &&
+    typeof row.name==='string' && Array.isArray(row.genes) && row.genes.every(g=>typeof g==='string'));
+}
 async function search(q,focus=true,force=false){
+  failedLookupId=null;
   const turn=++generation,propertyTurn=++propertyGeneration;
   Object.assign(seq,{text:'',records:null,recordIndex:0,fileMessage:'',fileInfo:null});
   property={phase:'idle',data:null,params:null};propMore='idle';filter.phase='idle';
@@ -150,6 +156,7 @@ async function search(q,focus=true,force=false){
     property={phase:prop?.status??'failed',data:prop,params:{property:name}};
     render();
   });
+  if(data.status==='ok'&&!validCandidates(data.candidates))data={status:'failed'};
   if(data.status==='ok'){
     result={...data,query:lookup.source,scope:submittedScope,usedCursors:[]};const candidates=data.candidates??[], upper=lookup.source.toUpperCase();
     const exact=candidates.filter(a=>a.reviewed&&(a.id===upper||a.genes.some(g=>g.toUpperCase()===upper)||a.name.toUpperCase()===upper));
@@ -169,7 +176,7 @@ async function showMore(){
   const moreButton=document.getElementById('more-results');
   let data;try{data=await request({q:source.query,scope:source.scope,cursor});}catch{data={status:'failed'};}
   if(turn!==generation||result!==source)return;
-  if(data.status==='ok'&&Array.isArray(data.candidates)){
+  if(data.status==='ok'&&validCandidates(data.candidates)){
     const merged=mergePage(result.candidates,data.candidates,cursor,data.nextCursor);
     const fresh=merged.added;
     const used=new Set([...(source.usedCursors??[]),cursor]);
@@ -178,6 +185,7 @@ async function showMore(){
   }else{morePhase=data.status==='limited'?'limited':'failed';render();}
 }
 async function select(id,focus=true){
+  failedLookupId=null;
   const turn=++generation; ++propertyGeneration; propMore='idle';
   if(property.phase==='loading'||filter.phase==='loading'){property={phase:'idle',data:null,params:null};filter.phase='idle';}
   phase='loading';profile=null;
@@ -194,7 +202,7 @@ async function select(id,focus=true){
     if(data.predicted?.status==='ok')noteSourceAnswered('alphafold');
     updateURL();
   }
-  else phase=data.status==='unavailable'?'failed':data.status;
+  else {failedLookupId=id;phase=data.status==='unavailable'?'failed':data.status;}
   render(focus&&profile&&keepFocus()?'protein-title':null);
 }
 /* The predicted model is drawn in WebGL when the device has it. The flat plot
@@ -472,6 +480,10 @@ function exportPanel(p){
       catch{status.textContent=val('manualCopy');}
     })
   ];
+  if(!entry.fasta){
+    for(const b of actions)if(b.id==='export-fasta'||b.id==='export-copy')b.disabled=true;
+    status.textContent=val(p.sequence?'sequenceInvalid':'sequenceOmitted');
+  }
   return el('section',{class:'export',id:'export-panel'},
     el('h3',{},val('exportTitle')),
     el('p',{class:'note'},val('exportIntro')),
@@ -984,8 +996,14 @@ function render(focus){
     force.onclick=()=>{void search(query,true,true);};
     append(status,[note(val(phase==='textLike'?'seqLooksLikeText':'seqRedirect'),'muted'),force]);
   }else if(!['idle','choose','profile'].includes(phase)){
-    const retry=['failed','limited'].includes(phase)?el('button',{type:'button'},val('retry')):null;
-    if(retry)retry.onclick=()=>{void search(query);};
+    const retry=['failed','limited','timeout','network'].includes(phase)?el('button',{type:'button'},val('retry')):null;
+    if(retry){
+      const target=failedLookupId, term=query, retryTurn=generation;
+      retry.onclick=()=>{
+        if(generation!==retryTurn)return;
+        if(target)void select(target);else void search(term);
+      };
+    }
     append(status,[note(val(phase),'muted'),retry]);
   }
 

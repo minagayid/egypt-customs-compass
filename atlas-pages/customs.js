@@ -226,8 +226,17 @@
   // Server answers are bound to their request, never to values typed afterwards.
   var quoteBindings = new WeakMap();
   function marketKey(j) { return SHEET_PREFIX + String(j || 'unknown'); }
+  // Never write a partial worksheet over data that this page could not read.
+  var sheetReadFailed = false;
   function readKey(key) {
-    try { var v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+    try {
+      var raw = localStorage.getItem(key);
+      var v = raw == null ? [] : JSON.parse(raw);
+      if (Array.isArray(v) && v.every(function (r) { return r && typeof r === 'object' && !Array.isArray(r); })) return v;
+    } catch (e) { /* Storage access is optional. Keep the in-memory copy. */ }
+    sheetReadFailed = true;
+    sheetSaved = false;
+    return [];
   }
   function readSheet() {
     var rows = [];
@@ -243,25 +252,39 @@
       r.legacy = true;
       rows.push(r);
     });
-    return rows;
+    return sheetReadFailed && sheet ? sheet : rows;
   }
   var sheet = readSheet();
   /* A refused write is a failure the page must report, so the save says whether
      it worked instead of swallowing the error. */
   function saveSheet() {
-    var byMarket = {};
+    if (sheetReadFailed) return false;
+    var byMarket = Object.create(null);
     sheet.forEach(function (r) {
       var j = r.jurisdiction || 'unknown';
       (byMarket[j] = byMarket[j] || []).push(r);
     });
+    var written = [];
     try {
-      MARKETS.forEach(function (j) { localStorage.setItem(marketKey(j), JSON.stringify(byMarket[j] || [])); });
-      /* The legacy rows now live under the unknown market, so the old key goes,
-         or a removed row would come back on the next load. */
-      localStorage.removeItem(SHEET_LEGACY);
+      MARKETS.forEach(function (j) {
+        var key = marketKey(j), old = localStorage.getItem(key);
+        var value = JSON.stringify(byMarket[j] || []);
+        if (old === value || (old == null && value === '[]')) return;
+        localStorage.setItem(key, value);
+        written.push({key:key, old:old, value:value});
+      });
+      if (localStorage.getItem(SHEET_LEGACY) != null) localStorage.removeItem(SHEET_LEGACY);
       sheetSaved = true;
       return true;
     } catch (e) {
+      // No multi-key transaction in localStorage. Roll back only our own writes.
+      written.reverse().forEach(function (w) {
+        try {
+          if (localStorage.getItem(w.key) !== w.value) return;
+          if (w.old == null) localStorage.removeItem(w.key);
+          else localStorage.setItem(w.key, w.old);
+        } catch (ignored) { /* Best effort. Always report failure below. */ }
+      });
       sheetSaved = false;
       return false;
     }
@@ -309,7 +332,7 @@
     el.textContent = isArabic(text) ? L('r_desc_store', 'Description (as published by the Egyptian Customs Authority, in Arabic)')
                                     : L('r_desc', 'Description');
   }
-  function money(n) { return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function money(n) { return n.toLocaleString(amountLocale() === 'ar' ? 'en-US' : amountLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   /* One parser for every number the page reads. Junk, a negative or an amount
      past a trillion is refused with a message instead of quietly becoming zero,
      Arabic-Indic digits and thousands separators are read the way the person
@@ -347,6 +370,14 @@
     'fr': { group: '\u202f', dec: ',', example: '1\u202f234,56' },
     'ar': { group: ',', dec: '.', example: '1,234.56' }
   };
+  // The page's older message selector is binary (Arabic or English).
+  // Numeric entry must follow the actual document locale instead.
+  function amountLocale() {
+    var tag = String(document.documentElement.lang || LANG).toLowerCase();
+    if (/^zh(?:-|$)/.test(tag)) return 'zh-hans';
+    var key = tag.split('-')[0];
+    return Object.prototype.hasOwnProperty.call(NUMBER_FORMAT, key) ? key : 'en';
+  }
   function amountShape(text, shape) {
     var group = shape.group, dec = shape.dec;
     /* A French thousands separator is a narrow no-break space, and readers paste a
@@ -376,7 +407,11 @@
     text = text.replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
                .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); })
                .replace(/\u066B/g, '.').replace(/\u066C/g, ',');
-    var own = NUMBER_FORMAT[LANG] || NUMBER_FORMAT.en;
+    var locale = amountLocale(), own = NUMBER_FORMAT[locale];
+    if (locale === 'hi') {
+      text = text.replace(/[\u0966-\u096F]/g, function (d) { return String(d.charCodeAt(0) - 0x0966); });
+      if (/^[0-9]{1,2}(?:,[0-9]{2})+,[0-9]{3}(?:\.[0-9]+)?$/.test(text)) text = text.replace(/,/g, '');
+    }
     var other = own.dec === '.' ? { group: '.', dec: ',' } : { group: ',', dec: '.' };
     var shaped = amountShape(text, own);
     if (shaped == null) {
@@ -579,7 +614,10 @@
       esc(L('fx_caveat', 'A reference rate. A declaration uses the rate the authority sets on the day you declare, so the declared value can differ.')) + '</span>');
     fxLine.innerHTML = rows.join('');
   }
+  var fxReadId = 0, fxDeadline = null;
   function fxLoad(base, then) {
+    var readId = ++fxReadId;
+    clearTimeout(fxDeadline);
     fx.base = base;
     /* A currency change is a new read: the one in flight is aborted, and an
        answer for another base or another market is refused on arrival. The card
@@ -591,18 +629,28 @@
       if (cardSrc && selected) bindCard(cardSrc.row, cardSrc.store); else syncActions();
       if (then) then(); return;
     }
-    fx.state = 'reading'; fx.rate = null; fxPaint(); paintValue(); syncActions();
+    fx.state = 'reading'; fx.rate = null; fx.as_of = ''; fx.source = null; fx.read_at = '';
+    fxPaint(); paintValue(); syncActions();
     var gen = marketGen;
     var asked = base;
     fxCtl = typeof AbortController === 'function' ? new AbortController() : null;
+    // Allow the three upstream attempts (4 s each) plus network overhead.
+    fxDeadline = setTimeout(function () {
+      if (readId !== fxReadId || gen !== marketGen || asked !== fx.base) return;
+      ++fxReadId;
+      if (fxCtl) { try { fxCtl.abort(); } catch (e) {} fxCtl = null; }
+      fx.state = 'error'; fxPaint(); paintValue(); syncActions(); if (then) then();
+    }, 15000);
     fetch('/api/customs/fx?base=' + encodeURIComponent(base) + '&quote=EGP', {
       credentials: 'omit',
       signal: fxCtl ? fxCtl.signal : undefined
     })
-      .then(function (r) { return r.json(); })
+      .then(function (r) { if (r.ok === false) throw new Error('FX unavailable'); return r.json(); })
       .then(function (j) {
-        if (gen !== marketGen || asked !== fx.base) return;
-        if (j && j.ok && Number(j.rate) > 0) {
+        if (readId !== fxReadId || gen !== marketGen || asked !== fx.base) return;
+        clearTimeout(fxDeadline);
+        if (j && j.ok && j.base === asked && j.quote === 'EGP' && fxReceipt(j) &&
+            j.as_of <= new Date().toISOString().slice(0, 10)) {
           fx.rate = Number(j.rate);
           fx.as_of = j.as_of || '';
           fx.source = j.source || null;
@@ -618,8 +666,8 @@
         if (then) then();
       })
       .catch(function (err) {
-        if (err && err.name === 'AbortError') return;
-        if (gen !== marketGen || asked !== fx.base) return;
+        if (readId !== fxReadId || gen !== marketGen || asked !== fx.base) return;
+        clearTimeout(fxDeadline);
         fx.state = 'error'; fxPaint(); paintValue(); syncActions(); if (then) then();
       });
   }
@@ -698,6 +746,8 @@
         typeof v.rate !== 'number' || !Number.isFinite(v.rate) || v.rate <= 0 ||
         typeof v.as_of !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v.as_of) ||
         typeof source !== 'string' || !source.trim() || typeof url !== 'string' || !/^https?:\/\//i.test(url)) return null;
+    var date = new Date(v.as_of + 'T00:00:00Z');
+    if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== v.as_of) return null;
     return {base:v.base, rate:v.rate, as_of:v.as_of, source:source, source_url:url};
   }
   function sameReceiptFx(a,b) {
@@ -916,7 +966,7 @@
       var referenceOnly = rateOnlyWorksheetRow(row);
       li.innerHTML = head + '<div class="sline"><span class="mono">' + esc(row.code) + '</span>' +
         '<span class="srate">' + esc(row.rateLabel != null ? row.rateLabel : row.rate + '%') + '</span>' +
-        '<input class="sval" type="text" inputmode="decimal" dir="ltr" value="' + (referenceOnly || row.needs_value ? '' : Number(row.cif || 0).toFixed(2)) +
+        '<input class="sval" type="text" inputmode="decimal" dir="ltr" value="' + (referenceOnly || row.needs_value ? '' : Number(row.cif || 0).toFixed(2).replace('.', NUMBER_FORMAT[amountLocale()].dec)) +
         '"' + (referenceOnly ? ' readonly' : '') + ' aria-label="' + esc(L('s_cif', 'Customs value')) + '"></div>' +
         '<div class="sdesc">' + esc(LANG === 'ar' ? row.ar : row.en) + '</div>' +
         (meta ? '<div class="sdesc mono" style="font-size:11.5px;opacity:.8">' + esc(meta) + '</div>' : '') +
@@ -988,7 +1038,7 @@
                  'published_rate_text', 'currency', 'customs_value', 'source', 'read_on', 'effective_from',
                  'charges', 'total_charges', 'landed_total', 'fx_as_of', 'fx_source', 'assumptions', 'excludes', 'citation']];
     sheet.forEach(function (row) {
-      var rate = Number(row.rate) > 0 ? String(row.rate) : String(row.rateLabel == null ? row.rate : row.rateLabel);
+      var rate = Number(row.rate) > 0 ? String(row.rate) : csvCell(row.rateLabel == null ? row.rate : row.rateLabel);
       var sh = row.shown || null;
       var referenceOnly = rateOnlyWorksheetRow(row);
       var partialAu = row.jurisdiction === 'AU' && sh && sh.total_kind === 'partial_standard_electronic_subtotal';
@@ -1373,6 +1423,7 @@
     try {
       MARKETS.forEach(function (j) { localStorage.removeItem(marketKey(j)); });
       localStorage.removeItem(SHEET_LEGACY);
+      sheetReadFailed = false;
       sheetSaved = true;
     } catch (e) { sheetSaved = false; }
     sheetRows();
@@ -2573,9 +2624,15 @@
            worksheet has to save under, or its rows vanish on reload. */
         (manifest.stores || []).forEach(function (store) {
           var j = String(store.jurisdiction || '').toUpperCase();
-          if (j && MARKETS.indexOf(j) === -1) MARKETS.push(j);
+          if (j && MARKETS.indexOf(j) === -1) {
+            MARKETS.push(j);
+            if (!sheetSaved) readKey(marketKey(j)).forEach(function (r) {
+              r.jurisdiction = r.jurisdiction || j;
+              sheet.push(r);
+            });
+          }
         });
-        sheet = readSheet();
+        if (sheetSaved) sheet = readSheet();
         sheetRows();
       })
       .catch(function () { manifest = { stores: [] }; })

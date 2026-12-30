@@ -388,42 +388,102 @@ function capLoops(pos, loops, reverse) {
 }
 
 /* ---------------- file readers ---------------- */
+function meshNumber(token) {
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(token)) throw Error('Invalid mesh number');
+  const n = Math.fround(Number(token));
+  if (!Number.isFinite(n)) throw Error('Invalid mesh coordinate');
+  return n;
+}
+function checkTriangle(p, a, b, c) {
+  const ux = p[b]-p[a], uy = p[b+1]-p[a+1], uz = p[b+2]-p[a+2];
+  const vx = p[c]-p[a], vy = p[c+1]-p[a+1], vz = p[c+2]-p[a+2];
+  if (!(Math.hypot(uy*vz-uz*vy, uz*vx-ux*vz, ux*vy-uy*vx) > 0)) throw Error('Invalid triangle');
+}
 function parseSTL(buf) {
-  if (buf && !(buf instanceof ArrayBuffer) && buf.buffer) buf = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+  if (ArrayBuffer.isView(buf)) buf = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
   const dv = new DataView(buf);
-  const n = dv.getUint32(80, true);
-  const looksBinary = 84 + n * 50 === buf.byteLength;
-  if (looksBinary) {
-    const pos = new Float32Array(n * 9);
-    const idx = new Uint32Array(n * 3);
-    let o = 84;
+  const n = buf.byteLength >= 84 ? dv.getUint32(80, true) : 0;
+  let pos;
+  if (84 + n * 50 === buf.byteLength) {
+    if (!n) throw Error('Empty STL');
+    pos = new Float32Array(n * 9);
     for (let i = 0; i < n; i++) {
-      o += 12;
-      for (let k = 0; k < 9; k++) { pos[i * 9 + k] = dv.getFloat32(o, true); o += 4; }
-      idx[i * 3] = i * 3; idx[i * 3 + 1] = i * 3 + 1; idx[i * 3 + 2] = i * 3 + 2;
-      o += 2;
+      for (let k = 0; k < 12; k++) {
+        const value = dv.getFloat32(84+i*50+k*4, true);
+        if (!Number.isFinite(value)) throw Error('Invalid STL number');
+        if (k >= 3) pos[i*9+k-3] = value;
+      }
     }
-    return { pos, idx };
+  } else {
+    const coords = [];
+    // Read one facet at a time. A solid name consumes the rest of its own line.
+    // Accept multiple named solids and arbitrary whitespace within a complete facet.
+    const text = new TextDecoder('utf-8', {fatal:true}).decode(buf);
+    let inside = false, count = 0, tokens = [];
+    for (const match of text.matchAll(/[^\r\n]+/g)) {
+      const line = match[0].trim();
+      if (!line) continue;
+      if (/^solid(?:\s|$)/i.test(line)) {
+        if (inside) throw Error('Nested solid');
+        inside = true; count = 0;
+        continue;
+      }
+      if (/^end\s*solid(?:\s|$)/i.test(line)) {
+        if (!inside || !count || tokens.length) throw Error('Incomplete solid');
+        inside = false;
+        continue;
+      }
+      if (!inside) throw Error('Expected solid');
+      for (const word of line.matchAll(/\S+/g)) {
+        tokens.push(word[0].toLowerCase());
+        if (tokens.length < 21) continue;
+        if (tokens[0] !== 'facet' || tokens[1] !== 'normal' || tokens[5] !== 'outer' ||
+            tokens[6] !== 'loop' || tokens[7] !== 'vertex' || tokens[11] !== 'vertex' ||
+            tokens[15] !== 'vertex' || tokens[19] !== 'endloop' || tokens[20] !== 'endfacet')
+          throw Error('Invalid facet');
+        tokens.slice(2,5).forEach(meshNumber);
+        const vertices = [8,12,16].map(i => tokens.slice(i,i+3).map(meshNumber));
+        for (const pt of vertices) coords.push(...pt);
+        count++;
+        tokens = [];
+      }
+    }
+    if (inside || !count) throw Error('Incomplete STL');
+    pos = new Float32Array(coords);
   }
-  const text = new TextDecoder().decode(buf);
-  const verts = [], out = [];
-  const re = /vertex\s+(-?[\d.eE+]+)\s+(-?[\d.eE+]+)\s+(-?[\d.eE+]+)/g;
-  let m;
-  while ((m = re.exec(text))) { verts.push(+m[1], +m[2], +m[3]); }
-  for (let i = 0; i < verts.length; i++) out.push(verts[i]);
-  const idx = new Uint32Array(out.length / 3);
+  for (let i = 0; i < pos.length; i += 9) checkTriangle(pos, i, i+3, i+6);
+  const idx = new Uint32Array(pos.length/3);
   for (let i = 0; i < idx.length; i++) idx[i] = i;
-  return { pos: new Float32Array(out), idx };
+  return { pos, idx };
 }
 function parseOBJ(text) {
   const verts = [], idx = [];
-  for (const line of text.split('\n')) {
-    if (line.startsWith('v ')) { const p = line.trim().split(/\s+/); verts.push(+p[1], +p[2], +p[3]); }
-    else if (line.startsWith('f ')) {
-      const p = line.trim().split(/\s+/).slice(1).map((t) => parseInt(t.split('/')[0], 10) - 1);
-      for (let k = 1; k + 1 < p.length; k++) idx.push(p[0], p[k], p[k + 1]);
+  for (const line of text.split(/\r\n?|\n/)) {
+    const [kind,...args] = line.split('#',1)[0].trim().split(/\s+/);
+    if (kind === 'v') {
+      if (args.length < 3) throw Error('Incomplete OBJ vertex');
+      verts.push(...args.slice(0,3).map(meshNumber));
+    } else if (kind === 'f') {
+      const count = verts.length/3;
+      const p = args.map(t => {
+        const parts = t.split('/'), head = parts[0];
+        if (parts.length > 3 || !parts.at(-1) || parts.slice(1).some((v,i) =>
+            !(i === 0 && v === '' && parts.length === 3) &&
+            (!/^[+-]?\d+$/.test(v) || !Number.isSafeInteger(+v) || +v === 0)))
+          throw Error('Invalid OBJ reference');
+        if (!/^[+-]?\d+$/.test(head)) throw Error('Invalid OBJ index');
+        const n = Number(head), vi = n < 0 ? count+n : n-1;
+        if (!Number.isSafeInteger(vi) || vi < 0 || vi >= count) throw Error('Missing OBJ vertex');
+        return vi;
+      });
+      if (p.length < 3 || new Set(p).size !== p.length) throw Error('Invalid OBJ face');
+      for (let k = 1; k + 1 < p.length; k++) {
+        checkTriangle(verts, 3*p[0], 3*p[k], 3*p[k+1]);
+        idx.push(p[0], p[k], p[k + 1]);
+      }
     }
   }
+  if (!idx.length) throw Error('Empty OBJ');
   return { pos: new Float32Array(verts), idx: new Uint32Array(idx) };
 }
 

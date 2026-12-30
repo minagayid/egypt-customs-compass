@@ -32,10 +32,12 @@ function triComponents(tr) {
 }
 
 function signedVolumeOf(v, tr, idx) {
-  var vol = 0;
+  if (!idx.length) return 0;
+  // Translate to a point on the shell before forming triple products.
+  var vol = 0, origin = v[tr[idx[0]][0]];
   idx.forEach(function (i) {
     var t = tr[i], A = v[t[0]], B = v[t[1]], C = v[t[2]];
-    vol += gDot(A, gCross(B, C)) / 6;
+    vol += gDot(gSub(A, origin), gCross(gSub(B, origin), gSub(C, origin))) / 6;
   });
   return vol;
 }
@@ -111,7 +113,7 @@ function loopArea(lp) {
   var a2 = 0;
   for (var k = 0; k < lp.length; k++) {
     var p = lp[k], q = lp[(k + 1) % lp.length];
-    a2 += p[0] * q[2] - q[0] * p[2];
+    a2 += (p[0]-lp[0][0]) * (q[2]-lp[0][2]) - (q[0]-lp[0][0]) * (p[2]-lp[0][2]);
   }
   return Math.abs(a2) / 2;
 }
@@ -788,9 +790,9 @@ import {LIMITS as MESH_LIMITS} from './mesh-obj.js';
     });
     var pad = 1, w = (maxX - minX) + pad * 2, h = (maxZ - minZ) + pad * 2;
     var d = res.loops.map(function (lp) {
-      return 'M ' + lp.map(function (p) { return p[0].toFixed(4) + ' ' + (-p[2]).toFixed(4); }).join(' L ') + ' Z';
+      return 'M ' + lp.map(function (p) { return String(p[0]) + ' ' + String(-p[2]); }).join(' L ') + ' Z';
     }).join(' ');
-    var vb = (minX - pad).toFixed(4) + ' ' + (-maxZ - pad).toFixed(4) + ' ' + w.toFixed(4) + ' ' + h.toFixed(4);
+    var vb = [minX - pad, -maxZ - pad, w, h].join(' ');
     var sampleDesc=state.name==='example' ? exampleSectionDescription(res,state.height*sliceFrac) : '';
     return '<?xml version="1.0" encoding="UTF-8"?>\n' +
       '<svg xmlns="http://www.w3.org/2000/svg" width="' + w.toFixed(3) + (unitKnown ? 'mm' : '') + '" height="' + h.toFixed(3) + (unitKnown ? 'mm' : '') + '" viewBox="' + vb + '">\n' +
@@ -1067,20 +1069,39 @@ import {LIMITS as MESH_LIMITS} from './mesh-obj.js';
       }
     } else {
       // Refuse incomplete binary payloads; ASCII must obey the full facet grammar.
-      var lines = new TextDecoder('utf-8', {fatal:true}).decode(buffer).split(/\r?\n/).map(x => x.trim()).filter(Boolean);
-      if (!/^solid(?:\s|$)/i.test(lines[0] || '') || !/^endsolid(?:\s|$)/i.test(lines[lines.length-1] || '')) throw new Error('Invalid STL length or header');
-      if ((lines.length-2)%7 !== 0) throw new Error('Incomplete STL facet');
-      for (var row = 1; row < lines.length-1; row += 7) {
-        var normal = (lines[row] || '').split(/\s+/);
-        if (normal.length !== 5 || normal[0].toLowerCase() !== 'facet' || normal[1].toLowerCase() !== 'normal') throw new Error('Invalid STL facet');
-        normal.slice(2).forEach(number);
-        if (!/^outer\s+loop$/i.test(lines[row+1] || '') || !/^endloop$/i.test(lines[row+5] || '') || !/^endfacet$/i.test(lines[row+6] || '')) throw new Error('Incomplete STL facet');
-        facet([2,3,4].map(i => {
-          var v = (lines[row+i] || '').split(/\s+/);
-          if (v.length !== 4 || v[0].toLowerCase() !== 'vertex') throw new Error('Invalid STL vertex');
-          return v.slice(1).map(number);
-        }));
+      // Read one facet at a time. A solid name consumes the rest of its own line.
+      // Accept multiple named solids and arbitrary whitespace within a complete facet.
+      const text = new TextDecoder('utf-8', {fatal:true}).decode(buffer);
+      let inside = false, count = 0, tokens = [];
+      for (const match of text.matchAll(/[^\r\n]+/g)) {
+        const line = match[0].trim();
+        if (!line) continue;
+        if (/^solid(?:\s|$)/i.test(line)) {
+          if (inside) throw Error('Nested solid');
+          inside = true; count = 0;
+          continue;
+        }
+        if (/^end\s*solid(?:\s|$)/i.test(line)) {
+          if (!inside || !count || tokens.length) throw Error('Incomplete solid');
+          inside = false;
+          continue;
+        }
+        if (!inside) throw Error('Expected solid');
+        for (const word of line.matchAll(/\S+/g)) {
+          tokens.push(word[0].toLowerCase());
+          if (tokens.length < 21) continue;
+          if (tokens[0] !== 'facet' || tokens[1] !== 'normal' || tokens[5] !== 'outer' ||
+              tokens[6] !== 'loop' || tokens[7] !== 'vertex' || tokens[11] !== 'vertex' ||
+              tokens[15] !== 'vertex' || tokens[19] !== 'endloop' || tokens[20] !== 'endfacet')
+            throw Error('Invalid facet');
+          tokens.slice(2,5).forEach(number);
+          const vertices = [8,12,16].map(i => tokens.slice(i,i+3).map(number));
+          facet(vertices);
+          count++;
+          tokens = [];
+        }
       }
+      if (inside || !count) throw Error('Incomplete STL');
     }
     if (!triples.length) throw new Error('Empty STL');
     var mesh=dedupe(triples);
@@ -1092,6 +1113,12 @@ import {LIMITS as MESH_LIMITS} from './mesh-obj.js';
      * import as if it were the original file. */
     var mesh = readOBJ(text, {strict: false});
     if (mesh.discarded) throw new Error('incomplete mesh');
+    for (const face of mesh.faces) {
+      const [a,b,c] = face.map(i => mesh.points[i]);
+      const u = b.map((n,i) => n-a[i]), v = c.map((n,i) => n-a[i]);
+      if (!(Math.hypot(u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]) > 0))
+        throw new Error('Degenerate OBJ face');
+    }
     return { verts: mesh.points, tris: mesh.faces };
   }
 
