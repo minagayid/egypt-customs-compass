@@ -1706,10 +1706,31 @@ var innovatorDisclosureConsent = (function () {
     });
   }
 
+  function rejectSearch() {
+    // Invalidate responses before aborting, including pending URL resolution.
+    ++seq;
+    if (ctrl) ctrl.abort();
+    if (timer) clearTimeout(timer);
+    timer = null; ctrl = null; lastParams = null; hasMore = false; page = 0;
+    papers = papers.filter(function (p) { return p.local && p.source === 'file'; });
+    var retained = {};
+    papers.forEach(function (p) { if (picked[p.id]) retained[p.id] = true; });
+    picked = retained; sources = [];
+    futureDropped = dateDropped = noDateDropped = conflictingDateDropped = relevanceDropped = 0;
+    resetPatentSearch();
+    listEl.replaceChildren(); if (srcEl) srcEl.replaceChildren();
+    if (moreBtn) moreBtn.hidden = true;
+    showRetry(false); runBtn.disabled = false;
+    explain({kind:'topic',value:''});
+    setHash({q:'',mode:'',from:'',cut:'',type:'',sort:'rel'});
+    if (papers.length) renderResults();
+    paintSelection();
+  }
+
   function search(keepSelection) {
     var p = readParams();
-    if (!p.q) { say(statusEl, L('need', 'Type a topic, a sentence, a DOI or a link.'), 'error'); q.focus(); return; }
-    if (p.from && p.cut && p.from > p.cut) { resetPatentSearch(); say(statusEl, L('dateorder', 'The start date is after the end date.'), 'error'); return; }
+    if (!p.q) { rejectSearch(); say(statusEl, L('need', 'Type a topic, a sentence, a DOI or a link.'), 'error'); q.focus(); return; }
+    if (p.from && p.cut && p.from > p.cut) { rejectSearch(); say(statusEl, L('dateorder', 'The start date is after the end date.'), 'error'); return; }
     if (exEl) exEl.hidden = true;
     var plan = interpret(p.q);
     explain(plan);
@@ -1733,9 +1754,11 @@ var innovatorDisclosureConsent = (function () {
      page cannot be read the words in the URL are searched, and the line says that
      is what happened instead of presenting a guess as a read. */
   function readLink(p, plan, keepSelection) {
+    var linkSeq = ++seq;
     var raw = String(p.q).trim();
     say(statusEl, L('iv_link_reading', 'Reading the link…'), 'busy');
     var failed = function () {
+      if (linkSeq !== seq) return;
       p.q = plan.value;
       say(statusEl, L('iv_link_unread', 'That link could not be read, so the words in it were searched instead.'), 'error');
       /* The status line is replaced by the results a second later, so the reason is
@@ -1746,6 +1769,7 @@ var innovatorDisclosureConsent = (function () {
     fetch('/api/innovator/resolve', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url: raw }), cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (data) {
+        if (linkSeq !== seq) return;
         if (data && data.ok && data.value) {
           p.q = data.value;
           /* The line under the box has to name what was searched. It was still

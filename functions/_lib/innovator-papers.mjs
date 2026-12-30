@@ -582,8 +582,6 @@ async function openAlexPage(params, fetcher) {
   return { rows: data.results.map(openAlexRow).filter(Boolean), total: Number(data.meta.count) };
 }
 
-/** A publication year more than a year ahead is a registry error, not a date. */
-const PLAUSIBLE_AHEAD = 1;
 // Treat year/month precision as intervals; only proven-in-window records pass.
 function publishedInterval(date) {
   const m = /^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/.exec(String(date || ''));
@@ -691,8 +689,10 @@ export function applyRelevance(rows, query) {
 }
 
 export function futureDated(row, now = new Date()) {
-  const year = Number(row && row.year);
-  return Number.isFinite(year) && year > now.getUTCFullYear() + PLAUSIBLE_AHEAD;
+  // In keyword searches exclude only records known to start after today (UTC).
+  // A current year or current month alone cannot establish a future date.
+  const interval = publishedInterval(row?.date) || publishedInterval(row?.year);
+  return !!interval && interval[0] > now.toISOString().slice(0, 10);
 }
 
 async function arxivPage(params, fetcher) {
