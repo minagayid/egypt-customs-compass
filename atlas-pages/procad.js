@@ -1654,12 +1654,15 @@ function mountGridLab(host){
         t('Check NRRD encoding, scalar values, orthogonal spacing and units (mm or unspecified).','راجع ترميز NRRD وقيم البكسلات والتباعد المتعامد والوحدات (مم أو غير محددة).');
     }
   };
-  function show(volume){
+  function show(volume){inspect(volume,stage);}
+  mountHull(host,{add,input,action,t,inspect});
+  function inspect(volume,stage){
     const {size,step,min,max,samples,mm}=volume,[w,h,d]=size,units=mm?'mm':t('grid units','وحدات الشبكة');
     add(stage,'p',size.join(' × ')+' · '+t('Spacing ','التباعد ')+step.map(x=>Number(x.toPrecision(6))).join(' × ')+' '+units);
     add(stage,'p',t('Threshold selects all voxels at or above the value. Statistics use original voxels. The preview and OBJ keep each block containing any selected voxel. Larger blocks can merge objects or fill gaps. Local grid axes only.','العتبة بتختار كل فوكسل بقيمة مساوية أو أعلى. الأرقام من الحجم الأصلي. المعاينة وملف OBJ بيحتفظوا بكل كتلة فيها فوكسل مختار، فتكبير الكتلة ممكن يدمج أجسام أو يملأ فراغات. المحاور محلية فقط.'));
     const config=add(stage,'div');config.className='actions';
     const level=input(config,t('Threshold','العتبة'),'number');level.min=min+1;level.max=max;level.value=Math.ceil((max+min)/2);
+    if(volume.hull)level.parentElement.hidden=true;
     const stride=input(config,t('Block width in voxels','عرض الكتلة بالفوكسل'),'number');stride.min=1;stride.max=128;stride.value=Math.ceil(Math.max(...size)/64);
     const slice=input(config,t('Slice','الشريحة'),'range');slice.min=0;slice.max=d-1;slice.value=Math.floor(d/2);
     const tools=add(stage,'div');tools.className='actions';
@@ -1677,7 +1680,8 @@ function mountGridLab(host){
     let mesh=null;
     action(nav,t('Download preview OBJ','نزّل المعاينة OBJ'),()=>{
       if(!mesh)return;
-      const url=URL.createObjectURL(new Blob([gridOBJ(mesh,mm)],{type:'text/plain'}));
+      const note=volume.hull?'# Perspective silhouette approximation only. Not anatomical imaging or fabrication data.\n':'';
+      const url=URL.createObjectURL(new Blob([note,gridOBJ(mesh,mm)],{type:'text/plain'}));
       const a=document.createElement('a');a.href=url;a.download='research-grid.obj';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
     });
     function drawSlice(){
@@ -1734,4 +1738,164 @@ function mountGridLab(host){
 if(typeof document!=='undefined'&&['ar','en'].includes(document.documentElement?.lang)){
   const host=document.getElementById('pc-inspector');
   if(host?.before)mountGridLab(host);
+}
+
+// Intersect perspective silhouette cones separately for each corresponding
+// outline before combining the regions. This avoids mixing unrelated teeth
+// across views. Common vertical detector axis, centred principal point.
+function perspectiveHull(views,side,n=64) {
+  if(![2,3].includes(views.length)||!Number.isFinite(side)||side<1||side>1000||
+     !Number.isInteger(n)||n<8||n>96)throw Error('geometry');
+  const count=views[0].outlines.length;
+  if(!count||count>64)throw Error('outlines');
+  const cameras=views.map(({angle,sod,sdd,pitch,width,height,outlines})=>{
+    if(![angle,sod,sdd,pitch,width,height].every(Number.isFinite)||Math.abs(angle)>180||
+        pitch<=0||pitch>10||sod<=side/Math.SQRT2||sdd-sod<=side/Math.SQRT2||
+        sdd>10000||width<=0||height<=0||outlines.length!==count)throw Error('geometry');
+    for(const points of outlines){
+      if(points.length<3||points.length>256||points.some(([x,y])=>![x,y].every(Number.isFinite)||x<0||x>=width||y<0||y>=height))throw Error('outlines');
+      let area=0;
+      for(let i=0;i<points.length;i++){
+        const [x,y]=points[i],[u,v]=points[(i+1)%points.length];
+        area+=x*v-y*u;
+      }
+      if(Math.abs(area)<8)throw Error('outlines');
+    }
+    const a=angle*Math.PI/180;
+    return {c:Math.cos(a),s:Math.sin(a),f:sdd/pitch,sod,cx:width/2,cy:height/2,outlines};
+  });
+  if(!cameras.some(a=>cameras.some(b=>Math.abs(a.c*b.s-a.s*b.c)>0.17)))throw Error('parallel');
+  const samples=new Uint8Array(n**3),step=side/n;
+  const hits=new Uint32Array(count);
+  // At fixed x,z every projected column has constant u and monotonically
+  // decreasing v. Rasterize polygon intervals once per column.
+  for(let z=0;z<n;z++)for(let x=0;x<n;x++){
+    const X=(x+0.5)*step-side/2,Z=(z+0.5)*step-side/2;
+    const columns=cameras.map(cam=>{
+      const k=cam.f/(cam.sod-X*cam.s+Z*cam.c);
+      return {cam,k,u:cam.cx+k*(X*cam.c+Z*cam.s)};
+    });
+    for(let r=0;r<count;r++){
+      let intervals=[[0,n]];
+      for(const {cam,k,u} of columns){
+        const poly=cam.outlines[r],cuts=[];
+        for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+          const [a,b]=poly[j],[c,d]=poly[i];
+          if((a>u)!==(c>u)){
+            const v=b+(d-b)*(u-a)/(c-a);
+            cuts.push(Math.ceil(((cam.cy-v)/k+side/2)/step-0.5));
+          }
+        }
+        cuts.sort((a,b)=>a-b);
+        const next=[];
+        for(let i=0;i+1<cuts.length;i+=2)for(const [lo,hi] of intervals){
+          const start=Math.max(lo,cuts[i]),end=Math.min(hi,cuts[i+1]);
+          if(start<end)next.push([start,end]);
+        }
+        intervals=next;if(!intervals.length)break;
+      }
+      for(const [lo,hi] of intervals)for(let y=lo;y<hi;y++){
+        samples[x+n*(y+n*z)]=1;hits[r]++;
+      }
+    }
+  }
+  if(hits.some(x=>!x))throw Error('empty');
+  return {samples,step:[step,step,step],size:[n,n,n],min:0,max:1,mm:true,hull:true,hits};
+}
+
+function mountHull(host,{add,input,action,t,inspect}){
+  const panel=document.createElement('details');panel.className='tool';host.before(panel);
+  add(panel,'summary',t('2–3 calibrated X-rays · 3D silhouette model','مجسم من حدود المناطق في صورتين أو تلاتة أشعة بمعايرة'));
+  add(panel,'p',t('Research approximation only. Use anonymous, uncropped, distortion-corrected perspective views with a common fixed centre, centred beam, aligned vertical axes and square pixels. Enter measured source-to-centre (SOD), source-to-detector (SDD), detector pixel pitch and rotation about Y. Never guess these values.','تقريب بحثي فقط. استخدم صور أشعة مجهولة الهوية، كاملة ومصححة التشوه، بمركز ثابت وشعاع مركزي ومحاور رأسية متحاذية وبكسلات مربعة. أدخل المسافة المقاسة من المصدر للمركز SOD وللكاشف SDD وحجم بكسل الكاشف وزاوية الدوران حول Y. متخمنش القيم.'));
+  add(panel,'p',t('Click around the same tooth or bone in every view, then save the outlines. Repeat per region. The 64³ grid encloses matching silhouettes. Overlaps, cavities and hidden anatomy cannot be resolved. Dimensions describe the model only. No diagnosis, treatment planning or fabrication.','حدد بالنقر حدود نفس السن أو العظمة في كل صورة واحفظ المنطقة. كرر لكل منطقة. شبكة 64³ بتقرب الحجم من تقاطع الحدود. التداخلات والتجاويف والتفاصيل المخفية غير محسومة. الأبعاد للمجسم فقط. غير مناسب للتشخيص أو التخطيط أو التصنيع.'));
+  const side=input(panel,t('Grid side (mm)','ضلع الشبكة (مم)'),'number');
+  const buttons=add(panel,'div');buttons.className='actions';
+  action(buttons,t('Reset to 2 views','ابدأ بصورتين'),()=>reset(2));
+  action(buttons,t('Reset to 3 views','ابدأ بتلات صور'),()=>reset(3));
+  const group=add(panel,'div');
+  group.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:10px';
+  const actions=add(panel,'div');actions.className='actions';
+  const status=add(panel,'p');status.setAttribute('role','status');
+  const output=add(panel,'div');
+  let views=[],epoch=0;
+  function invalidate(){output.replaceChildren();status.textContent=t('Saved regions ','المناطق المحفوظة ')+(views[0]?.outlines.length||0);}
+  side.oninput=invalidate;
+  function repaint(v){
+    if(!v.img)return;
+    const ctx=v.canvas.getContext('2d');
+    ctx.drawImage(v.img,0,0);
+    const k=v.canvas.width/300;
+    for(const [i,points] of [...v.outlines,v.draft].entries()){
+      if(!points.length)continue;
+      ctx.fillStyle=ctx.strokeStyle=i===v.outlines.length?'#ffc12f':'#00efcd';
+      ctx.beginPath();ctx.lineWidth=2*k;
+      for(const [x,y] of points){ctx.lineTo(x,y);ctx.fillRect(x-2*k,y-2*k,4*k,4*k);}
+      ctx.closePath();ctx.stroke();ctx.font='bold '+15*k+'px sans-serif';ctx.fillText(String(i+1),...points[0]);
+    }
+  }
+  function reset(n){
+    epoch++;
+    for(const v of views)v.img?.close?.();
+    views=[];group.replaceChildren();side.value='';
+    for(let i=0;i<n;i++){
+      const box=add(group,'div');box.style.minWidth='0';
+      const file=input(box,t('View ','صورة ')+(i+1),'file');file.accept='image/png,image/jpeg';
+      const fields=add(box,'div');fields.className='actions';
+      const v={outlines:[],draft:[],seq:0};views.push(v);
+      for(const [key,title] of [['angle','°'],['sod','SOD mm'],['sdd','SDD mm'],['pitch','mm/px']]){
+        const f=input(fields,title,'number');f.step='any';f.style.width='6em';f.oninput=invalidate;v[key]=f;
+      }
+      const canvas=v.canvas=add(box,'canvas');canvas.hidden=true;canvas.style.cssText='width:100%;height:auto;cursor:crosshair';
+      canvas.setAttribute('aria-label',t('Trace outline ','ارسم الحدود ')+(i+1));
+      action(box,t('Undo point','تراجع عن نقطة'),()=>{v.draft.pop();invalidate();repaint(v);});
+      canvas.onclick=e=>{
+        if(!v.img||v.draft.length>=256)return;
+        const b=canvas.getBoundingClientRect();
+        v.draft.push([(e.clientX-b.left)*canvas.width/b.width,(e.clientY-b.top)*canvas.height/b.height]);
+        invalidate();repaint(v);
+      };
+      file.onchange=async()=>{
+        const gen=epoch,seq=++v.seq,f=file.files[0];
+        v.img?.close?.();v.img=null;canvas.hidden=true;canvas.width=1;
+        for(const key of ['angle','sod','sdd','pitch'])v[key].value='';
+        for(const item of views){item.outlines=[];item.draft=[];repaint(item);}
+        invalidate();if(!f)return;
+        try{
+          if(!['image/png','image/jpeg'].includes(f.type)||f.size>20*1024*1024)throw Error();
+          const img=await createImageBitmap(f);
+          if(gen!==epoch||seq!==v.seq){img.close();return;}
+          if(img.width*img.height>6000000||Math.min(img.width,img.height)<64){img.close();throw Error();}
+          v.img=img;canvas.width=img.width;canvas.height=img.height;canvas.hidden=false;repaint(v);
+        }catch{
+          if(gen===epoch&&seq===v.seq)status.textContent=t('Use PNG/JPEG, 64 px minimum, up to 6 MP and 20 MiB.','استخدم PNG أو JPEG، أقل ضلع 64 بكسل، بحد أقصى 6 ميجابكسل و20 ميبيبايت.');
+        }
+      };
+    }
+    invalidate();
+  }
+  action(actions,t('Save region','احفظ المنطقة'),()=>{
+    if(views.some(v=>v.draft.length<3||v.outlines.length>=64)){
+      status.textContent=t('Mark 3–256 points per view. Up to 64 regions.','حدد من 3 إلى 256 نقطة لكل صورة وبحد أقصى 64 منطقة.');return;
+    }
+    for(const v of views){v.outlines.push(v.draft);v.draft=[];repaint(v);}invalidate();
+  });
+  action(actions,t('Undo region','الغِ المنطقة'),()=>{
+    for(const v of views){v.outlines.pop();v.draft=[];repaint(v);}invalidate();
+  });
+  action(actions,t('Intersect silhouettes','احسب تقاطع الحدود'),()=>{
+    invalidate();
+    try{
+      if(views.some(v=>v.draft.length))throw Error('outlines');
+      const volume=perspectiveHull(views.map(v=>({
+        angle:v.angle.valueAsNumber,sod:v.sod.valueAsNumber,sdd:v.sdd.valueAsNumber,pitch:v.pitch.valueAsNumber,
+        width:v.canvas.width,height:v.canvas.height,outlines:v.outlines
+      })),side.valueAsNumber);
+      inspect(volume,output);
+    }catch(err){
+      output.replaceChildren();
+      status.textContent=err.message==='empty'?t('No common volume in one or more regions. Check alignment and grid size.','منطقة أو أكتر مفيش ليها حجم مشترك. راجع المحاذاة وحجم الشبكة.'):
+        t('Check saved outlines, grid size, camera distances and distinct viewing angles.','راجع حفظ الحدود وحجم الشبكة ومسافات التصوير واختلاف الزوايا.');
+    }
+  });
+  reset(2);
 }

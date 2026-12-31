@@ -67,8 +67,10 @@ if (typeof document !== 'undefined') {
     ask(t('What would you like to discuss?','عايز تناقش إيه؟'),
       [t('Toothache','وجع أسنان'),t('Sore throat','وجع حلق'),t('Urinary symptoms','أعراض بولية'),t('Read a lab interval only','مقارنة نتيجة بالمدى المكتوب فقط'),
        t('View a radiograph and record a report','اعرض أشعة وسجّل ملاحظات التقرير'),
-       t('Check medicine status by country','راجع تصنيف الدواء حسب البلد')],
+       t('Check medicine status by country','راجع تصنيف الدواء حسب البلد'),
+       t('Clinician · open a local visit note','للطبيب · افتح مذكرة زيارة محلية')],
       i => {
+        if (i === 6) return readNote();
         if (i === 5) return medicines(topics);
         if (i === 4) return viewer();
         if (i === 3) return report();
@@ -120,11 +122,105 @@ if (typeof document !== 'undefined') {
       action(t('Review a radiograph','راجع صورة أشعة'),viewer);
       action(t('Medicine status by country','تصنيف الدواء حسب البلد'),()=>medicines(()=>summary('',otc,true)));
     }
+    action(t('Prepare a private review note','جهّز مذكرة مراجعة خاصة'),
+      ()=>reviewNote(()=>summary('',otc,extend)),true);
     const warning = add('small',t('Printing includes your answers. Use a private device and destination.','الطباعة تشمل إجاباتك. استخدم جهاز ووجهة طباعة خاصة.'));
     warning.className = 'screen-only';
     action(t('Print or save a clinician copy locally','اطبع أو احفظ نسخة للطبيب على جهازك'),()=>window.print());
   }
-  function medicines(back) {
+  function readNote() {
+    page(t('Review a local visit note','مراجعة مذكرة زيارة محلية'));
+    add('p',t('Open a patient-selected visit-note.txt here only. It may be edited or incomplete. Verify the original information independently. Nothing enters the clinical queue.','افتح ملف visit-note.txt اللي اختاره المريض هنا فقط. ممكن يكون متعدّل أو ناقص. راجع المعلومات الأصلية بنفسك. مفيش حاجة بتدخل قائمة المراجعة الطبية.'));
+    const file=add('input','',add('label',t('Visit note · TXT','مذكرة الزيارة · TXT')));
+    file.type='file';
+    file.accept='.txt,text/plain';
+    file.autocomplete='off';
+    const out=add('pre','');
+    out.className='note-preview';
+    out.dir='auto';
+    let ticket=0;
+    dispose=()=>{ticket++;out.textContent='';};
+    file.onchange=async()=>{
+      const current=++ticket;
+      out.textContent='';
+      const f=file.files[0];
+      file.value='';
+      if (!f) return;
+      try {
+        if (f.size>65536) throw Error();
+        const note=await f.text();
+        if (current!==ticket) return;
+        if (!isVisitNote(note)) throw Error();
+        out.textContent=note;
+      } catch {
+        if (current===ticket) out.textContent=t('Choose an exported visit note up to 64 KiB.','اختار مذكرة مصدّرة حجمها لحد ٦٤ كيلوبايت.');
+      }
+    };
+    action(t('Close and clear','إغلاق ومسح'),start);
+  }
+  function reviewNote(back,medicine) {
+    page(t('Prepare a review note','تحضير مذكرة للمراجعة'));
+    const title=t('Patient-prepared note · no diagnosis or prescription','مذكرة أعدّها المريض · بدون تشخيص أو وصفة');
+    const clinician=t('Licensed clinician','طبيب مرخّص');
+    const pharmacist=t('Pharmacist','صيدلي');
+    const dentist=t('Dentist','طبيب أسنان');
+    const reason=medicine ? (medicine.status==='Rx'
+      ? t('Review the need for this prescription-only medicine and alternatives. No prescription requested automatically.','مراجعة الحاجة للدواء اللي بيتصرف بوصفة والبدائل. مفيش طلب وصفة تلقائي.')
+      : t('Check this non-prescription product for allergies, interactions and duplicate ingredients before use.','مراجعة الحساسية والتداخلات وتكرار المواد الفعّالة قبل استخدام المنتج غير الوصفي.'))
+      : t('Please review the reported history and decide what further examination or tests would change care.','برجاء مراجعة التاريخ المذكور وتحديد الكشف أو الفحوص اللي هتغيّر الخطة.');
+    const fixed = medicine ? [medicine.product,medicine.code+' · '+medicine.status+' · '+medicine.citation,reason] : [reason];
+    const destination = add('select','',add('label',t('Prepared for · no sending','المذكرة موجّهة إلى · بدون إرسال')));
+    const roles = medicine?.status==='Rx' ? [clinician] : medicine ? [pharmacist,clinician] : [clinician,dentist];
+    roles.forEach(role=>destination.add(new Option(role,role)));
+    destination.value=roles[0];
+    add('p',t('Choose which details to include. The saved text stays outside this page after reset. Keep the file private. No image, file name, search text or contact information is included.','اختار التفاصيل اللي عايز تضيفها. الملف المحفوظ بيفضل موجود بعد المسح. احفظه في مكان خاص. مفيش صورة أو اسم ملف أو نص بحث أو بيانات اتصال في المذكرة.')).className='screen-only';
+    const checks=[];
+    const entries=answers.slice(1).map(([q,a])=>q+' — '+a);
+    if (!medicine) entries.push(...points);
+    if (entries.length) {
+      const box=add('fieldset','');
+      box.className='screen-only';
+      add('legend',t('Optional details','تفاصيل اختيارية'),box);
+      for (const text of entries) {
+        const row=add('label','',box);
+        const check=add('input','',row);
+        check.type='checkbox';
+        check.autocomplete='off';
+        check.checked=false;
+        add('span',text,row);
+        checks.push(check);
+      }
+    }
+    const preview=add('pre','');
+    preview.className='note-preview';
+    preview.setAttribute('aria-live','polite');
+    const refresh=()=>{
+      const selected=entries.filter((_,i)=>checks[i].checked);
+      preview.textContent=[title,destination.value,...fixed,...selected,
+        t('Self-reported information may be incomplete. Verify original records, allergies and current medicines.','المعلومات من المستخدم وقد تكون ناقصة. راجع المستندات الأصلية والحساسية والأدوية الحالية.')].join('\n\n');
+    };
+    destination.onchange=refresh;
+    checks.forEach(check=>check.onchange=refresh);
+    refresh();
+    action(t('Save this preview as text','احفظ المعاينة دي كملف نصي'),()=>{
+      refresh();
+      const blob=new Blob(['\uFEFF',preview.textContent],{type:'text/plain;charset=utf-8'});
+      if (blob.size>65536) {
+        preview.textContent=t('Select fewer details or print this note.','اختار تفاصيل أقل أو اطبع المذكرة.');
+        return;
+      }
+      const url=URL.createObjectURL(blob);
+      try {
+        const link=document.createElement('a');
+        link.href=url;
+        link.download='visit-note.txt';
+        link.click();
+      } finally {setTimeout(()=>URL.revokeObjectURL(url),1000);}
+    },true);
+    action(t('Print the preview','اطبع المعاينة'),()=>window.print());
+    action(t('Back without sending','رجوع بدون إرسال'),back);
+  }
+  function medicines(back,initialCountry='EG') {
     page(t('Medicine label examples','أمثلة لتصنيفات الأدوية'));
     add('p',t('Reference only. Match country, product, strength and form. These are label strengths, not doses. Availability and rules can change. Unlisted items have unknown status here.','مرجع فقط. طابق البلد والمنتج والتركيز والشكل. الأرقام تركيزات وليست جرعات. التوافر والقواعد ممكن تتغير. أي منتج مش مذكور تصنيفه هنا غير معروف.'));
     const rows = [
@@ -154,10 +250,16 @@ if (typeof document !== 'undefined') {
         add('h3',product,output).dir = 'ltr';
         add('p',status === 'Rx' ? t('Rx · Prescription only. Discuss with a licensed prescriber.','Rx · بوصفة فقط. راجع طبيب مرخّص.') :
           t('OTC · Non-prescription. Ask a pharmacist about suitability.','OTC · بدون وصفة. راجع الصيدلي للتأكد من الملاءمة.'),output);
+        const review=add('button',status==='Rx'
+          ? t('Prepare prescriber review','جهّز مراجعة للطبيب')
+          : t('Prepare pharmacist check','جهّز مراجعة للصيدلي'),output);
+        review.setAttribute('aria-label',review.textContent+' · '+product);
+        const code=country.value;
+        review.onclick=()=>reviewNote(()=>medicines(back,code),{product,code,status,citation});
         add('a',citation,output).href = url;
       }
     };
-    country.value='EG';
+    country.value=initialCountry;
     country.onchange();
     add('p',t('Acetaminophen and paracetamol are the same ingredient. Do not combine products containing it. US classifications do not establish status in Egypt.','أسيتامينوفين وباراسيتامول نفس المادة. ما تجمعش منتجات بتحتوي عليها. التصنيف الأمريكي مش دليل على التصنيف المصري.'));
     add('a',t('Atlas product identifiers · separate reference','معرّفات المنتجات في أطلس · مرجع منفصل')).href='/homzdoctor/medicine-reference/';
@@ -176,8 +278,31 @@ if (typeof document !== 'undefined') {
     const controls = add('div','');
     canvas.hidden = controls.hidden = true;
     let bitmap, revision=0;
+    const quality=add('p','',controls);
+    quality.className='quality';
+    quality.setAttribute('role','status');
+    function inspectPreview() {
+      // Inspect the unadjusted full-frame preview once, never a user-adjusted crop.
+      const ctx=canvas.getContext('2d');
+      if (!ctx.getImageData) return;
+      const stats=previewMetrics(ctx.getImageData(0,0,canvas.width,canvas.height).data);
+      if (!stats) {
+        quality.textContent=t('No opaque pixels to inspect. Check the original export.','مفيش بكسلات معتمة للفحص. راجع التصدير الأصلي.');
+        return;
+      }
+      const checks=[];
+      if (stats.span<32) checks.push(t('narrow tonal range','نطاق درجات ضيق'));
+      if (stats.extremes>=50) checks.push(t('many near-black or near-white pixels','نسبة كبيرة قريبة من الأسود أو الأبيض'));
+      if (Math.min(bitmap.width,bitmap.height)<512) checks.push(t('small image dimensions','أبعاد صورة صغيرة'));
+      const metrics=t('Preview · brightness P5–P95','المعاينة · السطوع من المئين ٥ إلى ٩٥')+
+        ' '+stats.low+'–'+stats.high+'/255 · '+stats.extremes.toFixed(1)+'% '+
+        t('near black or white.','قريبة من الأسود أو الأبيض.');
+      quality.textContent=[metrics,checks.join(' · '),
+        t('Technical indicators only. Borders can affect them. They cannot establish diagnostic quality or the need for repeat imaging.','مؤشرات تقنية بس. الحواف ممكن تأثر عليها. ما تحدّدش صلاحية الصورة للتشخيص أو الحاجة لإعادة الأشعة.')].filter(Boolean).join(' ');
+    }
     function clear() {
       revision++;
+      quality.textContent='';
       if (bitmap) bitmap.close();
       bitmap = null;
       canvas.width = 0;
@@ -234,6 +359,7 @@ if (typeof document !== 'undefined') {
         return;
       }
       answers.push([t('Radiograph report · user entry','تقرير الأشعة · إدخال المستخدم'),region.value+' — '+result.value]);
+      if (quality.textContent) answers.push([t('Automatic preview check','فحص آلي للمعاينة'),quality.textContent]);
       if (followUp.value) answers.push([t('Report follow-up','متابعة حسب التقرير'),followUp.value]);
       const urgent = result.selectedIndex===5;
       if (urgent) points.length = 0;
@@ -261,6 +387,7 @@ if (typeof document !== 'undefined') {
         canvas.width=Math.max(1,Math.round(bitmap.width*scale));
         canvas.height=Math.max(1,Math.round(bitmap.height*scale));
         defaults();
+        inspectPreview();
         canvas.hidden=controls.hidden=false;
         status.textContent=bitmap.width+' × '+bitmap.height+' px';
       } catch {
@@ -428,3 +555,35 @@ export const egyptOTC = [
   [25,"Marpalene Adapalene Topical cream 1 mg / 1 gm"],
   [29,"Norpregna Ulipristal Acetate Tablets 30 mg"],
 ];
+
+
+// Descriptive statistics of the exported preview, not an X-ray exposure model.
+export function previewMetrics(bytes) {
+  if (!bytes || !bytes.length || bytes.length%4) return null;
+  const histogram=new Uint32Array(256);
+  let n=0, extremes=0;
+  for (let i=0;i<bytes.length;i+=4) {
+    if (bytes[i+3]!==255) continue;
+    const level=Math.round(bytes[i]*0.2126 + bytes[i+1]*0.7152 + bytes[i+2]*0.0722);
+    histogram[level]++;
+    n++;
+    if (level<=4 || level>=251) extremes++;
+  }
+  if (!n) return null;
+  function percentile(p) {
+    let sum=0;
+    for (let level=0;level<256;level++) {
+      sum+=histogram[level];
+      if (sum>=Math.ceil(n*p)) return level;
+    }
+    return 255;
+  }
+  const low=percentile(0.05),high=percentile(0.95);
+  return {low,high,span:high-low,extremes:100*extremes/n};
+}
+
+export function isVisitNote(text) {
+  const title=text.replace(/^\uFEFF/,'').split(/\r?\n/,1)[0];
+  return ['Patient-prepared note · no diagnosis or prescription','مذكرة أعدّها المريض · بدون تشخيص أو وصفة'].includes(title) &&
+    text.trim().length>title.length && !/[\u0000\u202a-\u202e\u2066-\u2069]/u.test(text);
+}

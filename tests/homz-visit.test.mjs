@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {compareReport,imageHeader,viewport,egyptOTC} from '../atlas-homz/homzdoctor/visit/visit.mjs';
+import {compareReport,imageHeader,viewport,egyptOTC,previewMetrics,isVisitNote} from '../atlas-homz/homzdoctor/visit/visit.mjs';
 
 test('Use report units without converting only the result', () => {
   for(const [name,u,v,l,h,f] of [
@@ -28,7 +28,7 @@ test('Isolated visit transitions, urgent exits, language reset and result review
     setAttribute() {}
     add(child) { this.append(child); }
     focus() {}
-    getContext() {return {drawImage(){}};}
+    getContext() {return {drawImage(){},getImageData(){return {data:[13,13,13,255]};}};}
   }
   const get = id => {
     if (!nodes.has(id)) nodes.set(id,new Element(id));
@@ -70,6 +70,14 @@ test('Isolated visit transitions, urgent exits, language reset and result review
     assert.match(labels(),/Prescription only/);
     assert.match(labels(),/OTC/);
     assert.doesNotMatch(labels(),/Panadol Advance/);
+    const reviews=byTag('div')[0].children.filter(e=>e.tag==='button');
+    reviews[0].onclick();
+    assert.match(byTag('pre')[0].textContent,/Pharmacist/);
+    byTag('button').at(-1).onclick();
+    byTag('div')[0].children.filter(e=>e.tag==='button')[1].onclick();
+    assert.match(byTag('pre')[0].textContent,/US · Rx/);
+    assert.equal(byTag('label')[0].children[0].children.length,1);
+    assert.doesNotMatch(byTag('pre')[0].textContent,/Pharmacist/);
     reset(); click(1,0,0,1,1);
     const input = byTag('label')[0].children[0];
     const controls=byTag('div')[0];
@@ -81,6 +89,7 @@ test('Isolated visit transitions, urgent exits, language reset and result review
     input.files=[{size:33,type:'image/png',arrayBuffer:async()=>header().buffer}];
     await input.onchange();
     assert.equal(controls.hidden,false);
+    assert.match(controls.children[0].textContent,/narrow tonal range/);
     const menus=controls.children.filter(c=>c.tag==='label').map(l=>l.children[0]).filter(e=>e.tag==='select');
     menus[0].value='Teeth or jaw';
     menus[1].value='Finding described';
@@ -94,6 +103,21 @@ test('Isolated visit transitions, urgent exits, language reset and result review
     window.print=()=>printed++;
     byTag('button').at(-1).onclick();
     assert.equal(printed,1);
+    byTag('button').at(-2).onclick();
+    const preview=byTag('pre')[0];
+    assert.doesNotMatch(preview.textContent,/Toothache/);
+    const check=byTag('fieldset')[0].children[1].children[0];
+    check.checked=true; check.onchange();
+    assert.match(preview.textContent,/Toothache/);
+    assert.equal(isVisitNote(preview.textContent),true);
+    reset(); click(1,6);
+    const readFile=byTag('label')[0].children[0];
+    readFile.files=[{size:1000,text:async()=>preview.textContent}];
+    await readFile.onchange();
+    assert.equal(byTag('pre')[0].textContent,preview.textContent);
+    readFile.files=[{size:66000}];
+    await readFile.onchange();
+    assert.match(byTag('pre')[0].textContent,/64 KiB/);
     get('language').onclick(); click(1,3);
     assert.equal(document.documentElement.dir,'rtl');
     const fields = byTag('label').map(node=>node.children[0]);
@@ -129,4 +153,17 @@ test('Egyptian OTC snapshot contains unique mapped entries across product forms'
   assert.ok(egyptOTC.every(([page,name])=>page>=1 && page<=29 && /\d/.test(name)));
   assert.equal(egyptOTC.filter(([page,name])=>page===22 && name.startsWith('Daktarin')).length,2);
   assert.ok(egyptOTC.some(([page,name])=>page===4 && name.includes('Duphalac')));
+});
+
+test('Preview statistics exclude transparency and count near-clipped values',()=>{
+  assert.equal(previewMetrics([1,2,3,0]),null);
+  assert.deepEqual(previewMetrics([0,0,0,255,255,255,255,255,15,15,15,0]),{low:0,high:255,span:255,extremes:100});
+  assert.deepEqual(previewMetrics([100,100,100,255]),{low:100,high:100,span:0,extremes:0});
+});
+
+test('Reject unrelated files or direction overrides on note import',()=>{
+  const title='مذكرة أعدّها المريض · بدون تشخيص أو وصفة';
+  assert.equal(isVisitNote(title+'\n\nطبيب'),true);
+  assert.equal(isVisitNote(title+'\n\n\u202eExample'),false);
+  assert.equal(isVisitNote('unrelated file'),false);
 });

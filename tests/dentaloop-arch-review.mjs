@@ -159,3 +159,30 @@ const preserved=s.weld(original.pos,original.idx,0);
 assert.equal(preserved.pos.length/3,7708);
 assert.equal(s.openBoundaryCount(preserved.idx),356);
 assert.throws(()=>s.parseSTL(study),/Invalid triangle/);
+// Known parallel planes exercise global registration and sampled envelope separation.
+$('[data-reset]').onclick();
+picker.files=[file('11.stl',new Uint8Array(buf))];picker.onchange();await waitForBatch();
+const opp=$('[data-opponent]');
+async function plane(y,dx=0){
+  const data=Buffer.from('v '+(dx-10)+' '+y+' -10\nv '+(dx+10)+' '+y+' -10\nv '+(dx+10)+' '+y+' 10\nv '+(dx-10)+' '+y+' 10\nf 1 2 3 4\n');
+  opp.files=[file('opposing.obj',data)];await opp.onchange();return (await read())[0];
+}
+const high=await plane(12),low=await plane(2);
+assert.equal(high.bite.status,'sampled');assert.equal(high.bite.coverage_pct,100);
+assert.equal(low.bite.status,'projected_overlap');
+assert.ok(Math.abs(high.bite.min_gap_mm-low.bite.min_gap_mm-10)<0.0001);
+assert.ok(high.mesh_check.manifold && high.mesh_check.min_paired_offset_mm>0 && high.mesh_check.margin_length_mm>0);
+assert.equal('surface' in high,false);
+assert.equal((await plane(12,80)).bite.status,'no_coverage');
+$('[data-forget]').onclick();assert.equal((await read())[0].bite.status,'missing');
+for(const f of ['12','13']){
+  const b=buttons.find(x=>x.dataset.fdi===f);b.onclick();b.onclick();
+}
+const inputs=$('[data-axes]');
+inputs.value='12 0 0 0 0 1 0\n13 3 4 0 0 0 2';inputs.oninput();await read();
+const implant=JSON.parse(await report).implant_geometry;
+assert.deepEqual(implant.pairs,[{sites:['12','13'],platform_spacing_mm:5,angle_deg:90}]);
+inputs.value='12 0 0 0 0 0 0';inputs.oninput();await read();
+assert.equal(JSON.parse(await report).implant_geometry.state,'invalid');
+$('[data-reset]').onclick();assert.equal(inputs.value,'');
+console.log('Known motion, overlap, noncoverage, offset and implant checks passed',high.bite,low.bite);

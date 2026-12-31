@@ -25,3 +25,8 @@ input[type=range]{padding:0;min-height:1.75rem;accent-color:#075b59}
 li,summary,button,small{overflow-wrap:anywhere}
 @media print{canvas,input,label,select,.screen-only{display:none!important}section{padding:.5rem}}
 .medicine-list{max-height:55vh;overflow:auto;padding-inline:.3rem}.medicine-list h3{font-size:1rem;margin-bottom:.25em}.medicine-list p{margin:.2em 0}.medicine-list a{display:block;border-bottom:1px solid #ccc;padding-bottom:.8em}
+.note-preview,.quality{white-space:pre-wrap;overflow-wrap:anywhere;background:#ecf6f5;border-inline-start:.25rem solid #14746d;padding:1rem;font:inherit}
+fieldset{min-width:0;border:1px solid #9abebc;border-radius:.75rem}
+fieldset label{display:flex;gap:.6rem;align-items:flex-start;cursor:pointer}
+fieldset input[type=checkbox]{margin:.25rem 0 0;flex:none;min-height:1.2rem;width:1.2rem;height:1.2rem;accent-color:#075b59}
+@media print{.note-preview{border:none;padding:0}}

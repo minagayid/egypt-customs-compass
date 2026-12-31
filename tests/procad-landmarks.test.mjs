@@ -104,7 +104,7 @@ test('synthetic interactive volume view renders and invalidates the export after
     children=[];style={};textContent='';
     constructor(tag){this.tag=tag;}
     append(child){this.children.push(child);}
-    before(child){root=child;}
+    before(child){root??=child;}
     replaceChildren(){this.children=[];}
     setAttribute(){}
     getContext(){return ctx;}
@@ -124,4 +124,35 @@ test('synthetic interactive volume view renders and invalidates the export after
   assert.ok(root.all().find(e=>e.children.some(c=>c.textContent==='Download preview OBJ')).hidden);
   root.all().find(e=>e.textContent==='Build 3D').onclick();
   assert.match(out.textContent,/Selected voxels/);
+});
+
+const perspectiveHull=new Function(source+'\nreturn perspectiveHull;')();
+const rect=(x,y,w=8,h=8)=>[[x-w,y-h],[x+w,y-h],[x+w,y+h],[x-w,y+h]];
+function camera(angle,outlines){
+  return {width:200,height:200,sod:200,sdd:400,pitch:1,angle,outlines};
+}
+test('perspective hull intersects each of two regions independently and avoids ghost cross-pairs',()=>{
+  const views=[0,90].map(a=>camera(a,[rect(70,100),rect(130,100)]));
+  const grid=perspectiveHull(views,64);
+  assert.ok(grid.hits.every(n=>n>0));
+  const at=(x,z)=>grid.samples[x+64*(32+64*z)];
+  assert.equal(at(17,17),1);assert.equal(at(47,47),1);
+  assert.equal(at(17,47),0);assert.equal(at(47,17),0);
+  const mesh=gridSurface(grid,1,1);
+  assert.ok(mesh.occupied>0&&!mesh.edge);
+  assert.equal(readOBJ(gridOBJ(mesh,true),{strict:true}).faces.length,mesh.faces.length*2);
+});
+test('third view reduces hull and rejects inconsistent silhouettes',()=>{
+  const views=[0,90].map(a=>camera(a,[rect(100,100,22,22)]));
+  const first=perspectiveHull(views,64);
+  const next=perspectiveHull([...views,camera(45,[rect(100,100)])],64);
+  assert.ok(first.hits[0]>next.hits[0]&&next.hits[0]>0);
+  assert.throws(()=>perspectiveHull([...views,camera(45,[rect(100,170)])],64),/empty/);
+});
+test('reject duplicate angles, invalid geometry, missing outlines and degenerate polygons',()=>{
+  const v=camera(0,[rect(100,100)]);
+  assert.throws(()=>perspectiveHull([v,v],64),/parallel/);
+  assert.throws(()=>perspectiveHull([v,{...v,angle:45,sod:10}],64),/geometry/);
+  assert.throws(()=>perspectiveHull([v,camera(45,[])],64),/geometry/);
+  assert.throws(()=>perspectiveHull([v,camera(45,[[[0,0],[1,1],[2,2]]])],64),/outlines/);
 });

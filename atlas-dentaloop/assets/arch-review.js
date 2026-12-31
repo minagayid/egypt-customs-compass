@@ -42,6 +42,18 @@
         <button type="button" class="btn small" data-apply>${t('Preview assigned units','معاينة الوحدات المحددة')}</button>
       </div>
     </details>
+    <details style="margin:1rem 0">
+      <summary>${t('Opposing scan, shell and implant checks','مراجعة الفك المقابل والتيجان والزرعات')}</summary>
+      <p>${t('Load a bite-registered opposing mesh in the same mm frame as your shell previews. +Y must point from working arch to opposing arch. Use one working arch at a time. Maximum 24 MiB / 400k triangles.','افتح مسح الفك المقابل بعد تسجيل العضة بنفس إحداثيات التيجان بالمليمتر. الاتجاه ‎+Y من فك العمل للمقابل. اشتغل على فك واحد كل مرة. الحد ٢٤ ميجابايت و٤٠٠ ألف مثلث.')}</p>
+      <label>${t('Opposing STL / OBJ / PLY','الفك المقابل STL / OBJ / PLY')} <input data-opponent type="file" accept=".stl,.obj,.ply" style="max-width:100%"></label>
+      <button type="button" class="btn ghost small" data-forget>${t('Clear opposing scan','مسح الفك المقابل')}</button>
+      <p data-opp-info aria-live="polite"></p>
+      <p>${t('Static vertical separation is sampled every 0.25 mm. Negative values flag possible overlap. Partial coverage, alignment errors and bite motion can hide contacts. Paired vertex offsets do not establish minimum wall thickness.','الفصل الرأسي ثابت على شبكة ٠٫٢٥ مم. القيمة السالبة تشير لتداخل محتمل. نقص التغطية وأخطاء المحاذاة وحركة العضة ممكن تخفي نقاط تماس. المسافة بين النقاط المتناظرة لا تثبت الحد الأدنى لسُمك التاج.')}</p>
+      <h3>${t('Implant platform spacing and axis angle','المسافة بين منصات الزرعات وزاوية المحاور')}</h3>
+      <p>${t('Mark implant sites ◇ above. Paste CAD measurements, one per line. Use platform center X Y Z in mm and outward direction vector dX dY dZ, in one frame. No interface or fit verification.','حدّد مواضع الزرعات ◇ فوق. الصق قياسات CAD، كل زرعة في سطر. استخدم مركز المنصة بالمليمتر ثم متجه المحور للخارج بنفس الإحداثيات. القياس لا يثبت توافق الوصلة أو الانطباق.')}</p>
+      <label>FDI X Y Z dX dY dZ<textarea data-axes rows="3" maxlength="4096" dir="ltr" style="width:100%;box-sizing:border-box" placeholder="11 0 0 0 0 1 0&#10;12 8 0 0 0 1 0"></textarea></label>
+      <div data-axis-results aria-live="polite"></div>
+    </details>
     <p role="status"></p>
     <div data-view hidden>
       <div data-guided hidden>
@@ -67,7 +79,7 @@
   let batch = 0, arch = null;
   const fresh = () => ({state:'missing'});
   function reset() {
-    ++batch; sites.clear(); arch=null; $('[data-guided]').hidden=true; $('[data-regions]').replaceChildren(); $('[data-info]').textContent=''; $('[data-assign]').hidden=true; $('[data-map]').value=''; picker.value=''; status.textContent=''; render();
+    ++batch; resetQA(); sites.clear(); arch=null; $('[data-guided]').hidden=true; $('[data-regions]').replaceChildren(); $('[data-info]').textContent=''; $('[data-assign]').hidden=true; $('[data-map]').value=''; picker.value=''; status.textContent=''; render();
   }
   function add(arch) {
     for (const f of arch) if (!sites.has(f)) sites.set(f,fresh());
@@ -322,7 +334,7 @@
       const count=parts.length,assignable=count>1 && count<=48;
       const preview=assignable?parts.map(idx=>samplePart(mesh.pos,idx,1500)):[whole];
       const guided=count===1?regionMesh(mesh):null;
-      sites.clear();
+      resetQA();sites.clear();
       $('[data-guided]').hidden=!guided;
       $('[data-regions]').replaceChildren();
       arch={count,guided,assignable,preview,triangles:mesh.idx.length/3,extent:whole.extent,
@@ -369,6 +381,133 @@
       if(token===batch){unlock();render()}
     }
   };
+
+  // Grid intersections on the actual triangle planes. Working +Y faces the
+  // opposing arch. Compare upper and lower envelopes only in shared XZ cells.
+  const step=0.25;
+  const mm=n=>+n.toFixed(4);
+  function envelope(pos,idx,center,upper){
+    let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;
+    for(const v of idx){
+      const x=pos[v*3]+center[0],z=pos[v*3+2]+center[2];
+      x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);
+    }
+    if(![x0,x1,z0,z1].every(v=>Number.isFinite(v)&&Math.abs(v)<1e6) || x1-x0>250 || z1-z0>250)throw Error();
+    x0=Math.ceil(x0/step);z0=Math.ceil(z0/step);
+    const w=Math.floor(x1/step)-x0+1,h=Math.floor(z1/step)-z0+1;
+    const grid=new Float64Array(w*h).fill(upper?-Infinity:Infinity);
+    let budget=30000000;
+    for(let i=0;i<idx.length;i+=3){
+      const a=3*idx[i],b=3*idx[i+1],c=3*idx[i+2];
+      const ax=(pos[a]+center[0])/step,az=(pos[a+2]+center[2])/step;
+      const bx=(pos[b]+center[0])/step,bz=(pos[b+2]+center[2])/step;
+      const cx=(pos[c]+center[0])/step,cz=(pos[c+2]+center[2])/step;
+      const det=(bx-ax)*(cz-az)-(bz-az)*(cx-ax);
+      if(Math.abs(det)<1e-12)continue;
+      const minX=Math.ceil(Math.min(ax,bx,cx)),maxX=Math.floor(Math.max(ax,bx,cx));
+      const minZ=Math.ceil(Math.min(az,bz,cz)),maxZ=Math.floor(Math.max(az,bz,cz));
+      for(let z=minZ;z<=maxZ;z++)for(let x=minX;x<=maxX;x++){
+        if(--budget<0)throw Error();
+        const u=((x-ax)*(cz-az)-(z-az)*(cx-ax))/det;
+        const v=((z-az)*(bx-ax)-(x-ax)*(bz-az))/det;
+        if(u< -1e-9 || v< -1e-9 || u+v>1+1e-9)continue;
+        const y=pos[a+1]*(1-u-v)+pos[b+1]*u+pos[c+1]*v+center[1];
+        const j=(z-z0)*w+x-x0;
+        grid[j]=upper?Math.max(grid[j],y):Math.min(grid[j],y);
+      }
+    }
+    return {grid,w,h,x0,z0};
+  }
+  let opposite=null,readNumber=0;
+  const opponent=$('[data-opponent]');
+  function forgetOpponent(){
+    readNumber++;opposite=null;opponent.value='';$('[data-opp-info]').textContent='';
+  }
+  $('[data-forget]').onclick=()=>{forgetOpponent();render()};
+  opponent.onchange=async()=>{
+    const file=opponent.files[0];
+    if(!file)return;
+    forgetOpponent();render();
+    const token=readNumber;
+    try {
+      if(file.size>24*1024*1024)throw Error();
+      const buf=await file.arrayBuffer();
+      if(token!==readNumber)return;
+      const {pos,idx}=decodeMesh(file,buf);
+      if(idx.length>1200000 || !pos.every(Number.isFinite))throw Error();
+      const surface=envelope(pos,idx,[0,0,0],false);
+      if(!surface.grid.some(Number.isFinite))throw Error();
+      opposite=surface;
+      $('[data-opp-info]').textContent=t('Opposing scan loaded • alignment unverified','تم تحميل الفك المقابل • راجع المحاذاة');
+    } catch {
+      if(token!==readNumber)return;
+      $('[data-opp-info]').textContent=t('Cannot project. Check mesh, scale, +Y and size.','راجع المجسم والمقياس والاتجاه ‎+Y وحجم الملف.');
+    }
+    render();
+  };
+  function compareBite(surface){
+    if(!opposite)return {status:'missing'};
+    if(!surface)return {status:'unavailable'};
+    let minimum=Infinity,covered=0,total=0,overlap=0;
+    for(let j=0;j<surface.grid.length;j++){
+      if(!Number.isFinite(surface.grid[j]))continue;
+      total++;
+      const x=j%surface.w+surface.x0-opposite.x0;
+      const z=Math.floor(j/surface.w)+surface.z0-opposite.z0;
+      if(x<0||x>=opposite.w||z<0||z>=opposite.h)continue;
+      const delta=opposite.grid[z*opposite.w+x]-surface.grid[j];
+      if(!Number.isFinite(delta))continue;
+      minimum=Math.min(minimum,delta);covered++;
+      if(delta<0)overlap++;
+    }
+    if(!covered)return {status:'no_coverage'};
+    return {status:overlap?'projected_overlap':'sampled',grid_mm:step,min_gap_mm:mm(minimum),
+      overlap_samples:overlap,covered_samples:covered,coverage_pct:mm(100*covered/total)};
+  }
+  function inspectShell(c,center){
+    let separation=Infinity;
+    for(let i=0;i<c.outer.length;i+=3){
+      separation=Math.min(separation,Math.hypot(c.outer[i]-c.inner[i],c.outer[i+1]-c.inner[i+1],c.outer[i+2]-c.inner[i+2]));
+    }
+    let surface=null;
+    try {surface=envelope(c.pos,c.idx,center,true)}catch{/* preview remains usable */}
+    return {surface,mesh_check:{manifold:c.manifold,margin_length_mm:mm(c.margin),
+      min_paired_offset_mm:mm(separation),triangles:c.idx.length/3}};
+  }
+  const axisInput=$('[data-axes]');
+  function resetQA(){forgetOpponent();axisInput.value=''}
+  function axes(){
+    const rows=axisInput.value.trim();
+    if(!rows)return {state:'missing'};
+    const items=[];
+    for(const line of rows.split(/\r?\n/)){
+      const [fdi,...values]=line.trim().split(/[\s,]+/);
+      if(!order.includes(fdi)||sites.get(fdi)?.state!=='implant'||items.some(a=>a.fdi===fdi)||
+         values.length!==6 || !values.every(v=>/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(v) && Math.abs(+v)<1e6))return {state:'invalid'};
+      const nums=values.map(Number),dir=nums.slice(3),norm=Math.hypot(...dir);
+      if(norm<1e-9)return {state:'invalid'};
+      items.push({fdi,base:nums.slice(0,3),dir:dir.map(v=>v/norm)});
+    }
+    const pairs=[];
+    for(const [i,a] of items.entries())for(const b of items.slice(i+1)){
+      const dot=a.dir.reduce((n,v,k)=>n+v*b.dir[k],0);
+      pairs.push({sites:[a.fdi,b.fdi],platform_spacing_mm:mm(Math.hypot(...a.base.map((x,k)=>x-b.base[k]))),
+        angle_deg:mm(Math.acos(Math.max(-1,Math.min(1,dot)))*180/Math.PI)});
+    }
+    return {state:pairs.length?'measured':'need_pair',pairs};
+  }
+  function showAxes(){
+    const result=axes(),out=$('[data-axis-results]');
+    out.replaceChildren();
+    if(result.state==='invalid')out.textContent=t('Check selected implant positions, unique FDI, coordinates and nonzero directions.','راجع مواضع الزرعات والأرقام غير المكررة والإحداثيات واتجاه المحور غير الصفري.');
+    if(result.state==='need_pair')out.textContent=t('Add a second implant for comparison.','أضف زرعة تانية للمقارنة.');
+    for(const pair of result.pairs||[]){
+      const row=document.createElement('div');
+      row.textContent=pair.sites.join(' ↔ ')+' · '+pair.platform_spacing_mm+' mm · '+pair.angle_deg+'°';
+      out.append(row);
+    }
+  }
+  axisInput.oninput=showAxes;
   function shell(raw, f, synthetic) {
     if(raw.idx.length > 300000) return {state:'large'};
     const mesh = studio.weld(raw.pos,raw.idx,raw.pos instanceof Float64Array ? 0 : 0.001);
@@ -399,7 +538,7 @@
     const points=[];
     const stride=3*Math.max(1,Math.ceil(c.outer.length/3000));
     for(let i=0;i<c.outer.length;i+=stride) points.push(center.map((x,j)=>x+c.outer[i+j]));
-    return {state:'preview',kind,synthetic,volume_mm3:+c.crownVolume.toFixed(2),points,center};
+    return {state:'preview',...inspectShell(c,center),kind,synthetic,volume_mm3:+c.crownVolume.toFixed(2),points,center};
   }
   function demo(i) {
     const raw=studio.exampleScan();
@@ -482,6 +621,7 @@
   }
   $('[type=range]').oninput=draw;
   function render(){
+    showAxes();
     const list=$('[data-list]');list.replaceChildren();
     for(const s of sites.values()) if(s.center) {
       s.sharedOriginWarning=[...sites.values()].some(other=>other!==s && other.center &&
@@ -497,6 +637,14 @@
       const line=document.createElement('div');
       line.textContent='FDI '+f+(s.part?' · #'+s.part:'')+' · '+reasons[s.state]+(s.state==='preview'?' · '+s.volume_mm3+' mm³':'')+
         (s.sharedOriginWarning?' · '+t('Overlapping centers. Check registration.','المراكز متطابقة تقريبًا. راجع المحاذاة.'):'');
+      if(s.mesh_check){
+        s.bite=compareBite(s.surface);
+        line.textContent+=t(' · Min paired offset ',' · أقل إزاحة متناظرة ')+s.mesh_check.min_paired_offset_mm+' mm';
+        if(opposite)line.textContent+=s.bite.covered_samples?
+          t(' · Min vertical gap ',' · أقل فراغ رأسي ')+s.bite.min_gap_mm+' mm · '+s.bite.coverage_pct+'%'+
+          (s.bite.overlap_samples?t(' • Possible overlap',' • تداخل محتمل'):''):
+          t(' • No shared samples',' • مفيش عينات مشتركة');
+      }
       list.append(line);
     }
     $('[data-report]').disabled=!sites.size && !arch;
@@ -504,10 +652,11 @@
   }
   $('[data-report]').onclick=()=>{
     const units=order.filter(f=>sites.has(f)).map(fdi=>{
-      const {points,center,...details}=sites.get(fdi);
+      const {points,center,surface,...details}=sites.get(fdi);
       return {fdi,...details};
     });
-    const report={scope:'Practice review only. No patient use or milling.',manufacturing:false,
+    const report={scope:'Practice review only. No patient use or milling.',manufacturing:false,implant_geometry:axes(),
+      reviewOnly:'Offsets are sampled paired distances. Static vertical gap assumes registered opposing arch, not dynamic clearance.',
       ...(arch?{scan:{component_count:arch.count,triangles:arch.triangles,extent_mm:arch.extent,assignment:'manual only',
         ...(arch.guided?{method:'Connected nearest face-centroid regions within 3D seed radii. Not preparation margins.',regions:arch.guided.regions.map(r=>r.meta)}:{})}}:{}),
       checksPending:['registration','margin','contacts','fit','occlusion','implant interface'],gap_um:30,wall_mm:1.2,units};

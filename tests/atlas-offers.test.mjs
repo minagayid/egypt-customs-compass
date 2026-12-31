@@ -37,3 +37,20 @@ test('Local descriptions get FX from the same Atlas path as the invoice widget',
   }
   assert.equal(await browserRate('USD','EGP',async()=>{throw Error('offline');}),null);
 });
+import {discover} from '../lib/customs/offer-comparison.mjs';
+import {searchStore,onRequestPost} from '../functions/api/customs/discover.js';
+test('HS and Arabic product discovery work offline and exclude malformed listings',()=>{
+  const item={source:links[0],text:'Small Electric Motors',code:'850151'};
+  const items=[item,item,{...item,source:'http://unsafe.example'}];
+  for(const q of ['محرك كهربائي','8501','8501510000','electric motor'])assert.equal(discover(items,q).length,1);
+  for(const q of ['','electric 50','8502'])assert.equal(discover(items,q).length,0);
+});
+test('Store discovery excludes external, sold out and tracking URLs and rejects arbitrary sources',async()=>{
+  await assert.rejects(searchStore('example.org','motor'));
+  const results=await searchStore('thepihut.com','pico',async u=>{
+    assert.equal(u.searchParams.get('q'),'pico');
+    return Response.json({resources:{results:{products:['/products/pico?tracking=1','https://example.org/products/x','/cart'].map(url=>({url,title:'pico'})).concat({title:'Pico',url:'/products/pico',available:false})}}});
+  });
+  assert.deepEqual(results,[{source:'https://thepihut.com/products/pico',text:'pico'}]);
+  assert.equal((await onRequestPost({request:new Request('https://example.org',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'https://example.org'})})})).status,400);
+});
