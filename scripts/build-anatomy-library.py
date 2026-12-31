@@ -686,17 +686,21 @@ def meshes(root):
         if spec not in needed:
             needed.append(spec)
 
+    # A partial fixture or incomplete checkout should fail locally before it
+    # starts an expensive network fetch for the one externally stored archive.
+    for archive in needed:
+        if archive != 'geometry/' + ARCHIVES['muscle'] and not (base / archive).is_file():
+            raise FileNotFoundError(base / archive)
     muscle_archive = geometry / ARCHIVES['muscle']
-    if 'geometry/' + ARCHIVES['muscle'] in needed and not muscle_archive.is_file():
-        # 59 MB of muscle geometry is fetched, not committed. The fetch verifies every
-        # mesh against the hash in the index, so a corrupted download cannot slip in.
+    if 'geometry/' + ARCHIVES['muscle'] in needed:
+        # A restored or interrupted cache must pass the same raw-member hashes
+        # as a fresh download before any geometry is read into the bundle.
         import importlib.util
         spec = importlib.util.spec_from_file_location(
             'fetch_muscle_geometry', Path(__file__).with_name('fetch-muscle-geometry.py'))
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        if module.main() != 0:
-            raise SystemExit('could not fetch the muscle geometry')
+        module.ensure_archive(index, muscle_archive)
 
     out = {}
     archives = {}

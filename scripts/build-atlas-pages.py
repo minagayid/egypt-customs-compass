@@ -350,6 +350,28 @@ CUSTOMS_DECLARATION_SCOPE = {
     'zh-hans': '本站公开页面不受理或提交海关申报，也未连接政府申报系统。这是有意设定的功能边界。',
 }
 
+def uk_reference(lang):
+    ar = lang == 'ar'
+    title = 'مرجع تصنيف المملكة المتحدة (يوليو 2026)' if ar else 'UK classification reference (July 2026)'
+    note = 'أكواد التصنيف فقط، وليست الرسوم الحالية أو أهلية الاستيراد. الأوصاف باللغة الإنجليزية.' if ar else 'Classification only, not current duty or import eligibility. Source descriptions are in English.'
+    label = 'الرمز الجمركي (من رقمين إلى عشرة)' if ar else 'Commodity code (2–10 digits)'
+    button = 'بحث في المرجع' if ar else 'Search reference'
+    return f"""<details class="out" id="cc-uk-reference"><summary>{title}</summary><p class="hint">{note} UK Department for Business and Trade · <a href="https://data.api.trade.gov.uk/v1/datasets/uk-tariff-2021-01-01/versions/v4.0.1563/metadata?format=html">Source v4.0.1563</a> · Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. Atlas selected classification fields.</p><label for="cc-uk-q">{label}</label><div class="searchrow"><input id="cc-uk-q" inputmode="numeric" maxlength="10" autocomplete="off"><button type="button" class="btn" id="cc-uk-search">{button}</button></div><p id="cc-uk-status" role="status"></p><ul id="cc-uk-results" class="results"></ul></details><script type="module" src="/site/customs-uk-reference.mjs?v={V}"></script>"""
+
+def geno_vocabulary(lang):
+    ar = lang == 'ar'
+    title = 'مفردات علمية مرجعية' if ar else 'Scientific reference vocabulary'
+    note = '122 مصطلحًا مختارًا باللغة الإنجليزية؛ مرجع أسماء ومعرّفات فقط، بدون استدلال جيني أو طبي.' if ar else '122 selected English labels and identifiers; reference vocabulary only, not a biological or clinical inference.'
+    label = 'ابحث بالاسم أو المعرّف' if ar else 'Label or exact identifier'
+    button = 'بحث' if ar else 'Find term'
+    return f"""<details class="out" id="gp-vocabulary"><summary>{title}</summary><p class="hint">{note}</p><p class="fine" dir="ltr"><a href="https://obofoundry.org/ontology/eco.html">Evidence &amp; Conclusion Ontology (ECO)</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>; <a href="https://obofoundry.org/ontology/po.html">Plant Ontology / Planteome (PO)</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Selected labels; adaptation by Atlas.</p><label for="gp-vocab-q">{label}</label><div class="searchrow"><input id="gp-vocab-q" maxlength="120" autocomplete="off"><button id="gp-vocab-find" class="btn" type="button">{button}</button></div><p id="gp-vocab-status" role="status"></p><ul id="gp-vocab-results" class="results"></ul></details><script type="module" src="/genopedia/vocabulary.mjs?v={V}"></script>"""
+
+def anatomy_external_references(lang):
+    ar = lang == 'ar'
+    title = 'مراجع تشريحية تعليمية خارجية (GLB)' if ar else 'External educational anatomy references (GLB)'
+    note = 'المراجع دي مستقلة عن مكتبة Atlas Form. العارض الحالي يدعم OBJ فقط، والملفات الخارجية لا تُفتح فيه ولا تُستخدم سريريًا أو للتصنيع.' if ar else 'Separate from Atlas Form’s downloadable OBJ library. The current viewer cannot load these GLBs. External educational references only, not clinical or manufacturing geometry.'
+    return f"""<details id="atlas-external-anatomy" class="out"><summary>{title}</summary><p class="hint">{note}</p><ul><li><a href="https://github.com/tejasghalsasi/anatomy-atelier/tree/1da776126a81dd803fd12d22e6723522db3bb3b5/public/models">13 HRA-derived educational organ GLBs</a> — Human Reference Atlas / HuBMAP, VH_Male v1.2; optimized with meshopt; <a href="https://github.com/tejasghalsasi/anatomy-atelier/blob/1da776126a81dd803fd12d22e6723522db3bb3b5/ASSETS.md">attribution and CC BY 4.0</a>.</li><li><a href="https://github.com/Charleeh/ecorche/tree/320805e06aee51e2e6f6b22533eb2a59d43f2d4d/model">Écorché educational GLB</a> — simplified, mirrored and displaced derivative of BodyParts3D and Z-Anatomy, separate <a href="https://github.com/Charleeh/ecorche/blob/320805e06aee51e2e6f6b22533eb2a59d43f2d4d/ATTRIBUTION.md">CC BY-SA 4.0 attribution</a>.</li></ul></details>"""
+
 def demo_customs(t, lang):
     return f'''
 <div class="tool">
@@ -1938,6 +1960,9 @@ def notice_page(lang, p):
             '<div class="actions"><a class="btn" href="/innovator/">%s</a>'
             '<a class="btn ghost" href="%s/">%s</a></div>\n</section></div>'
             % (p[lang]['name'], n['title'], n['lede'], n['cta'], pref(lang) or '', NAV[lang]['home']))
+    if p['key'] == 'innovator':
+        reference_title = {'hi': 'आधिकारिक CPC वर्गीकरण संदर्भ (केवल लिंक)', 'zh-hans': '官方 CPC 分类参考（仅链接）'}.get(lang, 'Official CPC classification references (links only)')
+        body += f'<div class="wrap narrow"><details id="iv-cpc-reference" class="out"><summary>{reference_title}</summary><p><a href="https://www.cooperativepatentclassification.org/cpcSchemeAndDefinitions/bulk">CPC bulk resources</a> · <a href="https://www.cooperativepatentclassification.org/CPCRevisions/prereleases">CPC prerelease</a> · <a href="https://www.cooperativepatentclassification.org/cpcSchemeAndDefinitions/CPCopenLinkedData">CPC linked open data</a></p></details></div>'
     # The active href is the locale's own route: the nav links are prefixed, so an
     # unprefixed active matched nothing and the notice page marked no nav link at all.
     return chrome(lang, pref(lang) + '/' + p['key'] + '/', body, n['title'] + ' · Atlas Workbench',
@@ -1949,10 +1974,11 @@ HOMZ_PUBLIC_INFO = {'en': ('Public symptom assessment is unavailable', 'No sympt
 def homz_public_info(lang):
     heading, scope, help_text, lab = HOMZ_PUBLIC_INFO[lang]
     pre = pref(lang)
+    reference_label = {"en":"Medicine identity source references","ar":"مصادر الهوية الدوائية","es":"Fuentes de identificación de medicamentos","de":"Quellen zur Arzneimittelidentität","fr":"Sources d’identification des médicaments","ru":"Источники идентификации лекарств","hi":"औषधि पहचान के स्रोत","zh-hans":"药品身份信息来源"}[lang]
     body = f'''<div class="wrap narrow"><section class="page-head"><p class="eyebrow">HomzDoctor</p><h1>{html.escape(heading)}</h1>
 <p class="hd-standing-help" data-standing-help="1">{html.escape(help_text)}</p>
 <p class="lede" data-homz-nonassessment="1">{html.escape(scope)}</p>
-<p><a class="btn" href="{pre}/homzdoctor/model-lab/">{html.escape(lab)}</a></p></section></div>'''
+<p><a class="btn" href="{pre}/homzdoctor/model-lab/">{html.escape(lab)}</a></p><p><a class="textlink" href="/homzdoctor/medicine-reference/">{html.escape(reference_label)}</a></p></section></div>'''
     return chrome(lang, pre + "/homzdoctor/", body, "HomzDoctor · Atlas Workbench", scope, "/homzdoctor/", extra_head=f'<link rel="stylesheet" href="/homzdoctor/homz.css?v={V}">')
 
 
@@ -1968,9 +1994,9 @@ def project_page(lang, p):
         # connection, which is a defect nobody sees on a fast one.
         head_extra = '<link rel="stylesheet" href="/genopedia/profile.css">'
         demo = ('<div id="profile"></div>'
-                '<script type="module" src="/genopedia/profile.mjs"></script>')
+                '<script type="module" src="/genopedia/profile.mjs"></script>') + geno_vocabulary(lang)
     elif p['key'] == 'customs':
-        demo = demo_customs(t, lang)
+        demo = demo_customs(t, lang) + uk_reference(lang)
     elif p['key'] == 'homzdoctor':
         # The form needs the field labels from the project copy and the button and
         # note from the page strings, so it reads both rather than guessing which
@@ -1999,7 +2025,7 @@ def project_page(lang, p):
         demo = (demo + atlas_form_gallery(lang, V)
                 + f'<script type="module" src="/site/anatomy-gallery.js?v={V}"></script>'
                 + anatomy_library_panel(lang)
-                + f'<script type="module" src="/site/anatomy-library.js?v={V}"></script>')
+                + f'<script type="module" src="/site/anatomy-library.js?v={V}"></script>') + anatomy_external_references(lang)
     tags = ''.join(f'<span class="tag {"sample" if p["key"]=="homzdoctor" else ""}">{x}</span>' for x in d['tags'])
     host = SRC.get(p['key'], '')
     notes = ''
@@ -2524,7 +2550,7 @@ def not_found():
     return page.replace('</title>', '</title>\n<meta name="robots" content="noindex">')
 
 
-ASSET_FILES = ('theme.js', 'site.css', 'site.js', 'webmcp.js', 'signin.js', 'account.js', 'account.css', 'innovator.js', 'genopedia.js', 'homzdoctor.js', 'procad.js', 'mesh-obj.js', 'customs.js', 'customs-photo.js', 'customs-check.js', 'customs-origin.js', 'anatomy-gallery.css', 'anatomy-gallery.js', 'anatomy-library.css', 'anatomy-library.js', 'three.module.js', 'three.core.js')
+ASSET_FILES = ('theme.js', 'site.css', 'site.js', 'webmcp.js', 'signin.js', 'account.js', 'account.css', 'innovator.js', 'genopedia.js', 'homzdoctor.js', 'procad.js', 'mesh-obj.js', 'customs.js', 'customs-photo.js', 'customs-check.js', 'customs-origin.js', 'customs-uk-reference.mjs', 'anatomy-gallery.css', 'anatomy-gallery.js', 'anatomy-library.css', 'anatomy-library.js', 'three.module.js', 'three.core.js')
 
 
 def asset_version(root):

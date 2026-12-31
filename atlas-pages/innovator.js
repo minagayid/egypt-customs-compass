@@ -431,9 +431,10 @@ var innovatorDisclosureConsent = (function () {
            a document link, and no text was read here. Claiming otherwise was the row telling a
            small lie about work that never happened. */
         var av = pt.availability || { state: 'linked' };
-        var meta = [pt.kind, pt.date, pt.source].filter(Boolean).join(' · ');
+        var pub = patentPublicationMeta(pt);
+        var meta = [pub.kind, pub.date, pt.source, patentCategoryWords(pub)].filter(Boolean).join(' · ');
         lines.push('<li data-state="patent" data-availability="' + esc(av.state || '') + '">' +
-          '<a href="' + esc(pt.url || '#') + '" rel="noopener" target="_blank">' + esc(pt.number || '') + '</a>' +
+          '<a href="' + esc(pt.url || '#') + '" rel="noopener" target="_blank">' + esc(pub.number) + '</a>' +
           (meta ? ' · ' + esc(meta) : '') + ' \u2014 ' + esc(stateText(av.state)) +
           (av.snapshot ? ' (' + esc(av.snapshot) + ')' : '') +
           (av.retrieved ? ' · ' + esc(av.retrieved) : '') + '</li>');
@@ -819,7 +820,13 @@ var innovatorDisclosureConsent = (function () {
     epSources.className = 'pd-note';
     epSources.id = 'iv-patent-sources';
     epSources.setAttribute('aria-live', 'polite');
+    var classRef = document.createElement('p');
+    classRef.className = 'pd-note';
+    var classArabic = document.documentElement.lang === 'ar';
+    classRef.textContent = classArabic ? 'مراجع التصنيف الرسمية (روابط فقط): نسخة CPC 2026.08؛ نسخة 2027.01 مُعلنة مسبقًا، ويبدأ تطبيقها في 1 يناير 2027. لا تُستخدم هذه المراجع تلقائيًا في البحث.' : 'Official classification references (links only): CPC 2026.08; 2027.01 was prereleased for entry into force on 1 January 2027. These references are not automatically used for the search.';
+    [['https://www.cooperativepatentclassification.org/cpcSchemeAndDefinitions/bulk','CPC — official bulk resources'],['https://www.cooperativepatentclassification.org/CPCRevisions/prereleases','CPC — prerelease / CPC to IPC concordance'],['https://www.cooperativepatentclassification.org/cpcSchemeAndDefinitions/CPCopenLinkedData','CPC linked open data — official resource']].forEach(function(entry){ var separator = document.createElement('span'); separator.textContent = ' · '; classRef.append(separator); var link = document.createElement('a'); link.href = entry[0]; link.rel = 'noopener noreferrer'; link.target = '_blank'; link.textContent = entry[1]; classRef.append(link); });
     epPanel.append(epTitle, epLead, epIntro, epSources, epLinks, epForm);
+    epPanel.append(classRef);
 
     sourceName = function (name) {
       if (name === 'EPO Linked Open Data') return L('iv_src_epo', 'EPO Linked Open Data');
@@ -1053,11 +1060,45 @@ var innovatorDisclosureConsent = (function () {
      not with number and date. Reading the second pair only is why an exported patent used
      to carry "ID - undefined" and "DA - undefined": the fields the export printed were
      never the fields the register sent. Both shapes are read here. */
+  /* Publication kind depends on issuing authority. The category is metadata,
+     not confirmation of claim text, status, or availability. */
+  function patentPublicationMeta(pt) {
+    var number = pt.publicationNumber || pt.number || '';
+    var date = (pt.dates && pt.dates.publication) || pt.date || '';
+    var kind = pt.kind || '';
+    var match = typeof number === 'string' && number.match(/^(EP|WO|US)(\d+)([AB][1-9])$/);
+    if (match && ((match[1] === 'EP' && match[2].length !== 7) || (match[1] === 'WO' && match[2].length !== 10))) match = null;
+    var authority = match ? match[1] : '';
+    var category = 'unresolved';
+    if (match && kind === match[3]) {
+      if (authority === 'EP' && kind === 'A4') category = 'supplementary_european_search_report';
+      if (authority === 'EP' && kind === 'A3') category = 'later_search_report';
+      if (authority === 'WO' && kind === 'A3') category = 'later_international_search_report';
+      if (authority === 'WO' && kind === 'A4') category = 'article_19_amendments_or_statement';
+    }
+    return { number: number, date: date, kind: kind, authority: authority, category: category };
+  }
+  function patentCategoryWords(meta) {
+    var labels = {
+      supplementary_european_search_report: 'Supplementary European search report',
+      later_search_report: 'Later European search report',
+      later_international_search_report: 'Later international search report',
+      article_19_amendments_or_statement: 'Article 19 amended claims and/or statement',
+      unresolved: 'Publication subtype not verified'
+    };
+    var ar = {
+      supplementary_european_search_report: 'تقرير بحث أوروبي تكميلي',
+      later_search_report: 'تقرير بحث أوروبي لاحق',
+      later_international_search_report: 'تقرير بحث دولي لاحق',
+      article_19_amendments_or_statement: 'مطالبات معدلة و/أو بيان وفق المادة 19',
+      unresolved: 'نوع النشر التفصيلي غير متحقق'
+    };
+    return (document.documentElement.lang === 'ar' ? ar : labels)[meta.category];
+  }
   function patentDossierRows() {
     return dossierPatents.map(function (pt) {
-      var number = pt.publicationNumber || pt.number || '';
-      var date = (pt.dates && pt.dates.publication) || pt.date || '';
-      return { number: number, kind: pt.kind || '', date: date, source: pt.source || '', url: pt.url || '',
+      var meta = patentPublicationMeta(pt);
+      return { number: meta.number, kind: meta.kind, date: meta.date, authority: meta.authority, category: meta.category, source: pt.source || '', url: pt.url || '',
         state: 'metadata_only', text: 'not checked', retrieved: pt.retrieved || '' };
     });
   }
@@ -1090,7 +1131,7 @@ var innovatorDisclosureConsent = (function () {
       return lines.join('\n');
     });
     patentDossierRows().forEach(function (pt) {
-      body.push([pt.number, pt.kind, pt.date, pt.source, pt.state, 'text: ' + pt.text].join(' · ') +
+      body.push([pt.number, pt.kind, pt.date, pt.source, pt.state, 'authority: ' + pt.authority, 'publication subtype: ' + pt.category, 'text: ' + pt.text].join(' · ') +
         '\n   ' + pt.url + '\n   retrieved: ' + pt.retrieved);
     });
     /* What each register did on this search travels with the file: an export that says
@@ -1177,7 +1218,7 @@ var innovatorDisclosureConsent = (function () {
       var a = document.createElement('a');
       a.href = pt.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = pt.number;
       var meta = document.createElement('span'); meta.className = 'dmeta';
-      meta.textContent = [pt.kind, pt.date, pt.source, stateText(pt.state)].join(' · ');
+      meta.textContent = [pt.kind, pt.date, pt.source, patentCategoryWords(pt), stateText(pt.state)].join(' · ');
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'btn ghost small'; b.textContent = L('remove', 'Remove');
       b.setAttribute('aria-label', b.textContent + ' ' + pt.number);
@@ -1884,7 +1925,7 @@ var innovatorDisclosureConsent = (function () {
     var rows = [['title', 'authors', 'first_author', 'author_count', 'journal', 'year', 'type', 'doi', 'cited_by', 'added',
                  'kind', 'published', 'source', 'state', 'snapshot', 'number', 'readable', 'retrieved', 'source_url',
                  'record_id', 'all_sources', 'date_precision', 'date_status', 'date_evidence', 'retracted', 'corrected', 'open_access',
-                 'range_status', 'range_from', 'range_to']];
+                 'range_status', 'range_from', 'range_to', 'publication_authority', 'publication_subtype']];
     dossier.forEach(function (p) {
       var names = (p.authorList && p.authorList.length) ? p.authorList : (p.author ? [p.author] : []);
       rows.push([p.title, names.join('; '), p.author || '', String(p.authors ?? (names.length || '')),
@@ -1893,14 +1934,14 @@ var innovatorDisclosureConsent = (function () {
                  p.id || '', (p.sources || []).join('; '), p.iso ? datePrecision(p.iso) : '',
                  p.dateStatus || (p.iso ? 'known' : 'unknown'), evidenceLine(p),
                  p.retracted ? 'yes' : 'no', p.corrected ? 'yes' : 'no', (p.oa && p.oa.url) || '',
-                 p.rangeStatus || '', p.rangeFrom || '', p.rangeTo || '']);
+                 p.rangeStatus || '', p.rangeFrom || '', p.rangeTo || '', '', '']);
     });
     patentDossierRows().forEach(function (pt) {
       rows.push(['', '', '', '0', '', String(pt.date || '').slice(0, 4),
                  'patent', '', '0', '', pt.kind, pt.date, pt.source,
                  pt.state, '', pt.number, pt.text, pt.retrieved, pt.url,
                  pt.number, pt.source, pt.date ? datePrecision(pt.date) : '', pt.date ? 'known' : 'unknown',
-                 pt.date && pt.source ? pt.source + ' ' + pt.date : '', '', '', '', '', '', '']);
+                 pt.date && pt.source ? pt.source + ' ' + pt.date : '', '', '', '', '', '', '', pt.authority, pt.category]);
     });
     return rows.map(function (r) {
       return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
@@ -1915,7 +1956,7 @@ var innovatorDisclosureConsent = (function () {
     patentDossierRows().forEach(function (pt) {
       out.push('TY  - PAT', 'ID  - ' + pt.number, 'PB  - ' + pt.source, 'DA  - ' + pt.date,
         'M3  - kind ' + pt.kind, 'UR  - ' + pt.url, 'N1  - availability: ' + pt.state,
-        'N1  - text: ' + pt.text, 'Y2  - ' + pt.retrieved,
+        'N1  - text: ' + pt.text, 'N1  - publication authority: ' + pt.authority, 'N1  - publication subtype: ' + pt.category, 'Y2  - ' + pt.retrieved,
         /* A blank field reads as a loss unless the file says otherwise, and this is the
            file the reader keeps: the note sits beside the blank it explains. */
         ...(pt.kind ? [] : ['N1  - ' + L('ris_note', 'M3 is empty because the register sent no document kind; the kind is usually the last part of the publication number, such as B1 in EP0328049B1.')]),

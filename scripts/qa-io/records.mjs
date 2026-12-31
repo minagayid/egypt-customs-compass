@@ -20,7 +20,7 @@ let saved=[]
 context.readArr=()=>structuredClone(saved)
 context.writeArr=(_,rows)=>saved=structuredClone(rows)
 vm.createContext(context)
-const sections=[section('  function keep(p)','  /* The chat panel'),section('  function cutoffExplanation','\n  }\n')+'\n  }',section('  function doiUrl(','\n'),section(src.includes('function sameDossierEntry')?'  function sameDossierEntry':'  function renderResults()', '  function patentKey'),section('  function patentDossierRows()', '  /* The count is its own line'),section('  function dossierCsv()', '  var consentEl'),section('  var csvBtn','\n  });\n',src)+'\n  });',section('  if (dlBtn) dlBtn.addEventListener','\n  });\n')+'\n  });',section('function exportPanel(p)','\n}',gp)+'\n}']
+const sections=[section('  function keep(p)','  /* The chat panel'),section('  function cutoffExplanation','\n  }\n')+'\n  }',section('  function doiUrl(','\n'),section(src.includes('function sameDossierEntry')?'  function sameDossierEntry':'  function renderResults()', '  function patentKey'),section('  function patentPublicationMeta(', '  function patentDossierRows()'),section('  function patentDossierRows()', '  /* The count is its own line'),section('  function dossierCsv()', '  var consentEl'),section('  var csvBtn','\n  });\n',src)+'\n  });',section('  if (dlBtn) dlBtn.addEventListener','\n  });\n')+'\n  });',section('function exportPanel(p)','\n}',gp)+'\n}']
 vm.runInContext(sections.join('\n'),context)
 const first={id:'sample:A',title:'One',doi:'',source:'Sample'},second={...first,id:'sample:B',title:'Two'}
 const add=i=>context.listEl.children[i].children.at(-1).children.at(-1)

@@ -11,7 +11,7 @@ def check(name,fn):
 papers=json.loads((p/'expected.json').read_text())
 csvfile=p/'atlas-innovator-dossier.csv'
 with csvfile.open(encoding='utf-8-sig',newline='') as f: rows=list(csv.DictReader(f,strict=True))
-check('CSV BOM + 30-field layout',lambda:csvfile.read_bytes().startswith(b'\xef\xbb\xbf') and len(rows)==9 and all(len(r)==30 and None not in r.values() for r in rows))
+check('CSV BOM + 32-field layout',lambda:csvfile.read_bytes().startswith(b'\xef\xbb\xbf') and len(rows)==9 and all(len(r)==32 and None not in r.values() and 'publication_authority' in r and 'publication_subtype' in r for r in rows))
 check('CSV author counts',lambda:all(int(r['author_count'])==d['authorCount'] for r,d in zip(rows,papers)))
 check('CSV patent publication',lambda:rows[-1]['published']=='2025-01-01' and rows[-1]['number']=='TEST001' and rows[-1]['state']=='metadata_only')
 check('CSV carries caution flags',lambda:rows[0]['range_status']=='outside' and rows[2]['retracted']=='yes')

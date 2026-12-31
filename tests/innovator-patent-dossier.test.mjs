@@ -12,6 +12,7 @@ const extract = (name, next) => {
 };
 const formats = [
   extract('cutoffExplanation', '  /* Why a record'),
+  extract('patentPublicationMeta', '  function patentCategoryWords('),
   extract('patentDossierRows', '  function dossierText('),
   extract('dossierText', '  function logText('),
   extract('dossierCsv', '  /* A .ris file'),

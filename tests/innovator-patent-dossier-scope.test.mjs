@@ -11,6 +11,7 @@ const extract = (name, next) => {
   return js.slice(start, end).trimEnd();
 };
 const formats = [
+  extract('patentPublicationMeta', '  function patentCategoryWords('),
   extract('patentDossierRows', '  function dossierText('),
   extract('dossierText', '  function logText('),
   extract('dossierCsv', '  /* A .ris file'),
@@ -64,4 +65,17 @@ test('the export reads the dossier, the add path writes it, and the count agrees
   assert.ok(!/patents\.push\(record\)/.test(js), 'a register row must not be pushed straight into the dossier');
   assert.match(js, /var n = dossier\.length \+ dossierPatents\.length/, 'the count must be what the file will carry');
   assert.match(js, /function wirePatentAddButtons\(\)/, 'a patent row needs its own add control');
+});
+
+test('authority-specific A4 classification does not conflate EP search report and WO amended claims',()=>{
+ const ep={publicationNumber:'EP3633608A4',kind:'A4',dates:{publication:'2020-06-03'},source:'fixture'};
+ const wo={number:'WO2020112532A4',kind:'A4',date:'2020-10-01',source:'fixture'};
+ const wrong={number:'WO2020112532A4',kind:'A3',date:'2020-10-01'};
+ const ctx=run([ep,wo,wrong],[]);
+ const rows=ctx.patentDossierRows();
+ assert.equal(rows[0].category,'supplementary_european_search_report');
+ assert.equal(rows[1].category,'article_19_amendments_or_statement');
+ assert.equal(rows[2].category,'unresolved');
+ assert.ok(rows.every(row=>row.state==='metadata_only'&&row.text==='not checked'));
+ for(const f of ['dossierText','dossierCsv','risText']){const text=ctx[f]();assert.match(text,/supplementary_european_search_report/);assert.match(text,/article_19_amendments_or_statement/);assert.match(text,/2020-06-03/);assert.match(text,/2020-10-01/);}
 });

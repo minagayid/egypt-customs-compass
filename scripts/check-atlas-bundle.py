@@ -88,6 +88,62 @@ SOURCE_HOSTS = (SITE_HOST, "api.crossref.org", "api.openalex.org", "doi.org", "r
                 "www.customs.gov.eg")
 
 
+# New reference-only panels publish explicit, attributed citations. These exact
+# destinations are permitted ONLY as navigation links on their named pages,
+# never as external script/image/frame/resource origins or a runtime API.
+REFERENCE_LINKS = {
+    '/customs/': frozenset((
+        'https://data.api.trade.gov.uk/v1/datasets/uk-tariff-2021-01-01/versions/v4.0.1563/metadata?format=html',
+        'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/',
+    )),
+    '/genopedia/': frozenset((
+        'https://obofoundry.org/ontology/eco.html',
+        'https://obofoundry.org/ontology/po.html',
+    )),
+    '/procad/': frozenset((
+        'https://github.com/tejasghalsasi/anatomy-atelier/tree/1da776126a81dd803fd12d22e6723522db3bb3b5/public/models',
+        'https://github.com/tejasghalsasi/anatomy-atelier/blob/1da776126a81dd803fd12d22e6723522db3bb3b5/ASSETS.md',
+        'https://github.com/Charleeh/ecorche/tree/320805e06aee51e2e6f6b22533eb2a59d43f2d4d/model',
+        'https://github.com/Charleeh/ecorche/blob/320805e06aee51e2e6f6b22533eb2a59d43f2d4d/ATTRIBUTION.md',
+    )),
+    '/dentaloop/': frozenset((
+        'https://data.gov.tw/dataset/125915',
+        'https://data.gov.tw/license',
+        'https://www.data.gouv.fr/datasets/centres-de-soins-en-ile-de-france',
+        'https://www.etalab.gouv.fr/licence-ouverte-open-licence/',
+    )),
+    '/innovator/': frozenset((
+        'https://www.cooperativepatentclassification.org/CPCRevisions/prereleases',
+        'https://www.cooperativepatentclassification.org/cpcSchemeAndDefinitions/CPCopenLinkedData',
+        'https://www.cooperativepatentclassification.org/cpcSchemeAndDefinitions/bulk',
+    )),
+    '/homzdoctor/medicine-reference/': frozenset((
+        'https://open.fda.gov/data/orangebook/',
+        'https://open.fda.gov/license/',
+        'https://www.swissmedic.ch/swissmedic/en/home.html',
+        'https://base-donnees-publique.medicaments.gouv.fr/',
+        'https://data.gov.sg/datasets/d_767279312753558cbf19d48344577084/view',
+        'https://data.gov.tw/en/datasets/9123',
+        'https://www.canada.ca/en/health-canada/services/drugs-health-products/drug-products/drug-product-database/what-data-extract-drug-product-database.html',
+    )),
+}
+
+
+def official_reference_link(page, ref, parsed):
+    if not page.endswith('/index.html'):
+        return False
+    _lang, route = split_lang('/' + page[:-len('index.html')])
+    return (ref in parsed.links and ref not in parsed.refs and ref not in parsed.frames
+            and ref in REFERENCE_LINKS.get(route, ()))
+
+def homz_nonassessment(page, prefix):
+    return ('data-homz-nonassessment="1"' in page
+            and 'data-standing-help="1"' in page
+            and ('href="/' + prefix + 'homzdoctor/model-lab/"') in page
+            and '/site/homzdoctor.js' not in page
+            and not re.search(r'<(?:form|input|textarea)\b', page, re.I))
+
+
 class Page(HTMLParser):
     def __init__(self, html):
         super().__init__()
@@ -220,7 +276,8 @@ with ZipFile(argv[1]) as bundle:
                                         and ref in parsed.links and ref not in parsed.refs
                                         and ref == "https://www.nhs.uk/nhs-services/gps/what-to-ask-your-doctor/")
                 beacon = ref == BEACON_URL
-                must(host in SOURCE_HOSTS or official_visit_guide or beacon,
+                must(host in SOURCE_HOSTS or official_visit_guide or beacon
+                     or official_reference_link(page, ref, parsed),
                      "Unexpected external origin in %s: %s" % (page, ref))
                 continue
             if ref.startswith("/"):
@@ -311,7 +368,16 @@ with ZipFile(argv[1]) as bundle:
             must(want in parsed.links, "Navigation misses %s on %s" % (p, route))
 
     # Each project page carries its demo and its stated limits.
+    # The current main intentionally disables public symptom intake. Assert the
+    # containment instead of requiring the retired assessment demo script.
+    for lang in LOCALES:
+        prefix = "" if lang == "en" else lang + "/"
+        path = prefix + "homzdoctor/index.html"
+        page = read(path)
+        must(homz_nonassessment(page, prefix), "Unsafe or incomplete HomzDoctor landing: " + path)
     for project in PROJECTS:
+        if project == "homzdoctor":
+            continue
         for prefix in ("", "ar/", "es/"):
             page = read("%s%s/index.html" % (prefix, project))
             if project == "genopedia":
