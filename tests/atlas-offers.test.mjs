@@ -22,3 +22,18 @@ test('An unavailable or stale future quote never becomes zero',async()=>{
   const rows=await compare(links,'EGP',new AbortController().signal,async (url,init)=>({ok:true,json:async()=>init.body?{read}:{ok:true,rate:1,base:'USD',quote:'EGP',source:'test',as_of:'2099-01-01'}}));
   assert.ok(rows.every(r=>r.unavailable&&!('value' in r)));
 });
+
+import {browserRate} from '../lib/customs/browser-engine.mjs';
+test('Local descriptions get FX from the same Atlas path as the invoice widget',async()=>{
+  const receipt={ok:true,base:'USD',quote:'EGP',as_of:'2026-12-29',rate:53.8068,source:{name:'test',url:'https://example.org'}};
+  const request=async(url,opts)=>{
+    assert.equal(url,'/api/customs/fx?base=USD&quote=EGP');
+    assert.equal(opts.credentials,'omit');
+    return {ok:true,json:async()=>receipt};
+  };
+  assert.equal((await browserRate('USD','EGP',request)).rate,53.8068);
+  for(const bad of [{base:'EUR'},{rate:0},{rate:Infinity},{source:null},{as_of:'2099-01-01'}]){
+    assert.equal(await browserRate('USD','EGP',async()=>({ok:true,json:async()=>({...receipt,...bad})})),null);
+  }
+  assert.equal(await browserRate('USD','EGP',async()=>{throw Error('offline');}),null);
+});
