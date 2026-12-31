@@ -9,6 +9,7 @@
   const reasons = {
     missing:t('Needs a segmented die','مطلوب ملف منفصل للتحضير'),
     implant:t('Implant site • verify scan body and interface in lab CAD','موضع زرعة • راجع جسم المسح والوصلة مع المعمل'),
+    precision_review:t('Original scan only • small features collapse at design precision. Review the margin in CAD.','المسح الأصلي فقط • تفاصيل دقيقة بتضيع عند تحويل الدقة. راجع خط النهاية في برنامج التصميم.'),
     scan_only:t('Scan only • no open margin. Export the isolated preparation with its margin.','عرض المسح فقط • مفيش حافة مفتوحة. صدّر التحضير منفصل بخط النهاية.'),
     degenerate:t('Zero-area triangle. Review the original mesh and re-export.','مثلث مساحته صفر. راجع المجسّم الأصلي وصدّره من جديد.'),
     invalid:t('Check mesh, scale and open margin','راجع المجسّم والمقياس وخط النهاية المفتوح'),
@@ -175,7 +176,7 @@
   function decodeMesh(file,buf){
     if(/\.ply$/i.test(file.name))return parsePLY(buf);
     if(/\.obj$/i.test(file.name))return studio.parseOBJ(new TextDecoder('utf-8',{fatal:true}).decode(buf));
-    if(/\.stl$/i.test(file.name))return studio.parseSTL(buf);
+    if(/\.stl$/i.test(file.name))return studio.parseSTL(buf,true);
     throw Error('Invalid extension');
   }
 
@@ -315,7 +316,7 @@
       if(token!==batch)return;
       const raw=decodeMesh(file,buf);
       if(raw.idx.length>1200000 || raw.pos.length>3600000)throw Error();
-      const mesh=studio.weld(raw.pos,raw.idx);
+      const mesh=studio.weld(raw.pos,raw.idx,raw.pos instanceof Float64Array ? 0 : 0.001);
       const whole=samplePart(mesh.pos,mesh.idx,20000);
       const parts=studio.components(mesh.pos,mesh.idx);
       const count=parts.length,assignable=count>1 && count<=48;
@@ -370,7 +371,7 @@
   };
   function shell(raw, f, synthetic) {
     if(raw.idx.length > 300000) return {state:'large'};
-    const mesh = studio.weld(raw.pos,raw.idx);
+    const mesh = studio.weld(raw.pos,raw.idx,raw.pos instanceof Float64Array ? 0 : 0.001);
     if (studio.components(mesh.pos,mesh.idx).length !== 1) throw Error();
     const lo=[Infinity,Infinity,Infinity], hi=lo.map(x=>-x);
     mesh.pos.forEach((x,i)=>{const a=i%3;lo[a]=Math.min(lo[a],x);hi[a]=Math.max(hi[a],x)});
@@ -383,6 +384,14 @@
       const points=[];
       for(let j=0;j<mesh.pos.length;j+=3*Math.ceil(mesh.pos.length/3000))points.push(Array.from(mesh.pos.slice(j,j+3)));
       return {state:'scan_only',synthetic,points,center};
+    }
+    if(mesh.pos instanceof Float64Array){
+      const reduced=studio.weld(raw.pos,raw.idx);
+      if(reduced.pos.length!==mesh.pos.length){
+        const points=[];
+        for(let j=0;j<mesh.pos.length;j+=3*Math.ceil(mesh.pos.length/3000))points.push(Array.from(mesh.pos.slice(j,j+3)));
+        return {state:'precision_review',synthetic,points,center};
+      }
     }
     const {crown:c}=studio.designFromScan(mesh,0.03,1.2,kind);
     if(!c.manifold || c.loops.length!==1 || !(c.crownVolume>0.001 && c.area>0.001) ||

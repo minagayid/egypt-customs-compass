@@ -41,7 +41,7 @@ async function waitForBatch(){
 console.log('DentaLoop practice arch tests passed');
 // Exercise both supplied, unmodified research assets. Neither is a millable crown.
 const {readFileSync}=await import('node:fs');
-for (const [suffix,state] of [['','scan_only'],['-36','degenerate']]) {
+for (const [suffix,state] of [['','scan_only'],['-36','precision_review']]) {
   const bytes=readFileSync(new URL('../atlas-dentaloop/assets/prepared-36-G1-R-1-A'+suffix+'.stl',import.meta.url));
   $('[data-reset]').onclick();
   picker.files=[{name:'36.stl',size:bytes.length,arrayBuffer:async()=>bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)}];
@@ -151,3 +151,11 @@ for(let x=150;x<650;x+=20){
 const realReport=await scanReport();
 assert.ok(realReport.regions[0].faces>0 && realReport.regions[0].faces<realReport.triangles);
 console.log('Connected strip, radius, marker and unmodified research STL passed',realReport.triangles,realReport.regions);
+
+const study=readFileSync(new URL('../atlas-dentaloop/assets/prepared-36-G1-R-1-A-36.stl',import.meta.url));
+const original=s.parseSTL(study,true);
+assert.equal(original.idx.length/3,15058);
+const preserved=s.weld(original.pos,original.idx,0);
+assert.equal(preserved.pos.length/3,7708);
+assert.equal(s.openBoundaryCount(preserved.idx),356);
+assert.throws(()=>s.parseSTL(study),/Invalid triangle/);

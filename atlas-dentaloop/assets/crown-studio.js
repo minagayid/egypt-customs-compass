@@ -388,18 +388,20 @@ function capLoops(pos, loops, reverse) {
 }
 
 /* ---------------- file readers ---------------- */
-function meshNumber(token) {
+function meshNumber(token, precise = false) {
   if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(token)) throw Error('Invalid mesh number');
   const n = Math.fround(Number(token));
   if (!Number.isFinite(n)) throw Error('Invalid mesh coordinate');
-  return n;
+  return precise === true ? Number(token) : n;
 }
 function checkTriangle(p, a, b, c) {
   const ux = p[b]-p[a], uy = p[b+1]-p[a+1], uz = p[b+2]-p[a+2];
   const vx = p[c]-p[a], vy = p[c+1]-p[a+1], vz = p[c+2]-p[a+2];
   if (!(Math.hypot(uy*vz-uz*vy, uz*vx-ux*vz, ux*vy-uy*vx) > 0)) throw Error('Invalid triangle');
 }
-function parseSTL(buf) {
+// Review can preserve the original decimal vertices. Keep the stricter
+// float32 validation for the existing single-crown and field workflows.
+function parseSTL(buf, preserveDecimals = false) {
   if (ArrayBuffer.isView(buf)) buf = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
   const dv = new DataView(buf);
   const n = buf.byteLength >= 84 ? dv.getUint32(80, true) : 0;
@@ -442,14 +444,14 @@ function parseSTL(buf) {
             tokens[15] !== 'vertex' || tokens[19] !== 'endloop' || tokens[20] !== 'endfacet')
           throw Error('Invalid facet');
         tokens.slice(2,5).forEach(meshNumber);
-        const vertices = [8,12,16].map(i => tokens.slice(i,i+3).map(meshNumber));
+        const vertices = [8,12,16].map(i => tokens.slice(i,i+3).map(v => meshNumber(v,preserveDecimals)));
         for (const pt of vertices) coords.push(...pt);
         count++;
         tokens = [];
       }
     }
     if (inside || !count) throw Error('Incomplete STL');
-    pos = new Float32Array(coords);
+    pos = preserveDecimals ? new Float64Array(coords) : new Float32Array(coords);
   }
   for (let i = 0; i < pos.length; i += 9) checkTriangle(pos, i, i+3, i+6);
   const idx = new Uint32Array(pos.length/3);
@@ -570,7 +572,7 @@ function addAnatomy(outer, idx, kind) {
    vertices, so the surface has no shared edges and nothing looks connected.
    Weld coincident vertices first, or every triangle becomes its own island. */
 function weld(pos, idx, eps = 0.001) {
-  const key = (i) => `${Math.round(pos[i] / eps)}:${Math.round(pos[i + 1] / eps)}:${Math.round(pos[i + 2] / eps)}`;
+  const key = (i) => eps === 0 ? [pos[i],pos[i+1],pos[i+2]].join(":") : `${Math.round(pos[i] / eps)}:${Math.round(pos[i + 1] / eps)}:${Math.round(pos[i + 2] / eps)}`;
   const seen = new Map();
   const map = new Int32Array(pos.length / 3);
   const out = [];
@@ -586,7 +588,7 @@ function weld(pos, idx, eps = 0.001) {
   }
   const nIdx = new Uint32Array(idx.length);
   for (let i = 0; i < idx.length; i++) nIdx[i] = map[idx[i]];
-  return { pos: new Float32Array(out), idx: nIdx };
+  return { pos: eps === 0 ? new Float64Array(out) : new Float32Array(out), idx: nIdx };
 }
 
 function compact(scan) {
