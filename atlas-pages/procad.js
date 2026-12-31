@@ -1249,3 +1249,489 @@ import {LIMITS as MESH_LIMITS} from './mesh-obj.js';
     input.value = '';
   });
 })();
+
+// Registered parallel projections only. The source of truth is the user's
+// corresponding landmarks, never a predicted surface or a learned prior.
+function triangulateLandmark(views, points) {
+  if (![2,3].includes(views.length) || points.length !== views.length) throw Error('views');
+  let cc=0, ss=0, cs=0, cu=0, su=0, y=0;
+  const rows=views.map(({width,height,angle,scale},i)=>{
+    const [x,v]=points[i];
+    if (![width,height,angle,scale,x,v].every(Number.isFinite) ||
+        width<1 || height<1 || x<0 || x>=width || v<0 || v>=height ||
+        angle < -180 || angle > 180 || scale<=0 || scale>100) throw Error('calibration');
+    const a=angle*Math.PI/180, c=Math.cos(a), s=Math.sin(a);
+    const u=(x-width/2)*scale, h=(height/2-v)*scale;
+    cc+=c*c; ss+=s*s; cs+=c*s; cu+=c*u; su+=s*u; y+=h;
+    return {c,s,u,h,scale};
+  });
+  // Small eigenvalue ratio flags coincident, opposite and near-parallel rays.
+  const det=cc*ss-cs*cs;
+  if (det/(rows.length**2)<0.0075) throw Error('geometry');
+  const x=(ss*cu-cs*su)/det, z=(cc*su-cs*cu)/det;
+  y/=rows.length;
+  const errorPx=Math.max(...rows.map(r=>Math.hypot(x*r.c+z*r.s-r.u,y-r.h)/r.scale));
+  if (![x,y,z,errorPx].every(Number.isFinite) || errorPx>3) throw Error('alignment');
+  return {xyz:[x,y,z],errorPx};
+}
+
+function measureRegions(views, regions) {
+  if (!regions.length) throw Error('empty');
+  return regions.map(({type,id,a,b})=>{
+    const start=triangulateLandmark(views,a), end=triangulateLandmark(views,b);
+    const delta=end.xyz.map((v,k)=>v-start.xyz[k]);
+    const length=Math.hypot(...delta);
+    if (!(length>0)) throw Error('zero');
+    return {type,id,start,end,delta,length};
+  });
+}
+
+function mountProjectionLab(host) {
+  const ar=document.documentElement.lang==='ar';
+  const t=(en,arabic)=>ar?arabic:en;
+  function add(parent,tag,label='',cls=''){
+    const e=document.createElement(tag);
+    e.textContent=label;
+    if(cls)e.className=cls;
+    parent.append(e);
+    return e;
+  }
+  function button(parent,label,fn){
+    const b=add(parent,'button',label,'btn small ghost');
+    b.type='button'; b.onclick=fn; return b;
+  }
+  function field(parent,label,type,value){
+    const wrapper=add(parent,'label',label+' ');
+    const e=add(wrapper,'input'); e.type=type;
+    if(type==='number'){e.step='any';e.value=value;e.style.width='7em';}
+    else e.style.maxWidth='100%';
+    return e;
+  }
+  const box=document.createElement('details');
+  host.before(box);
+  box.className='tool';
+  add(box,'summary',t('Multi-region 3D landmarks · 2 or 3 views','قياسات ثلاثية الأبعاد لعدة أسنان أو عظام · صورتين أو تلاتة'));
+  add(box,'p',t('Research only. Use anonymous, registered parallel projections with a shared centre, vertical axis and known rotation about Y. Ordinary perspective X-rays, unregistered images and inferred angles are unsuitable. This plots marked segments only. It cannot recover surfaces or verify calibration.','للبحث فقط. استخدم صور إسقاط متوازٍ من غير بيانات شخصية، بنفس المركز والمحور الرأسي وزوايا دوران معلومة حول Y. الأشعة العادية ذات المنظور والصور غير المحاذية والزوايا التقديرية غير مناسبة. العرض للخطوط اللي بتحددها فقط، ومش بيستنتج السطح أو يتأكد من المعايرة.'),'hint');
+  add(box,'p',t('Local PNG/JPEG only. Enter each angle and model units per pixel. Mark A then B on each view for the same region, in the same order. Repeat for more regions. Changing any image or calibration clears all marks.','ملفات PNG أو JPEG محلية. اكتب الزاوية ووحدات النموذج لكل بكسل. علّم A ثم B لنفس المنطقة بنفس الترتيب في كل صورة. كرر لأي عدد من المناطق. تغيير الصورة أو المعايرة يمسح كل العلامات.'),'fine');
+  const actions=add(box,'div','','actions');
+  button(actions,t('Try 3-view example','جرّب مثال بثلاث صور'),demo);
+  const third=button(actions,t('Add third view','ضيف صورة تالتة'),()=>reset(3));
+  button(actions,t('Clear & start over','امسح وابدأ من جديد'),()=>reset(2));
+  const panels=add(box,'div');
+  panels.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px';
+  const controls=add(box,'div','','actions');
+  const kind=add(controls,'select');
+  kind.setAttribute('aria-label',t('Region type','نوع المنطقة'));
+  add(kind,'option',t('Tooth','سن')).value='tooth';
+  add(kind,'option',t('Bone','عظمة')).value='bone';
+  const number=field(controls,t('Region number','رقم المنطقة'),'number',1);
+  number.min='1';number.step='1';
+  button(controls,t('Add segment','أضف القياس'),save);
+  button(controls,t('Undo last segment','الغِ آخر قياس'),()=>{regions.pop();clearDraft();render();});
+  const status=add(box,'p','','status');
+  status.setAttribute('role','status');
+  const out=add(box,'div');
+  let views=[],regions=[],epoch=0;
+  function clearDraft(){for(const v of views)v.points=[];status.textContent='';}
+  function invalidate(){
+    regions=[]; clearDraft(); render();
+  }
+  function reset(n){
+    for(const v of views)v.img?.close?.();epoch++;views=[];regions=[];panels.replaceChildren();
+    third.hidden=n===3;status.textContent='';number.value=1;kind.value='tooth';
+    for(let i=0;i<n;i++){
+      const wrap=add(panels,'div');
+      wrap.style.minWidth='0';
+      const file=field(wrap,t('View ','صورة ')+(i+1),'file');
+      file.accept='image/png,image/jpeg';
+      const config=add(wrap,'div','','actions');
+      const angle=field(config,t('Angle °','زاوية °'),'number','');
+      const scale=field(config,t('Units/px','وحدة/بكسل'),'number','');
+      const canvas=add(wrap,'canvas');canvas.hidden=true;
+      canvas.style.cssText='width:100%;height:auto;cursor:crosshair';
+      canvas.setAttribute('aria-label',t('Mark A and B on view ','حدد A و B في الصورة ')+(i+1));
+      const undo=button(wrap,t('Clear marks','امسح النقط'),()=>{v.points=[];render();});
+      const v={canvas,angle,scale,file,undo,points:[],seq:0};
+      views.push(v);
+      angle.oninput=scale.oninput=invalidate;
+      file.onchange=async()=>{
+        const key=++v.seq, gen=epoch, f=file.files[0];
+        // Never carry example frames or their calibration into a user session.
+        if (views.some(item=>item.synthetic)) {
+          for (const item of views) {
+            item.synthetic=false;item.img=null;item.canvas.hidden=true;
+            item.canvas.width=1;item.angle.value='';item.scale.value='';
+          }
+        }
+        v.angle.value='';v.scale.value='';
+        v.img?.close?.();v.img=null;canvas.hidden=true;canvas.width=1;invalidate();
+        if(!f)return;
+        try{
+          if(!['image/jpeg','image/png'].includes(f.type)||f.size>20*1024*1024)throw Error();
+          const img=await createImageBitmap(f);
+          if(key!==v.seq||gen!==epoch){img.close();return;}
+          if(img.width*img.height>6000000||Math.min(img.width,img.height)<64){img.close();throw Error();}
+          attach(v,img);render();
+        }catch{
+          if(key===v.seq&&gen===epoch)status.textContent=t('Check PNG/JPEG, 64 px minimum each side, 6 MP and 20 MiB maximum.','راجع الملف. الحد الأدنى 64 بكسل للجانب والأقصى 6 ميجابكسل و20 ميبيبايت.');
+        }
+      };
+      canvas.onclick=e=>{
+        if(!v.img||v.points.length===2)return;
+        const r=canvas.getBoundingClientRect();
+        v.points.push([(e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height]);
+        status.textContent='';render();
+      };
+    }
+    render();
+  }
+  function attach(v,img){
+    v.img=img;v.canvas.width=img.width;v.canvas.height=img.height;v.canvas.hidden=false;
+  }
+  const calibration=()=>views.map(v=>({width:v.canvas.width,height:v.canvas.height,angle:v.angle.valueAsNumber,scale:v.scale.valueAsNumber}));
+  function save(){
+    if(views.some(v=>!v.img||v.points.length!==2)||!Number.isSafeInteger(number.valueAsNumber)||number.valueAsNumber<1){
+      status.textContent=t('Choose a positive region number and mark A and B in every view.','اختار رقم موجب للمنطقة وحدد النقطتين في كل صورة.');return;
+    }
+    const region={type:kind.value,id:number.valueAsNumber,a:views.map(v=>v.points[0]),b:views.map(v=>v.points[1])};
+    try{measureRegions(calibration(),[region]);}
+    catch{
+      status.textContent=t('Check positive scales, separated angles, distinct points and registration. Maximum reprojection discrepancy is 3 px.','راجع المقياس الموجب وتباعد الزوايا واختلاف النقطتين ومحاذاة الصور. أقصى فرق لإعادة الإسقاط 3 بكسل.');return;
+    }
+    regions.push(region);clearDraft();number.stepUp();render();
+  }
+  function render(){
+    out.replaceChildren();
+    for(const [i,v] of views.entries()){
+      v.undo.disabled=!v.points.length;
+      if(!v.img)continue;
+      const ctx=v.canvas.getContext('2d'),k=v.canvas.width/300;
+      ctx.drawImage(v.img,0,0);ctx.font='bold '+14*k+'px sans-serif';
+      ctx.direction='ltr';ctx.lineWidth=2*k;
+      function mark(points,label,color){
+        ctx.strokeStyle=ctx.fillStyle=color;
+        ctx.beginPath();
+        for(const [j,[x,y]] of points.entries()){
+          if(j)ctx.lineTo(x,y);else ctx.moveTo(x,y);
+          ctx.fillRect(x-3*k,y-3*k,6*k,6*k);
+          ctx.fillText(label+(j?'B':'A'),x+5*k,y-4*k);
+        }
+        ctx.stroke();
+      }
+      for(const r of regions)mark([r.a[i],r.b[i]],String(r.id),'#00efcd');
+      mark(v.points,'','#ffae25');
+    }
+    if(!regions.length)return;
+    const setup=calibration(),measurements=measureRegions(setup,regions);
+    const spin=field(out,t('Rotate 3D','تدوير المجسم'),'range');spin.min=-180;spin.max=180;spin.value=25;
+    const chart=add(out,'canvas');chart.width=640;chart.height=340;
+    chart.style.cssText='display:block;max-width:100%;height:auto';
+    chart.setAttribute('aria-label',t('3D segments in model units','القياسات ثلاثية الأبعاد بوحدات النموذج'));
+    const radius=Math.max(...measurements.flatMap(m=>[Math.hypot(...m.start.xyz),Math.hypot(...m.end.xyz)]));
+    spin.oninput=()=>{
+      const ctx=chart.getContext('2d'),theta=spin.value*Math.PI/180;
+      ctx.fillStyle='#112936';ctx.fillRect(0,0,640,340);
+      ctx.direction='ltr';ctx.font='18px sans-serif';ctx.lineWidth=4;
+      for(const m of measurements){
+        ctx.fillStyle=ctx.strokeStyle=m.type==='bone'?'#ffae25':'#00efcd';
+        ctx.beginPath();
+        for(const [j,{xyz:[x,y,z]}] of [m.start,m.end].entries()){
+          const u=320+145*(x*Math.cos(theta)+z*Math.sin(theta))/radius,v=170-145*y/radius;
+          if(j)ctx.lineTo(u,v);else {ctx.moveTo(u,v);ctx.fillText(String(m.id),u+6,v);}
+          ctx.fillRect(u-4,v-4,8,8);
+        }
+        ctx.stroke();
+      }
+    };
+    spin.oninput();
+    add(out,'p',t('Model units · maximum reprojection discrepancy is a consistency check, not an accuracy estimate.','وحدات النموذج · فرق إعادة الإسقاط بيفحص الاتساق فقط ومش مقياس للدقة.'),'fine');
+    const list=add(out,'ol');
+    for(const m of measurements){
+      const label=m.type==='bone'?t('Bone','عظمة'):t('Tooth','سن');
+      add(list,'li',label+' '+m.id+' · '+t('Length ','الطول ')+m.length.toPrecision(5)+' · ΔXYZ ('+m.delta.map(x=>x.toPrecision(4)).join(', ')+') · '+Math.max(m.start.errorPx,m.end.errorPx).toFixed(2)+' px');
+    }
+    button(out,t('Export coordinates (JSON)','نزّل الإحداثيات (JSON)'),()=>{
+      const payload={method:'registered-parallel-y-v1',use:'research only',units:'model',views:setup,regions,measurements};
+      const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));
+      const a=document.createElement('a');a.href=url;a.download='procad-landmarks.json';a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),30000);
+    });
+  }
+  function demo(){
+    reset(3);
+    const fixtures=[['tooth',11,[-36,22,-12],[-30,-14,-8]],['tooth',12,[-12,20,-6],[-10,-18,-2]],['bone',1,[10,24,18],[53,-24,4]]];
+    for(const [i,v] of views.entries()){
+      v.angle.value=[-35,0,45][i];v.scale.value=0.5;
+      const img=document.createElement('canvas');img.width=360;img.height=240;
+      const ctx=img.getContext('2d');ctx.fillStyle='#243846';ctx.fillRect(0,0,360,240);
+      ctx.strokeStyle='#8a9da8';ctx.lineWidth=23;ctx.lineCap='round';
+      const theta=v.angle.value*Math.PI/180;
+      const project=([x,y,z])=>[180+2*(x*Math.cos(theta)+z*Math.sin(theta)),120-2*y];
+      for(const [j,[type,id,a,b]] of fixtures.entries()){
+        if(!i)regions.push({type,id,a:[],b:[]});
+        const p=project(a),q=project(b);regions[j].a.push(p);regions[j].b.push(q);
+        ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.stroke();
+      }
+      v.synthetic=true;attach(v,img);
+    }
+    render();status.textContent=t('Synthetic example · 2 teeth and 1 bone','مثال افتراضي · سنتين وعظمة');
+  }
+  reset(2);
+}
+if(typeof document!=='undefined' && ['ar','en'].includes(document.documentElement?.lang)){
+  const host=document.getElementById('pc-inspector');
+  if(host?.before)mountProjectionLab(host);
+}
+
+// Scalar NRRD in acquisition-grid coordinates. Never copy metadata, patient
+// coordinates or the source filename to the derived model.
+async function readGridVolume(buffer) {
+  const bytes=new Uint8Array(buffer);
+  if(bytes.length>134283264)throw Error('size');
+  const header=new TextDecoder('latin1').decode(bytes.subarray(0,65536));
+  const end=/\r?\n\r?\n/.exec(header);
+  if(!end)throw Error('header');
+  const lines=header.slice(0,end.index).split(/\r?\n/);
+  if(!/^NRRD000[1-5]$/.test(lines.shift()))throw Error('format');
+  const f=Object.create(null);
+  for(const line of lines){
+    if(line.startsWith('#')||line.includes(':='))continue;
+    const sep=line.indexOf(':');
+    const key=line.slice(0,sep).trim().toLowerCase().replace(/\s+/g,'');
+    if(sep<1||key in f)throw Error('header');
+    f[key]=line.slice(sep+1).trim().toLowerCase();
+  }
+  if(f.dimension!=='3'||'datafile' in f||Number(f.byteskip||0)!==0||Number(f.lineskip||0)!==0||
+     (f.kinds&&!/^(?:domain|space)(?:\s+(?:domain|space)){2}$/.test(f.kinds)))throw Error('format');
+  const size=(f.sizes||'').split(/\s+/).map(Number);
+  const count=size.reduce((a,b)=>a*b,1);
+  if(size.length!==3||!size.every(n=>Number.isInteger(n)&&n>=2&&n<=2048)||count>67108864)throw Error('size');
+  let step;
+  if(f.spacedirections){
+    const tuples=f.spacedirections.match(/\([^()]+\)/g)||[];
+    if(tuples.length!==3||tuples.join(' ')!==f.spacedirections.replace(/\s+/g,' ')||f.spacings)throw Error('axes');
+    const vectors=tuples.map(s=>s.slice(1,-1).split(',').map(x=>x.trim()?Number(x):NaN));
+    if(vectors.some(v=>v.length!==3))throw Error('axes');
+    step=vectors.map(v=>Math.hypot(...v));
+    for(let i=0;i<3;i++)for(let j=0;j<i;j++){
+      const dot=vectors[i].reduce((sum,x,k)=>sum+x*vectors[j][k],0);
+      if(Math.abs(dot)>step[i]*step[j]*1e-5)throw Error('axes');
+    }
+  }else step=(f.spacings||'').split(/\s+/).map(Number);
+  if(step.length!==3||!step.every(n=>n>=0.00001&&n<=1000))throw Error('axes');
+  if(f.spaceunits&&!/^"mm"\s+"mm"\s+"mm"$/.test(f.spaceunits))throw Error('units');
+  const type=f.type||'';
+  const u8=/^(uchar|unsigned char|uint8|uint8_t)$/.test(type);
+  const u16=/^(ushort|unsigned short(?: int)?|uint16|uint16_t)$/.test(type);
+  if(!u8&&!u16&&!/^(short(?: int)?|signed short(?: int)?|int16|int16_t)$/.test(type))throw Error('type');
+  if(!u8&&!['little','big'].includes(f.endian))throw Error('endian');
+  const expected=count*(u8?1:2);
+  let body=bytes.subarray(end.index+end[0].length);
+  if(['gzip','gz'].includes(f.encoding)){
+    if(typeof DecompressionStream==='undefined')throw Error('gzip');
+    const reader=new Blob([body]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+    const raw=new Uint8Array(expected);
+    let offset=0;
+    while(true){
+      const {done,value}=await reader.read();
+      if(done)break;
+      if(offset+value.length>expected){await reader.cancel();throw Error('length');}
+      raw.set(value,offset);offset+=value.length;
+    }
+    if(offset!==expected)throw Error('length');
+    body=raw;
+  }else if(f.encoding!=='raw')throw Error('encoding');
+  if(body.length!==expected)throw Error('length');
+  const samples=u8?body:u16?new Uint16Array(count):new Int16Array(count);
+  const data=new DataView(body.buffer,body.byteOffset,body.length);
+  let min=Infinity,max=-Infinity;
+  for(let i=0;i<count;i++){
+    if(!u8)samples[i]=u16?data.getUint16(i*2,f.endian==='little'):data.getInt16(i*2,f.endian==='little');
+    if(samples[i]<min)min=samples[i];
+    if(samples[i]>max)max=samples[i];
+  }
+  if(min===max)throw Error('constant');
+  return {size,step,samples,min,max,mm:f.spaceunits!==undefined};
+}
+
+// Keep statistics at source resolution. Each surface block represents ANY
+// selected voxel inside it. Partial edge blocks retain their true extents.
+function gridSurface({size,step,samples,min,max},level,stride) {
+  if(!Number.isInteger(level)||level<=min||level>max||!Number.isInteger(stride)||stride<1||stride>128)throw Error('range');
+  const [w,h,d]=size;
+  const dims=size.map(n=>Math.ceil(n/stride)),[nx,ny,nz]=dims;
+  const mask=new Uint8Array(nx*ny*nz);
+  let occupied=0,edge=false,index=0;
+  const lo=[w,h,d],hi=[0,0,0];
+  for(let z=0;z<d;z++)for(let y=0;y<h;y++){
+    const base=nx*(Math.floor(y/stride)+ny*Math.floor(z/stride));
+    for(let x=0;x<w;x++,index++){
+      if(samples[index]<level)continue;
+      occupied++;mask[base+Math.floor(x/stride)]=1;
+      if(!x||!y||!z||x===w-1||y===h-1||z===d-1)edge=true;
+      lo[0]=Math.min(lo[0],x);lo[1]=Math.min(lo[1],y);lo[2]=Math.min(lo[2],z);
+      hi[0]=Math.max(hi[0],x+1);hi[1]=Math.max(hi[1],y+1);hi[2]=Math.max(hi[2],z+1);
+    }
+  }
+  if(!occupied)throw Error('empty');
+  const vertices=[],faces=[],ids=new Map();
+  function vertex(p){
+    const key=p[0]+(nx+1)*(p[1]+(ny+1)*p[2]);
+    if(!ids.has(key)){
+      ids.set(key,vertices.length);
+      vertices.push(p.map((v,i)=>Math.min(v*stride,size[i])*step[i]));
+    }
+    return ids.get(key);
+  }
+  const inc=[1,nx,nx*ny];
+  for(let i=0;i<mask.length;i++){
+    if(!mask[i])continue;
+    const cell=[i%nx,Math.floor(i/nx)%ny,Math.floor(i/(nx*ny))];
+    for(let axis=0;axis<3;axis++)for(const sign of [-1,1]){
+      if(cell[axis]+sign>=0&&cell[axis]+sign<dims[axis]&&mask[i+sign*inc[axis]])continue;
+      if(faces.length>=45000)throw Error('detail');
+      const p=cell.slice(),a=(axis+1)%3,b=(axis+2)%3;
+      if(sign>0)p[axis]++;
+      const quad=[vertex(p)];p[a]++;quad.push(vertex(p));p[b]++;quad.push(vertex(p));p[a]--;quad.push(vertex(p));
+      if(sign<0)quad.reverse();
+      faces.push(quad);
+    }
+  }
+  return {vertices,faces,edge,occupied,level,stride,volume:occupied*step[0]*step[1]*step[2],extent:hi.map((x,i)=>(x-lo[i])*step[i])};
+}
+
+function gridOBJ(mesh,mm){
+  const lines=['# Research voxel preview only. Local grid axes. No patient orientation or origin.',
+    '# '+(mm?'mm':'grid units')+' threshold '+mesh.level+' max-pool stride '+mesh.stride+' touches-boundary '+mesh.edge];
+  for(const v of mesh.vertices)lines.push('v '+v.map(n=>Number(n.toPrecision(12))).join(' '));
+  for(const [a,b,c,d] of mesh.faces)lines.push('f '+[a+1,b+1,c+1].join(' '),'f '+[a+1,c+1,d+1].join(' '));
+  return lines.join('\n')+'\n';
+}
+
+function mountGridLab(host){
+  const t=(en,ar)=>document.documentElement.lang==='ar'?ar:en;
+  function add(parent,tag,label=''){
+    const e=document.createElement(tag);e.textContent=label;parent.append(e);return e;
+  }
+  function input(parent,label,type){
+    const e=add(add(parent,'label',label+' '),'input');e.type=type;e.style.maxWidth='100%';return e;
+  }
+  function action(parent,label,fn){
+    const e=add(parent,'button',label);e.type='button';e.className='btn small ghost';e.onclick=fn;return e;
+  }
+  const panel=document.createElement('details');panel.className='tool';host.before(panel);
+  add(panel,'summary',t('Volume to 3D · inspect a CT / CBCT grid','من حجم الأشعة إلى مجسم ثلاثي الأبعاد · CT / CBCT'));
+  add(panel,'p',t('Research only. Use an anonymous single-file NRRD volume, raw or gzip, 8-bit unsigned or 16-bit integer, with orthogonal spacing. Local processing only. Check the scale independently. No tissue identification, diagnosis or milling.','للبحث فقط. استخدم ملف NRRD واحد مجهول الهوية، خام أو gzip، بقيم صحيحة 8 بت غير موقعة أو 16 بت، ومحاور متعامدة بمقياس معلوم. المعالجة محلية. راجع المقياس بشكل مستقل. مش لتحديد الأنسجة أو التشخيص أو التفريز.'));
+  const file=input(panel,t('Open volume','افتح ملف حجم الأشعة'),'file');file.accept='.nrrd';
+  const message=add(panel,'p');message.setAttribute('role','status');
+  const stage=add(panel,'div');
+  let epoch=0;
+  function clear(){epoch++;stage.replaceChildren();message.textContent='';}
+  action(panel,t('Clear volume','امسح الحجم'),()=>{clear();file.value='';});
+  action(panel,t('Try synthetic ring and two solids','جرّب حلقة وجسمين افتراضيين'),()=>{
+    clear();file.value='';
+    const samples=new Uint8Array(64*64*48);
+    for(let i=0;i<samples.length;i++){
+      const x=i%64-32,y=Math.floor(i/64)%64-32,z=Math.floor(i/4096)-24;
+      if(Math.abs(Math.hypot(x,y)-23)<3&&Math.abs(z)<6)samples[i]=120;
+      if(Math.hypot(Math.abs(x)-9,y)<5&&Math.abs(z)<15)samples[i]=240;
+    }
+    message.textContent=t('Synthetic geometry','مجسم افتراضي');
+    show({size:[64,64,48],step:[0.5,0.5,0.8],min:0,max:240,samples,mm:false});
+  });
+  file.onchange=async()=>{
+    clear();const id=epoch,f=file.files[0];if(!f)return;
+    message.textContent=t('Reading locally…','جاري القراءة محليًا…');
+    try{
+      if(f.size>134283264)throw Error('size');
+      const volume=await readGridVolume(await f.arrayBuffer());
+      if(id!==epoch)return;
+      message.textContent='';show(volume);
+    }catch(err){
+      if(id!==epoch)return;
+      stage.replaceChildren();
+      message.textContent=err.message==='size'?t('Crop to at most 64 Mi voxels, 2048 per axis and 128 MiB of data.','اقتص الحجم لحد 64 مليون فوكسل تقريبًا، 2048 لكل محور و128 ميبيبايت بيانات.'):
+        t('Check NRRD encoding, scalar values, orthogonal spacing and units (mm or unspecified).','راجع ترميز NRRD وقيم البكسلات والتباعد المتعامد والوحدات (مم أو غير محددة).');
+    }
+  };
+  function show(volume){
+    const {size,step,min,max,samples,mm}=volume,[w,h,d]=size,units=mm?'mm':t('grid units','وحدات الشبكة');
+    add(stage,'p',size.join(' × ')+' · '+t('Spacing ','التباعد ')+step.map(x=>Number(x.toPrecision(6))).join(' × ')+' '+units);
+    add(stage,'p',t('Threshold selects all voxels at or above the value. Statistics use original voxels. The preview and OBJ keep each block containing any selected voxel. Larger blocks can merge objects or fill gaps. Local grid axes only.','العتبة بتختار كل فوكسل بقيمة مساوية أو أعلى. الأرقام من الحجم الأصلي. المعاينة وملف OBJ بيحتفظوا بكل كتلة فيها فوكسل مختار، فتكبير الكتلة ممكن يدمج أجسام أو يملأ فراغات. المحاور محلية فقط.'));
+    const config=add(stage,'div');config.className='actions';
+    const level=input(config,t('Threshold','العتبة'),'number');level.min=min+1;level.max=max;level.value=Math.ceil((max+min)/2);
+    const stride=input(config,t('Block width in voxels','عرض الكتلة بالفوكسل'),'number');stride.min=1;stride.max=128;stride.value=Math.ceil(Math.max(...size)/64);
+    const slice=input(config,t('Slice','الشريحة'),'range');slice.min=0;slice.max=d-1;slice.value=Math.floor(d/2);
+    const tools=add(stage,'div');tools.className='actions';
+    action(tools,t('Build 3D','كوّن المجسم'),build);
+    const result=add(stage,'p');result.setAttribute('role','status');
+    const images=add(stage,'div');images.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px';
+    const source=add(images,'canvas'),view=add(images,'canvas');
+    source.width=w;source.height=h;view.width=view.height=480;
+    for(const c of [source,view])c.style.cssText='width:100%;height:auto;max-height:480px;object-fit:contain';
+    source.setAttribute('aria-label',t('Original slice with mask overlay','الشريحة الأصلية والتحديد'));
+    view.setAttribute('aria-label',t('Thresholded surface','سطح الحجم المحدد'));
+    const nav=add(stage,'div');nav.className='actions';
+    const yaw=input(nav,t('Rotate','لف'),'range'),tilt=input(nav,t('Tilt','ميل'),'range');
+    yaw.min=-180;yaw.max=180;yaw.value=32;tilt.min=-90;tilt.max=90;tilt.value=22;
+    let mesh=null;
+    action(nav,t('Download preview OBJ','نزّل المعاينة OBJ'),()=>{
+      if(!mesh)return;
+      const url=URL.createObjectURL(new Blob([gridOBJ(mesh,mm)],{type:'text/plain'}));
+      const a=document.createElement('a');a.href=url;a.download='research-grid.obj';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+    });
+    function drawSlice(){
+      const ctx=source.getContext('2d'),image=ctx.createImageData(w,h),z=Number(slice.value);
+      slice.setAttribute('aria-valuetext',(z+1)+' / '+d);
+      for(let i=0;i<w*h;i++){
+        const v=samples[i+z*w*h],gray=(v-min)*255/(max-min);
+        image.data[4*i]=v>=level.valueAsNumber?gray*0.35:gray;
+        image.data[4*i+1]=gray;image.data[4*i+2]=gray;image.data[4*i+3]=255;
+      }
+      ctx.putImageData(image,0,0);
+    }
+    function rotate(){
+      if(!mesh)return;
+      const ctx=view.getContext('2d'),half=size.map((n,i)=>n*step[i]/2),s=216/Math.hypot(...half);
+      const a=yaw.value*Math.PI/180,b=tilt.value*Math.PI/180;
+      const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+      const pts=mesh.vertices.map(([x,y,z])=>{
+        x-=half[0];y-=half[1];z-=half[2];
+        const u=x*ca-y*sa,v=x*sa+y*ca;
+        return [240+s*u,240-s*(z*cb-v*sb),v*cb+z*sb];
+      });
+      ctx.fillStyle='#112936';ctx.fillRect(0,0,480,480);
+      const polygons=[];
+      for(const face of mesh.faces){
+        const [p,q,r,u]=face.map(i=>pts[i]);
+        const cross=(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
+        if(cross<=0)continue;
+        polygons.push({p,q,r,u,depth:(p[2]+r[2])/2,light:Math.min(85,38+Math.sqrt(cross)*3)});
+      }
+      polygons.sort((p,q)=>p.depth-q.depth);
+      for(const {p,q,r,u,light} of polygons){
+        ctx.fillStyle=ctx.strokeStyle='hsl(171 56% '+light+'%)';ctx.lineWidth=0.65;
+        ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.lineTo(r[0],r[1]);ctx.lineTo(u[0],u[1]);ctx.closePath();ctx.fill();ctx.stroke();
+      }
+    }
+    function reset(){
+      mesh=null;nav.hidden=view.hidden=true;result.textContent='';drawSlice();
+    }
+    function build(){
+      reset();
+      try{
+        mesh=gridSurface(volume,level.valueAsNumber,stride.valueAsNumber);
+        result.textContent=t('Selected voxels ','عدد الفوكسلات المحددة ')+mesh.occupied+' · '+Number(mesh.volume.toPrecision(7))+' '+units+'³ · '+t('Bounds ','الأبعاد ')+mesh.extent.map(n=>Number(n.toPrecision(6))).join(' × ')+' '+units+' · '+mesh.faces.length*2+' △'+(mesh.edge?t(' · Touches scan edge, possibly incomplete.',' · بيلمس حافة الأشعة، ممكن يكون غير مكتمل.'):'');
+        nav.hidden=view.hidden=false;rotate();
+      }catch(err){
+        result.textContent=err.message==='detail'?t('Increase block width for a lighter surface or crop the volume.','كبّر عرض الكتلة أو اقتص الحجم.'):t('Check threshold and integer block width.','راجع العتبة وعرض الكتلة الصحيح.');
+      }
+    }
+    level.oninput=stride.oninput=reset;slice.oninput=drawSlice;yaw.oninput=tilt.oninput=rotate;
+    build();
+  }
+}
+if(typeof document!=='undefined'&&['ar','en'].includes(document.documentElement?.lang)){
+  const host=document.getElementById('pc-inspector');
+  if(host?.before)mountGridLab(host);
+}

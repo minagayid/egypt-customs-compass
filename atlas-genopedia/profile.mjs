@@ -561,6 +561,102 @@ function variantsPanel(v){
     lang==='en'?null:note(val('variantsLanguage')),
     sourceLinks(v.source?.url?anchor(v.source.url,code('UniProt variant viewer')):null,el('span',{},val('variantsSource'))));
 }
+// Pin public record metadata only. Do not persist queries, files or sequences.
+const comparison = new Map();
+function snapshotMetadata(p){
+  return {
+    accession:p.id,name:p.name,genes:[...p.genes],organism:p.organism,
+    length_aa:p.length??null,mass_da:p.mass??null,
+    experimental_id:p.experimental?.status==='ok'?p.experimental.id??null:null,
+    predicted_model_loaded:p.predicted?.status==='ok',
+    transcript_id:p.rna?.status==='ok'?p.rna.id??null:null,
+    source_status:{pdb:p.experimental?.status??'unknown',alphafold:p.predicted?.status??'unknown',
+      transcript:p.rna?.status??'unknown',variants:p.variants?.status??'unknown'},
+    fetched_at:p.fetchedAt,source:'https://www.uniprot.org/uniprotkb/'+encodeURIComponent(p.id)+'/entry'
+  };
+}
+function accessionBatch(text){
+  const ids=[...new Set(text.toUpperCase().trim().split(/[\s,;،]+/))];
+  if(ids.length>10||ids.some(id=>!/^(?:[OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9](?:[A-Z][A-Z0-9]{2}[0-9]){1,2})$/.test(id)))return null;
+  return ids;
+}
+function batchPanel(){
+  const ar=lang==='ar';
+  const input=el('textarea',{rows:2,dir:'ltr',placeholder:'P04637, P69905',autocomplete:'off'});
+  const label=el('label',{},ar?'معرّفات UniProt عامة فقط، حتى ١٠ في الدفعة':'Public UniProt accessions only, up to 10 per batch',input);
+  const run=el('button',{type:'button'},ar?'تحميل ومقارنة':'Load and compare');
+  const status=el('p',{role:'status'});
+  const panel=el('details',{class:'box'},el('summary',{},ar?'مقارنة عدة بروتينات بالمعرّف':'Compare proteins by accession'),label,run,status);
+  run.onclick=async()=>{
+    const ids=accessionBatch(input.value);
+    if(!ids){status.textContent=ar?'راجع المعرّفات وعددها.':'Check the accession format and count.';return;}
+    const bad=[],accepted=[];
+    run.disabled=true;input.disabled=true;
+    for(const id of ids){
+      if(!panel.isConnected)return;
+      status.textContent=id+' · '+(1+accepted.length+bad.length)+' / '+ids.length;
+      const p=await request({id}).catch(()=>null);
+      if(!panel.isConnected)return;
+      if(p?.status==='limited'){bad.push(...ids.slice(accepted.length+bad.length));break;}
+      if(p?.status!=='ok'||p.id!==id||!validCandidates([p])){bad.push(id);continue;}
+      accepted.push(snapshotMetadata({...p,fetchedAt:new Date().toISOString()}));
+    }
+    for(const item of accepted)comparison.set(item.accession,item);
+    const slot=document.getElementById('gp-comparison');
+    if(slot)slot.replaceChildren(...[comparisonPanel(profile)].filter(Boolean));
+    status.textContent=(ar?'تم التحميل ':'Loaded ')+accepted.length+'/'+ids.length+
+      (bad.length?(ar?' · لم يتم التحقق من ':' · Unverified ')+bad.join(', '):'');
+    run.disabled=false;input.disabled=false;
+  };
+  return panel;
+}
+function comparisonPanel(p) {
+  if (!p && !comparison.size) return null;
+  const ar=lang==='ar';
+  const box=section(ar?'مقارنة السجلات':'Compare records');
+  const action=(label,run)=>{
+    const b=el('button',{type:'button'},label);
+    b.onclick=run;
+    return b;
+  };
+  const controls=el('div',{class:'links'});
+  const list=el('div',{'aria-live':'polite'});
+  append(box,[note(ar?'ثبّت سجلًا ثم ابحث عن آخر. تُمسح المقارنة عند إعادة تحميل الصفحة. غياب النتيجة لا ينفي وجودها في المصدر.':
+    'Pin a record, then search for another. Reloading clears the list. Unavailable results may still exist at the source.'),controls,list]);
+  function paint(){
+    controls.replaceChildren();
+    list.replaceChildren();
+    if(p && !comparison.has(p.id)) controls.append(action(ar?'أضف للمقارنة':'Pin for comparison',()=>{
+      comparison.set(p.id,snapshotMetadata(p));
+      paint();
+    }));
+    if (!comparison.size) {box.hidden=!p;return;}
+    controls.append(action(ar?'نزّل المقارنة JSON':'Download comparison JSON',()=>{
+      const url=URL.createObjectURL(new Blob([JSON.stringify({format:'atlas-public-records/v1',records:[...comparison.values()]},null,2)],{type:'application/json'}));
+      const a=el('a',{href:url,download:'atlas-records.json'});
+      document.body.append(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),5000);
+    }),action(ar?'مسح الكل':'Clear all',()=>{comparison.clear();paint();}));
+    const wrap=el('div',{style:'overflow-x:auto',tabindex:'0',role:'region','aria-label':ar?'جدول المقارنة':'Comparison table'});
+    const table=el('table',{style:'width:100%;text-align:start'});
+    const header=el('tr');
+    for(const label of (ar?['السجل','الجينات','الكائن','الطول (حمض أميني)','الكتلة (Da)','PDB','AlphaFold','RNA','الاختيار']:
+      ['Record','Genes','Organism','Residues','Mass (Da)','PDB','AlphaFold','RNA','Selection'])) header.append(el('th',{scope:'col'},label));
+    table.append(el('thead',{},header));
+    const body=el('tbody');
+    for(const r of comparison.values()){
+      const row=el('tr',{},el('th',{scope:'row'},anchor(r.source,r.accession),' ',r.name));
+      for(const v of [r.genes.join(', '),r.organism,r.length_aa,r.mass_da,r.experimental_id,
+        r.predicted_model_loaded?(ar?'متاح':'Loaded'):null,r.transcript_id]) row.append(el('td',{},code(v||'—')));
+      row.append(el('td',{},action((ar?'إزالة ':'Remove ')+r.accession,()=>{comparison.delete(r.accession);paint();})));
+      body.append(row);
+    }
+    table.append(body);wrap.append(table);list.append(wrap);
+  }
+  paint();
+  return box;
+}
+
 function proteinView(p){
   const heading=el('h2',{id:'protein-title',tabindex:'-1'},code(p.name));
   const seq=sequenceDisclosure(p);
@@ -1016,7 +1112,7 @@ function render(focus){
   const content=document.createDocumentFragment();
   append(content,[embedded?null:el('div',{class:'gp-top'},el('span',{class:'brand'},'GenoPedia'),' ',el('label',{for:'lang',class:'label gp-language'},el('span',{},val('language')),language)),
     el('header',{class:'gp-hero'},el('p',{class:'kicker'},val('eyebrow')),el('h1',{},val('title')),el('p',{class:'intro muted'},val('intro')),el('p',{id:'coverage',class:'coverage'},coverage===null?'':coverage===false?val('coverageFail'):val('coverage',{n:num(coverage)}))),
-    form,note(val('searchNotice')),note(val('recordEntryNotice')),note(val('sourceLanguageNotice')),status,mapping?el('p',{class:'note',id:'mapped-query'},val('mappedQuery'),' ',code(mapping)):null,sequencePanel(),createSequenceTools(lang),filterPanel(),choose,propertySection(),profile?[note(val('recordNotice')),proteinView(profile)]:null,research(),createDataRights(lang)]);
+    form,note(val('searchNotice')),note(val('recordEntryNotice')),note(val('sourceLanguageNotice')),status,mapping?el('p',{class:'note',id:'mapped-query'},val('mappedQuery'),' ',code(mapping)):null,sequencePanel(),createSequenceTools(lang),filterPanel(),choose,propertySection(),batchPanel(),el('div',{id:'gp-comparison'},comparisonPanel(profile)),profile?[note(val('recordNotice')),proteinView(profile)]:null,research(),createDataRights(lang)]);
   main.replaceChildren(content);
   draw();
   paintTranscript3d();

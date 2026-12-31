@@ -8,16 +8,16 @@ function runTests(source) {
     if(start<0||end<0) throw Error(name);
     return text.slice(start,end);
   }
-  var helpers=[grab(source,"parseAmount","num"),grab(source,"num","tariffUrl"),
+  var helpers=[source.slice(source.indexOf("  var NUMBER_FORMAT ="),source.indexOf("  function num(")),grab(source,"num","tariffUrl"),
     grab(source,"badAmountMessage","clearCandidateNote").split("\n  var candidateNoteGen")[0]].join("\n");
   var localState=source.includes("  var valueInputWarning = '';") ? "var valueInputWarning='';\n" : "";
   var fn=localState+grab(source,"paintValue","paintMissing");
   var harness=`
-var MAX_AMOUNT=1e9, labels={'cc-inv':'Invoice','cc-frt':'Freight','cc-ins':'Insurance'};
+var LANG='en', MAX_AMOUNT=1e9, labels={'cc-inv':'Invoice','cc-frt':'Freight','cc-ins':'Insurance'};
 function node(value=''){return {value,hidden:false,textContent:'',attrs:{},setAttribute(k,v){this.attrs[k]=v},getAttribute(k){return this.attrs[k]??null}}}
 var inv=node(''),frt=node(''),ins=node(''),status=node(),valueBox=node(),fx={base:'EGP',rate:1};
 var map={};
-var document={getElementById:id=>map[id]||(map[id]=node()),querySelector:s=>({textContent:labels[s.match(/for="([^"]+)"/)[1]]})};
+var document={documentElement:{lang:'en'},getElementById:id=>map[id]||(map[id]=node()),querySelector:s=>({textContent:labels[s.match(/for="([^"]+)"/)[1]]})};
 var t={partial:'Partial',cif:'VALUE {v}'};
 function L(_,d){return d};function setStatus(m,s){status.textContent=m;status.setAttribute('data-state',s||'')};
 function money(v){return String(v)};function fmt(s,v){return s.replace('{v}',v.v)};function toEgp(v){return v};function fxRateText(){return '1'};

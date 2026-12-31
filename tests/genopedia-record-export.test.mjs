@@ -7,7 +7,8 @@ const profile = {
   name: 'Cellular tumor antigen p53',
   genes: ['TP53'],
   organism: 'Homo sapiens',
-  length: 8,
+  length: 7,
+  fetchedAt: '2026-12-22T12:00:00Z',
   mass: 43653.2,
   sequence: 'MEEPQSD',
   experimental: {status: 'ok', id: '1TUP', methods: ['X-ray'], resolution: 2.2, chainInfo: [{chain: 'A'}]},
@@ -46,7 +47,7 @@ test('the FASTA header names the source and the file carries the caveat', () => 
   const [header, caveat, sequence] = entry.fasta.split('\n');
   assert.match(header, /^>P04637 /);
   assert.match(header, /source=https:\/\/www\.uniprot\.org\/uniprotkb\/P04637\/entry/);
-  assert.match(header, /length=8/);
+  assert.match(header, /length=7/);
   assert.match(caveat, /^; /);
   assert.equal(sequence, 'MEEPQSD');
 });
@@ -62,7 +63,7 @@ test('a missing structure is stated in the file rather than left blank', () => {
   assert.equal(json.structures.deposited, null);
   assert.equal(json.structures.predicted, null);
   assert.match(entry.text, /Deposited structure: none drawn for this record\./);
-  assert.match(entry.text, /AlphaFold did not answer/);
+  assert.match(entry.text, /Predicted structure: unavailable in this record\./);
 });
 
 test('curated function text travels with its attribution, in the JSON and in the text', () => {
@@ -114,7 +115,7 @@ test('a record with no curated text carries no attribution and no empty heading'
 test('every export names its sources, its versions, both times and the sequence match', () => {
   const profile = {
     id: 'P69905', name: 'HBA_HUMAN', genes: ['HBA1'], organism: 'Homo sapiens', reviewed: true,
-    sequence: 'MVLSPADKTNVKAAWGKVGAHAGEYGAALERMFLSFPTTKTYFPHFDLSH',
+    length: 50, sequence: 'MVLSPADKTNVKAAWGKVGAHAGEYGAALERMFLSFPTTKTYFPHFDLSH',
     fetchedAt: '2026-12-26T05:00:00.400Z',
     release: '2026_04',
     variants: { status: 'ok', total: 40, shown: [{ pos: 2, from: 'V', to: 'A', significance: 'x', ids: [{ db: 'dbSNP', id: 'rs1' }] }], source: { url: 'https://www.uniprot.org/uniprotkb/P69905/entry' } },
@@ -151,16 +152,23 @@ test('every export names its sources, its versions, both times and the sequence 
 });
 
 test('a sequence that does not match the one served says so', () => {
-  const built = buildRecord({ id: 'P1', sequence: 'MKKAA' }, { now: new Date('2026-12-26T06:00:00Z'), servedSequence: 'MKKAB' });
+  const built = buildRecord({ id: 'P04637', length: 5, sequence: 'MKKAA' }, { now: new Date('2026-12-26T06:00:00Z'), servedSequence: 'MKKAB' });
   const read = JSON.parse(built.json);
   assert.equal(read.sequenceMatch.state, 'differs');
   assert.equal(read.sequenceMatch.firstMismatchAt, 5);
 });
 
 test('an unknown variant total is not a limit of zero', () => {
-  const built = buildRecord({ id: 'P1', sequence: 'MKKAA', variants: { status: 'ok', shown: [{ pos: 1, from: 'M', to: 'A' }] } }, { now: new Date('2026-12-26T06:00:00Z') });
+  const built = buildRecord({ id: 'P04637', length: 5, sequence: 'MKKAA', variants: { status: 'ok', shown: [{ pos: 1, from: 'M', to: 'A' }] } }, { now: new Date('2026-12-26T06:00:00Z') });
   const read = JSON.parse(built.json);
   assert.equal(read.variants.total, null);
   assert.equal(read.variants.totalState, 'unknown');
   assert.equal(read.variants.truncated, null);
+});
+
+test('missing retrieval times and invalid sequence metadata remain explicit', () => {
+  const record = buildRecord({...profile, fetchedAt: undefined, length: 8});
+  assert.equal(JSON.parse(record.json).retrieved, null);
+  assert.equal(record.fasta, '');
+  assert.equal(buildRecord({...profile, id: 'P1'}), null);
 });

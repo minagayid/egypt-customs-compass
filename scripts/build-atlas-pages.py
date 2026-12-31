@@ -1973,12 +1973,16 @@ HOMZ_PUBLIC_INFO = {'en': ('Public symptom assessment is unavailable', 'No sympt
 
 def homz_public_info(lang):
     heading, scope, help_text, lab = HOMZ_PUBLIC_INFO[lang]
+    visit = {
+        'en': '<p><a class="btn" href="/homzdoctor/visit/">Prepare for a visit · on-device guide</a></p>',
+        'ar': '<p><a class="btn" href="/homzdoctor/visit/#ar">حضّر للزيارة على جهازك</a></p>',
+    }.get(lang, '')
     pre = pref(lang)
     reference_label = {"en":"Medicine identity source references","ar":"مصادر الهوية الدوائية","es":"Fuentes de identificación de medicamentos","de":"Quellen zur Arzneimittelidentität","fr":"Sources d’identification des médicaments","ru":"Источники идентификации лекарств","hi":"औषधि पहचान के स्रोत","zh-hans":"药品身份信息来源"}[lang]
     body = f'''<div class="wrap narrow"><section class="page-head"><p class="eyebrow">HomzDoctor</p><h1>{html.escape(heading)}</h1>
 <p class="hd-standing-help" data-standing-help="1">{html.escape(help_text)}</p>
 <p class="lede" data-homz-nonassessment="1">{html.escape(scope)}</p>
-<p><a class="btn" href="{pre}/homzdoctor/model-lab/">{html.escape(lab)}</a></p><p><a class="textlink" href="/homzdoctor/medicine-reference/">{html.escape(reference_label)}</a></p></section></div>'''
+{visit}<p><a class="btn" href="{pre}/homzdoctor/model-lab/">{html.escape(lab)}</a></p><p><a class="textlink" href="/homzdoctor/medicine-reference/">{html.escape(reference_label)}</a></p></section></div>'''
     return chrome(lang, pre + "/homzdoctor/", body, "HomzDoctor · Atlas Workbench", scope, "/homzdoctor/", extra_head=f'<link rel="stylesheet" href="/homzdoctor/homz.css?v={V}">')
 
 

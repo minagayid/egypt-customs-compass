@@ -2842,6 +2842,96 @@ var innovatorDisclosureConsent = (function () {
       .then(function () { if (turn !== generation) return; busy = false; sendBtn.disabled = false; input.focus(); });
   }
 
+  // Estimates stay in the page and in the user's download, never the chat.
+  function projectBudget(inv, host) {
+    var ar = lang === 'ar';
+    var box = document.createElement('details');
+    box.className = 'tk-part';
+    function add(parent, tag, text) {
+      var node = document.createElement(tag);
+      node.textContent = text;
+      parent.appendChild(node);
+      return node;
+    }
+    add(box,'summary', ar ? 'تكلفة النموذج ونقطة التعادل' : 'Prototype cost and break-even');
+    add(box,'p',ar ? 'أدخل عروض الأسعار بنفس العملة. التقدير محلي، ويُضاف للملف عند اكتماله. نزّل الملف قبل تعديل الفكرة.' :
+      'Use supplier quotes in one currency. Download before revising the idea. Only complete estimates enter the draft.');
+    function field(parent,label,value,mode) {
+      var wrap = add(parent,'label',label + ' ');
+      wrap.setAttribute('style','display:block');
+      var input = add(wrap,'input','');
+      input.value = value;
+      input.inputMode = mode || 'decimal';
+      input.dir = 'ltr';
+      input.setAttribute('style','max-width:100%');
+      return input;
+    }
+    var currency = field(box, ar?'رمز العملة':'Currency code', ar?'EGP':'USD','text');
+    var batch = field(box, ar?'عدد المنتجات':'Batch size','1','numeric');
+    var fixed = field(box, ar?'تكلفة التجهيز مرة واحدة':'One-time setup','0');
+    var variable = field(box, ar?'العمالة والمصاريف الأخرى لكل منتج':'Labour and other costs per product','0');
+    var sale = field(box, ar?'سعر البيع للوحدة، اختياري':'Selling price per product (optional)','');
+    var rows = (Array.isArray(inv.parts)?inv.parts:[]).filter(Boolean).map(function(p,i) {
+      var line = add(box,'div','');
+      add(line,'strong',(i+1)+'. '+p.name);
+      return {line:line,name:p.name,qty:field(line,ar?'الكمية لكل منتج':'Quantity per product','1'),
+        price:field(line,ar?'سعر وحدة الخامة أو القطعة':'Price per material unit or part','')};
+    });
+    var output = add(box,'p','');
+    output.setAttribute('role','status');
+    function read(input) {
+      var v = input.value.trim().replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632;}).replace(/٫/g,'.');
+      return /^\d+(?:\.\d{1,4})?$/.test(v) ? Number(v) : NaN;
+    }
+    function calculate() {
+      var n=read(batch), setup=read(fixed), extra=read(variable), selling=sale.value.trim()?read(sale):null;
+      var code=currency.value.trim().toUpperCase();
+      var parts=rows.map(function(r){return {name:r.name,quantity:read(r.qty),price:read(r.price),offer:r.offer||undefined};});
+      var unit=parts.reduce(function(s,p){return s+p.quantity*p.price;},extra);
+      var total=setup+n*unit;
+      if (!/^[A-Z]{3}$/.test(code) || !Number.isSafeInteger(n) || n<1 || !parts.length ||
+          parts.some(function(p){return !(p.quantity>0);}) || !(total<1e12) ||
+          (selling!==null && !(selling*n<1e12))) {
+        output.textContent=ar?'راجع الكميات والأسعار ورمز العملة. استخدم حتى ٤ منازل عشرية.':'Check all quantities, prices and currency. Use up to four decimals.';
+        return null;
+      }
+      var fmt=function(x){return x.toFixed(2)+' '+code;};
+      var msg=(ar?'تكلفة الدفعة ':'Batch cost ')+fmt(total)+(ar?' · متوسط المنتج ':' · Average product cost ')+fmt(total/n);
+      var estimate={source:'user_estimate',currency:code,batch:n,setup:setup,other_per_product:extra,parts:parts,
+        batch_cost:Number(total.toFixed(2)),average_cost:Number((total/n).toFixed(2)),selling_price:selling};
+      if (selling!==null) {
+        var contribution=Math.round((selling-unit)*1e8);
+        var count=contribution>0?Math.ceil(Math.round(setup*1e4)*1e4/contribution):null;
+        estimate.break_even_units=Number.isSafeInteger(count)?count:null;
+        estimate.batch_balance=Number((selling*n-total).toFixed(2));
+        msg+=(ar?' · صافي الدفعة حسب المدخلات ':' · Batch balance ')+fmt(estimate.batch_balance)+
+          (ar?' · عدد وحدات التعادل ':' · Break-even units ')+(estimate.break_even_units===null?(ar?'غير متاح':'unavailable'):count);
+      }
+      output.textContent=msg;
+      return estimate;
+    }
+    if (rows.length && box.ownerDocument) {
+      import('/lib/customs/offer-comparison.mjs').then(function (mod) {
+        rows.forEach(function (r) {
+          var reset = mod.offerPanel(r.line,ar,function(){return currency.value.trim().toUpperCase();},function(offer){
+            r.price.value=String(offer.value);
+            r.offer=offer;
+            calculate();
+          });
+          r.price.addEventListener('input',function(){r.offer=null;});
+          currency.addEventListener('input',function(){
+            reset();
+            if (r.offer) {r.price.value='';r.offer=null;}
+          });
+        });
+      }).catch(function(){add(box,'p',ar?'تعذّر تحميل المقارنة، أدخل أسعار الموردين يدويًا.':'Comparison unavailable. Enter supplier quotes manually.');});
+    }
+    box.addEventListener('input',calculate);
+    host.appendChild(box);
+    calculate();
+    return calculate;
+  }
+
   function renderInvention(inv) {
     /* Each part is a block, not a table row: four columns do not fit a 390px
        screen, and a table that scrolls sideways hides the thing being described. */
@@ -2867,6 +2957,7 @@ var innovatorDisclosureConsent = (function () {
       esc(L('tk_export', 'Download technical draft (JSON)')) + '</button></div>' +
       '<p class="cc-note">' + esc(L('cc_novelty', 'Novelty not assessed. Freedom to operate not assessed.')) + '</p>' +
       '</article>';
+    var readBudget = projectBudget(inv,out.querySelector('.tk-inv'));
     out.querySelector('[data-tk-export]').addEventListener('click', function () {
       var asText = function (x) { return typeof x === 'string' ? x : ''; };
       var textList = function (x) { return Array.isArray(x) ? x.filter(function (v) { return typeof v === 'string'; }) : []; };
@@ -2885,6 +2976,8 @@ var innovatorDisclosureConsent = (function () {
         to_measure: textList(inv.toMeasure),
         limits: textList(inv.limits)
       };
+      var budget = readBudget();
+      if (budget) draft.budget = budget;
       var url = URL.createObjectURL(new Blob([JSON.stringify(draft, null, 2) + '\n'], {type:'application/json'}));
       var link = document.createElement('a'); link.href = url; link.download = 'atlas-technical-draft.json';
       document.body.appendChild(link); link.click(); link.remove();

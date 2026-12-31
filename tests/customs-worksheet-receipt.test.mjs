@@ -12,16 +12,16 @@ function fn(name,optional=false){
 const row=()=>({jurisdiction:'EG',regime:'MFN',component:'duty',code:'1234567890',currency:'EGP',receipt_version:1,cif:1000,rate:10,en:'synthetic item',shown:{currency:'EGP',customs_value:1000,total:100,landed:1100,charges:[{label:'Duty',rate:'10%',base:1000,amount:100}]},fx:null});
 function harness(rows=[row()],lang='en'){
  const nodes={},events=[];
- function node(){const self={textContent:'',innerHTML:'',hidden:false,disabled:false,value:'',attrs:{},handlers:{},children:[],setAttribute(k,v){this.attrs[k]=v;},getAttribute(k){return this.attrs[k];},appendChild(c){this.children.push(c);},addEventListener(k,f){this.handlers[k]=f;},querySelector(q){return this[q]??=node();},querySelectorAll(){return [];}};return self;}
+ function node(){const self={style:{},textContent:'',innerHTML:'',hidden:false,disabled:false,value:'',attrs:{},handlers:{},children:[],setAttribute(k,v){this.attrs[k]=v;},getAttribute(k){return this.attrs[k];},appendChild(c){this.children.push(c);},addEventListener(k,f){this.handlers[k]=f;},querySelector(q){return this[q]??=node();},querySelectorAll(){return [];}};return self;}
  const context={sheet:rows,sheetSaved:true,LANG:lang,t:{},MAX_AMOUNT:1e9,selected:null,repriceGate:null,boundCurrent:()=>false,cardAnswer:null,fx:{base:'EGP'},mode:'EG',marketGen:1,chosenTreatment:'',pendingMoney:null,moneyOnScreen:false,
  sheetBox:node(),sheetList:node(),sheetCount:node(),sheetTotal:node(),status:node(),csvBtn:node(),addBtn:node(),download:node(),inv:{value:'1000'},frt:{value:''},ins:{value:''},
- document:{createElement:node,getElementById:(id)=>nodes[id]??=node()},
+ document:{documentElement:{lang:''},createElement:node,getElementById:(id)=>nodes[id]??=node()},
  L:(k,d)=>d,fmt:(s,v)=>s.replace(/\{(\w+)\}/g,(_,x)=>v[x]??''),esc:x=>String(x??''),counted:String,regimeWord:r=>r.regime,tariffText:String,money:n=>Number(n).toFixed(2),
  saveSheet(){context.saved=JSON.parse(JSON.stringify(context.sheet));return true;},
  readSheet:()=>JSON.parse(JSON.stringify(context.saved??context.sheet)),
  setStatus(s,state){context.status.textContent=s;context.status.setAttribute('data-state',state);},quoteBindings:new WeakMap()
  };
- const names=['round2','amountShape','parseAmount','toEgp','rateOnlyWorksheetRow','rateOnlyValueLabel','marketSubtotalLabel','knownRows','sheetMarkets','marketSubtotal','sheetTotalNow','paintSubtotals','sheetRows','csvCell','declarationScopeNotice','sheetCsv','syncActions','chargesShown','answerForRow','worksheetRowIssue','receiptMatches','validReceiptMoney','fxReceipt','sameReceiptFx','editWorksheetRow','worksheetBlocked','sheetIssueCopy','currentQuoteInput','currentCif','quoteInputMatches','cardReceipt','cardExportReady','canReplaceWorksheetRow'];
+ const names=['costPerUnit','round2','amountLocale','amountShape','parseAmount','toEgp','rateOnlyWorksheetRow','rateOnlyValueLabel','marketSubtotalLabel','knownRows','sheetMarkets','marketSubtotal','sheetTotalNow','paintSubtotals','sheetRows','csvCell','declarationScopeNotice','sheetCsv','syncActions','chargesShown','answerForRow','worksheetRowIssue','receiptMatches','validReceiptMoney','fxReceipt','sameReceiptFx','editWorksheetRow','worksheetBlocked','sheetIssueCopy','currentQuoteInput','currentCif','quoteInputMatches','cardReceipt','cardExportReady','canReplaceWorksheetRow'];
  const numberFormat=/var NUMBER_FORMAT = (\{[\s\S]*?\n  \});/.exec(source);
  assert.ok(numberFormat,'NUMBER_FORMAT is in the page source');
  runInNewContext('var NUMBER_FORMAT = '+numberFormat[1]+';\n'+names.map(n=>fn(n,true)).join('\n'),context);

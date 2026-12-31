@@ -2907,6 +2907,52 @@
      page used to print the engine's English sentence rows and the Arabic page
      printed no rows at all, so the two languages did not show the same answer.
      One renderer, one set of numbers. */
+  // Keep conversions tied to the returned estimate, never a later FX request.
+  function costPerUnit(answer) {
+    var e = answer.estimate;
+    if (!e || e.complete === false || e.total_kind === 'partial_standard_electronic_subtotal' ||
+        !validReceiptMoney(e.landed_total) || !validReceiptMoney(e.total_charges) ||
+        !validReceiptMoney(e.customs_value) || !/^[A-Z]{3}$/.test(e.currency) ||
+        round2(e.customs_value + e.total_charges) !== round2(e.landed_total)) return;
+    var receipt = e.currency === 'EGP' && fxReceipt(answer.fx);
+    if (receipt && receipt.as_of > new Date().toISOString().slice(0,10)) receipt = null;
+    var ar = LANG === 'ar';
+    var row = document.createElement('li');
+    var label = document.createElement('label');
+    label.textContent = ar ? 'عدد الوحدات في الفاتورة ' : 'Units on this invoice ';
+    var units = document.createElement('input');
+    units.inputMode = 'numeric';
+    units.value = '1';
+    units.size = 7;
+    units.style.maxWidth = '9rem';
+    label.appendChild(units);
+    var result = document.createElement('p');
+    result.setAttribute('role','status');
+    function refresh() {
+      var raw = latinDigits(units.value.trim());
+      var n = Number(raw);
+      if (!/^\d+$/.test(raw) || !Number.isSafeInteger(n) || n < 1) {
+        result.textContent = ar ? 'اكتب عددًا صحيحًا أكبر من صفر.' : 'Enter a positive whole number.';
+        return;
+      }
+      function amounts(currency, rate) {
+        return [[ar?'الرسوم':'Charges',e.total_charges],[ar?'الإجمالي التقديري':'Estimated total',e.landed_total],
+          [ar?'متوسط الوحدة':'Average per unit',e.landed_total/n]].map(function (pair) {
+          var v = pair[1]/rate;
+          return pair[0] + ' ' + (validReceiptMoney(v) ? moneyText(round2(v),currency) : '—');
+        }).join(' · ');
+      }
+      result.textContent = amounts(e.currency,1) + (receipt ? '\n≈ ' + amounts(receipt.base,receipt.rate) + ' (' + receipt.as_of + ')' : '') +
+        (ar ? '\nيشمل الرسوم المحسوبة فقط. راجع الاستثناءات.' : '\nIncludes priced charges only. Check exclusions.');
+    }
+    result.style.whiteSpace = 'pre-line';
+    units.addEventListener('input',refresh);
+    row.appendChild(label);
+    row.appendChild(result);
+    askList.appendChild(row);
+    refresh();
+  }
+
   function askMoney(answer) {
     if (!askList) return;
     askList.innerHTML = '';
@@ -2956,6 +3002,7 @@
       landed.innerHTML = '<strong>' + esc(L('ask_landed_total', 'Customs value plus charges')) + '</strong> ' +
         bdi(moneyText(est.landed_total, currency));
       askList.appendChild(landed);
+      costPerUnit(answer);
     }
   }
   function askRender(answer, repricedCode) {
@@ -4250,5 +4297,29 @@
   if (askEl) askEl.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); askSubmit(); }
   });
+
+  var quoteAnchor=document.getElementById('cc-ask-hint');
+  if (quoteAnchor && quoteAnchor.after && inv && askEl && curEl) {
+    import('/lib/customs/offer-comparison.mjs').then(function (mod) {
+      var host=document.createElement('div');
+      quoteAnchor.after(host);
+      var resetOffers=mod.offerPanel(host,LANG==='ar',function(){return curEl.value||'EGP';},function(offer){
+        if(mode!=='EG' || !(offer.value>=0.01))return false;
+        var amount=round2(offer.value).toFixed(2).replace('.',NUMBER_FORMAT[amountLocale()].dec);
+        var parsed=parseAmount(amount);
+        if(!parsed.ok||parsed.value!==round2(offer.value))return false;
+        inv.value=amount;
+        inv.dispatchEvent(new Event('input',{bubbles:true}));
+        askEl.value=offer.title;
+        askEl.dispatchEvent(new Event('input',{bubbles:true}));
+        askSubmit();
+      });
+      function visibility(){resetOffers();host.hidden=mode!=='EG';}
+      visibility();
+      curEl.addEventListener('change',resetOffers);
+      var destination=document.getElementById('cc-dest');
+      if(destination)destination.addEventListener('change',visibility);
+    }).catch(function(){quoteAnchor.textContent+=LANG==='ar'?' تعذّر تحميل مقارنة الموردين.':' Supplier comparison could not load.';});
+  }
 
 })();
