@@ -54,3 +54,14 @@ test('Store discovery excludes external, sold out and tracking URLs and rejects 
   assert.deepEqual(results,[{source:'https://thepihut.com/products/pico',text:'pico'}]);
   assert.equal((await onRequestPost({request:new Request('https://example.org',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'https://example.org'})})})).status,400);
 });
+import {mergeStores} from '../functions/api/customs/discover.js';
+test('Store downtime returns labelled catalog links without fabricating prices or suppressing live results',()=>{
+ const failed={status:'rejected'};
+ const r=mergeStores([failed,failed],'Raspberry Pi Pico');
+ assert.equal(r.failed.length,2);
+ assert.equal(r.items.filter(x=>x.source.endsWith('/raspberry-pi-pico')).length,2);
+ assert.ok(r.items.every(x=>x.text.includes('Indexed link')&&!('price' in x)));
+ assert.equal(mergeStores([failed,failed],'unknown').items.length,0);
+ const live={status:'fulfilled',value:[{text:'pico',source:links[0]}]};
+ assert.deepEqual(mergeStores([live,failed],'Pico').items[0],live.value[0]);
+});
