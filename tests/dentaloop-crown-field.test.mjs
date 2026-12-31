@@ -91,7 +91,12 @@ const studio = loadStudio();
 const ready = studio && fs.existsSync(SCAN) ? null : 'crown-studio.js or the prepared-tooth scan is not in the tree yet';
 
 test('the distance-field crown is a closed solid whose volume matches the material the field holds', { skip: ready || false }, () => {
-  const design = studio.designFromField(studio.parseSTL(fs.readFileSync(SCAN)), { gap: GAP, wall: WALL, h: H });
+  // Ten tiny faces collapse if rounded to float32 before checking the ASCII scan.
+  // Keep the same input, field builder, grid and geometry acceptance criteria.
+  const scan = studio.parseSTL(fs.readFileSync(SCAN), true);
+  assert.equal(scan.pos.BYTES_PER_ELEMENT, 8);
+  assert.equal(scan.idx.length / 3, 15058);
+  const design = studio.designFromField(scan, { gap: GAP, wall: WALL, h: H });
   const crown = design.crown;
   assert.equal(crown.manifold, true, 'the builder says the exported index is closed');
   const mesh = readStl(studio.toSTL(crown.pos, crown.idx));
